@@ -4,9 +4,6 @@ variables:
 
 default:
   image: node:22
-  before_script:
-    - cd "$APP_DIR"
-    - npm ci
   cache:
     key: $CI_COMMIT_REF_SLUG
     paths:
@@ -19,11 +16,17 @@ stages:
 
 test:
   stage: test
+  before_script:
+    - cd "$APP_DIR"
+    - npm ci
   script:
     - npm run lint
 
 build:
   stage: build
+  before_script:
+    - cd "$APP_DIR"
+    - npm ci
   script:
     - npm run build
   artifacts:
@@ -31,8 +34,8 @@ build:
       - $APP_DIR/.next
 
 deploy:
-  image: docker:stable
   stage: deploy
+  image: docker
   script:
     - export PORT=$PORT
     - export TSURU_TOKEN=$TSURU_TOKEN
