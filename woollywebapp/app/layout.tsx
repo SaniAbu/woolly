@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import '@mantine/core/styles.css';
 import Image from "next/image";
+import { Notifications } from '@mantine/notifications';
+
 
 import {
   ColorSchemeScript,
@@ -42,6 +44,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <MantineProvider>
+          <Notifications position="top-right" />
           <Box
             component="header"
             style={{

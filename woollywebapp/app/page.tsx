@@ -3,6 +3,12 @@ import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button } from "@mantine/core";
 
+import { IconCheck } from '@tabler/icons-react'; // For success icon
+import { notifications } from '@mantine/notifications'; // For error messages
+
+const supabase = createClient();
+
+
 interface Project {
   id: number;
   name: string;
@@ -17,6 +23,9 @@ export default function HomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scallopCount, setScallopCount] = useState(10);
   const scallopWidth = 250;
+
+  const [isAdding, setIsAdding] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   // Fetch projects
   useEffect(() => {
@@ -191,7 +200,6 @@ export default function HomePage() {
         )}
       </Container>
 
-      {/* Floating Button */}
       <Button
         size="xl"
         radius="xl"
@@ -205,18 +213,46 @@ export default function HomePage() {
           border: "2px solid black",
           fontSize: rem(48),
         }}
+        loading={isAdding} // Show loading state
         onClick={async () => {
-          const supabase = await createClient();
-          await supabase
-            .from('projects')
-            .insert({
-              name: `Project ${projects.length + 1}`,
-              total_rows: 100,
-              curr_rows: 0
+          setIsAdding(true);
+          try {
+            const { data: newProject, error } = await supabase
+              .from('projects')
+              .insert({
+                name: `Project ${projects.length + 1}`,
+                total_rows: 100,
+                curr_rows: 0,
+                uid: null // or add user ID if authenticated
+              })
+              .select()
+              .single(); // Get the inserted record
+            
+            if (error) throw error;
+            
+            setProjects([newProject, ...projects]); // Optimistic update
+            
+            // Show temporary success feedback
+            setShowSuccess(true);
+            setTimeout(() => setShowSuccess(false), 2000);
+          } catch (error) {
+            console.error("Add project error:", error);
+            // Show error notification
+            notifications.show({
+              title: "Error",
+              message: "Failed to add project",
+              color: "red",
             });
+          } finally {
+            setIsAdding(false);
+          }
         }}
       >
-        +
+        {showSuccess ? (
+          <IconCheck size={30} /> // Show checkmark on success
+        ) : (
+          "+" // Default plus sign
+        )}
       </Button>
     </Box>
   );
