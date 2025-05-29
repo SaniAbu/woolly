@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-// Import styles of packages that you've installed.
-// All packages except `@mantine/hooks` require styles imports
 import '@mantine/core/styles.css';
 
-import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core';
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  mantineHtmlProps,
+  Box,
+  Text,
+} from '@mantine/core';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,7 +39,19 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <MantineProvider>{children}</MantineProvider>
+        <MantineProvider>
+          <Box
+            component="header"
+            style={{
+              backgroundColor: "pink",
+              padding: "1rem",
+              textAlign: "center",
+            }}
+          >
+            <Text fw={700}>My Pink Header</Text>
+          </Box>
+          {children}
+        </MantineProvider>
       </body>
     </html>
   );
