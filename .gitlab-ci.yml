@@ -11,6 +11,7 @@ stages: [test, build]
 test:
   stage: test
   script:
+    - pwd
     - npm ci
     - npm run lint
   cache:
