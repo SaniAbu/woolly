@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import '@mantine/core/styles.css';
+import Image from "next/image";
 
 import {
   ColorSchemeScript,
@@ -9,6 +10,7 @@ import {
   mantineHtmlProps,
   Box,
   Text,
+  Flex,
 } from '@mantine/core';
 
 const geistSans = Geist({
@@ -45,10 +47,23 @@ export default function RootLayout({
             style={{
               backgroundColor: "pink",
               padding: "1rem",
-              textAlign: "center",
+              position: "relative",
             }}
           >
-            <Text fw={700}>My Pink Header</Text>
+            <Flex align="center" justify="center" style={{ position: "relative" }}>
+              {/* Left-aligned logo (absolutely positioned) */}
+              <Box style={{ position: "absolute", left: 16 }}>
+                <Image
+                  src="/logo.svg"
+                  alt="Logo"
+                  width={32}
+                  height={32}
+                />
+              </Box>
+
+              {/* Centered title */}
+              <Text fw={700}>Woolly Web App</Text>
+            </Flex>
           </Box>
           {children}
         </MantineProvider>
