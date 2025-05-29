@@ -1,0 +1,22 @@
+variables:
+  APP_DIR: "woollywebapp"          # <─ the folder that holds package.json
+
+default:
+  image: node:22
+  before_script:
+    - cd "$APP_DIR"
+
+stages: [test, build]
+
+test:
+  stage: test
+  script:
+    - npm ci
+    - npm run lint
+
+build:
+  stage: build
+  script: npm run build
+  artifacts:
+    paths:
+      - .next
