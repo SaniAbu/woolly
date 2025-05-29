@@ -21,17 +21,6 @@ test:
   script:
     - npm run lint
 
-build:
-  stage: build
-  before_script:
-    - cd "$APP_DIR"
-    - npm ci
-  script:
-    - npm run build
-  artifacts:
-    paths:
-      - $APP_DIR/.next
-
 deploy:
   stage: deploy
   image: docker
