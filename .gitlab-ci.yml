@@ -1,6 +1,6 @@
 variables:
   APP_DIR: "woollywebapp"          # <─ the folder that holds package.json
-  PORT: 4000
+  PORT: 3000
 
 default:
   image: node:22
