@@ -1,7 +1,7 @@
 FROM node:22 as base
 WORKDIR /woollywepapp/app
 COPY package*.json ./
-EXPOSE 3000
+EXPOSE 4000
 
 FROM base as builder
 WORKDIR /woollywepapp/app
