@@ -31,6 +31,7 @@ build:
       - $APP_DIR/.next
 
 deploy:
+  image: docker:stable
   stage: deploy
   script:
     - export PORT=$PORT
