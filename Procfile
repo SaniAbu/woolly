@@ -1,1 +1,0 @@
-web: cd woollywebapp || npm run start

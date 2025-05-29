@@ -1,14 +1,9 @@
-FROM node:22 as base
-WORKDIR /woollywepapp/app
-COPY package*.json ./
-EXPOSE 3000
-
-FROM base as builder
+FROM node:22 as builder
 WORKDIR /woollywepapp/app
 COPY . .
 RUN npm run build
 
-FROM base as production
+FROM node:22 as production
 WORKDIR /woollywepapp/app
 
 ENV NODE_ENV=production
@@ -23,10 +18,4 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/public ./public
 
-CMD npm run start
-
-FROM base as dev
-ENV NODE_ENV=development
-RUN npm install
-COPY . .
-CMD npm run dev
+CMD npm run start --port 3000
