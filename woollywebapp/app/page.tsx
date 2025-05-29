@@ -1,28 +1,44 @@
 "use client";
+import { useEffect, useState, useRef } from 'react';
+import { createClient } from '@/utils/supabase/client';
+import { Box, Text, Container, Paper, Group, Stack, rem, Button } from "@mantine/core";
 
-import { useRef, useEffect, useState } from 'react';
-import {
-  Box,
-  Text,
-  Container,
-  Paper,
-  Group,
-  Stack,
-  rem,
-  Button,
-} from "@mantine/core";
-
-const projects = [
-  { name: "Ricky the Racoon", progress: 60 },
-  { name: "Ellie the Elephant", progress: 40 },
-  { name: "Issy the Iguana", progress: 30 },
-];
+interface Project {
+  id: number;
+  name: string;
+  total_rows: number;
+  curr_rows: number;
+  created_at: string;
+}
 
 export default function HomePage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [scallopCount, setScallopCount] = useState(10); // Default number of scallops
-  const scallopWidth = 250; // Fixed width for each scallop in viewBox units
+  const [scallopCount, setScallopCount] = useState(10);
+  const scallopWidth = 250;
 
+  // Fetch projects
+  useEffect(() => {
+    const fetchProjects = async () => {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from('projects')
+        .select('id, name, total_rows, curr_rows, created_at')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error:', error);
+      } else {
+        setProjects(data || []);
+      }
+      setLoading(false);
+    };
+
+    fetchProjects();
+  }, []);
+
+  // Scallop calculations
   useEffect(() => {
     const updateScallopCount = () => {
       if (containerRef.current) {
@@ -34,7 +50,6 @@ export default function HomePage() {
 
     updateScallopCount();
     window.addEventListener('resize', updateScallopCount);
-
     return () => window.removeEventListener('resize', updateScallopCount);
   }, []);
 
@@ -67,12 +82,18 @@ export default function HomePage() {
     return pathData;
   };
 
+  const calculateProgress = (project: Project) => {
+    if (project.total_rows === 0) return 0;
+    return Math.round((project.curr_rows / project.total_rows) * 100);
+  };
+
   return (
     <Box bg="#f5f2eb" h="100vh" pos="relative" ref={containerRef}>
+      {/* Pink Header with Scalloped Bottom */}
       <Box bg="#ef5d7e" style={{ position: "relative" }}>
         {/* Header Content */}
         <Box px="md" py="xl">
-          <Text fw={700} size="xl" style={{ fontFamily: "sans-serif", paddingBottom: rem(30)  }}>
+          <Text fw={700} size="xl" style={{ fontFamily: "sans-serif", paddingBottom: rem(30) }}>
             My Projects
           </Text>
         </Box>
@@ -114,56 +135,60 @@ export default function HomePage() {
 
       {/* Project Cards */}
       <Container mt="md">
-        <Stack gap="sm">
-          {projects.map((proj) => (
-            <Paper
-              key={proj.name}
-              radius="md"
-              p="sm"
-              bg="white"
-              style={{
-                border: '1px solid black',
-                boxShadow: 'none'
-              }}
-            >
-              <Group align="center">
-                <Box
-                  w={50}
-                  h={50}
-                  bg="#ef5d7e"
-                  style={{ borderRadius: "50%" }}
-                />
-                <Box style={{ flexGrow: 1 }}>
-                  <Text fw={500} style={{ fontFamily: "sans-serif" }}>
-                    {proj.name}
-                  </Text>
+        {loading ? (
+          <div>Loading...</div>
+        ) : (
+          <Stack gap="sm">
+            {projects.map((project) => (
+              <Paper
+                key={project.id}
+                radius="md"
+                p="sm"
+                bg="white"
+                style={{
+                  border: '1px solid black',
+                  boxShadow: 'none'
+                }}
+              >
+                <Group align="center">
                   <Box
-                    h={20}
-                    mt={4}
-                    bg="#d3d3d3"
-                    style={{
-                      position: "relative",
-                      overflow: "hidden",
-                      border: "1px solid black",
-                    }}
-                  >
+                    w={50}
+                    h={50}
+                    bg="#ef5d7e"
+                    style={{ borderRadius: "50%" }}
+                  />
+                  <Box style={{ flexGrow: 1 }}>
+                    <Text fw={500} style={{ fontFamily: "sans-serif" }}>
+                      {project.name}
+                    </Text>
                     <Box
-                      h="100%"
-                      w={`${proj.progress}%`}
-                      bg="repeating-linear-gradient(
-                          45deg,
-                          #000 0px,
-                          #000 2px,
-                          #ef5d7e 2px,
-                          #ef5d7e 6px
-                        )"
-                    />
+                      h={20}
+                      mt={4}
+                      bg="#d3d3d3"
+                      style={{
+                        position: "relative",
+                        overflow: "hidden",
+                        border: "1px solid black",
+                      }}
+                    >
+                      <Box
+                        h="100%"
+                        w={`${calculateProgress(project)}%`}
+                        bg="repeating-linear-gradient(
+                            45deg,
+                            #000 0px,
+                            #000 2px,
+                            #ef5d7e 2px,
+                            #ef5d7e 6px
+                          )"
+                      />
+                    </Box>
                   </Box>
-                </Box>
-              </Group>
-            </Paper>
-          ))}
-        </Stack>
+                </Group>
+              </Paper>
+            ))}
+          </Stack>
+        )}
       </Container>
 
       {/* Floating Button */}
@@ -180,7 +205,16 @@ export default function HomePage() {
           border: "2px solid black",
           fontSize: rem(48),
         }}
-        variant="filled"
+        onClick={async () => {
+          const supabase = await createClient();
+          await supabase
+            .from('projects')
+            .insert({
+              name: `Project ${projects.length + 1}`,
+              total_rows: 100,
+              curr_rows: 0
+            });
+        }}
       >
         +
       </Button>
