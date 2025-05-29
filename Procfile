@@ -1,1 +1,1 @@
-docker run -e PORT=8080 -p 3000:8080 my_image
+npm run start

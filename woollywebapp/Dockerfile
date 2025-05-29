@@ -1,15 +1,15 @@
 FROM node:22 as base
-WORKDIR /woollywepapp/app
+WORKDIR /app
 COPY package*.json ./
 EXPOSE 3000
 
 FROM base as builder
-WORKDIR /woollywepapp/app
+WORKDIR /app
 COPY . .
 RUN npm run build
 
 FROM base as production
-WORKDIR /woollywepapp/app
+WORKDIR /app
 
 ENV NODE_ENV=production
 RUN npm ci
