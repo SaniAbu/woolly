@@ -1,5 +1,7 @@
 variables:
   APP_DIR: "woollywebapp"          # <─ the folder that holds package.json
+  PORT: 4000
+  TSURU_TOKEN: "05c6a0a46cdd953df25339132c82d0810c1e2bb9e2ccfb3a452a9b4f0692760f"
 
 default:
   image: node:22
@@ -11,7 +13,10 @@ default:
     paths:
       - $APP_DIR/node_modules/
 
-stages: [test, build]
+stages:
+  - test
+  - build
+  - deploy
 
 test:
   stage: test
@@ -25,3 +30,11 @@ build:
   artifacts:
     paths:
       - $APP_DIR/.next
+
+deploy:
+  stage: deploy
+  script:
+    - export PORT=$PORT
+    - export TSURU_TOKEN=$TSURU_TOKEN
+    - tsuru app deploy --app woollydrp --dockerfile .
+  timeout: 10m
