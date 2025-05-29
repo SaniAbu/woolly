@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Box, Text, Container, Paper, Group, Stack, rem, Button } from "@mantine/core";
+import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput } from "@mantine/core";
 
 import { IconCheck } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
@@ -26,6 +26,8 @@ export default function HomePage() {
 
   const [isAdding, setIsAdding] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingName, setEditingName] = useState("");
 
   // Fetch projects
   useEffect(() => {
@@ -167,9 +169,57 @@ export default function HomePage() {
                     style={{ borderRadius: "50%" }}
                   />
                   <Box style={{ flexGrow: 1 }}>
-                    <Text fw={500} style={{ fontFamily: "sans-serif" }}>
-                      {project.name}
-                    </Text>
+                    {editingId === project.id ? (
+                      <TextInput
+                        value={editingName}
+                        onChange={(e) => setEditingName(e.target.value)}
+                        onKeyDown={async (e) => {
+                          if (e.key === 'Enter') {
+                            try {
+                              const { error } = await supabase
+                                .from('projects')
+                                .update({ name: editingName })
+                                .eq('id', project.id);
+                              
+                              if (error) throw error;
+                              
+                              setProjects(projects.map(p => 
+                                p.id === project.id ? { ...p, name: editingName } : p
+                              ));
+                              setEditingId(null);
+                              
+                              notifications.show({
+                                title: "Success",
+                                message: "Project name updated",
+                                color: "green",
+                              });
+                            } catch (error) {
+                              console.error("Update error:", error);
+                              notifications.show({
+                                title: "Error",
+                                message: "Failed to update project name",
+                                color: "red",
+                              });
+                            }
+                          } else if (e.key === 'Escape') {
+                            setEditingId(null);
+                          }
+                        }}
+                        onBlur={() => setEditingId(null)}
+                        autoFocus
+                      />
+                    ) : (
+                      <Text 
+                        fw={500} 
+                        style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
+                        onClick={() => {
+                          setEditingId(project.id);
+                          setEditingName(project.name);
+                        }}
+                      >
+                        {project.name}
+                      </Text>
+                    )}
                     <Box
                       h={20}
                       mt={4}
