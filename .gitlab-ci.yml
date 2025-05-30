@@ -7,6 +7,9 @@ default:
   cache:
     paths:
       - $APP_DIR/node_modules/
+  before_script:
+    - cd "$APP_DIR"
+    - npm ci
 
 stages:
   - test
@@ -15,17 +18,11 @@ stages:
 
 test:
   stage: test
-  before_script:
-    - cd "$APP_DIR"
-    - npm ci
   script:
     - npm run lint
 
 build:
   stage: build
-  before_script:
-    - cd "$APP_DIR"
-    - npm ci
   script:
     - npm run build
   artifacts:
@@ -34,7 +31,6 @@ build:
 
 deploy:
   stage: deploy
-  image: docker
   script:
     - export PORT=$PORT
     - npm install --global vercel
