@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput } from "@mantine/core";
+import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
 
-import { IconCheck, IconPlus, IconMinus, IconTrash } from '@tabler/icons-react'; // For success icon
+import { IconCheck, IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 
 const supabase = createClient();
@@ -15,6 +15,7 @@ interface Project {
   total_rows: number;
   curr_rows: number;
   created_at: string;
+  image: string | null;
 }
 
 export default function HomePage() {
@@ -28,11 +29,14 @@ export default function HomePage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
+  const [updatingImage, setUpdatingImage] = useState<File | null>(null);
   
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectRows, setNewProjectRows] = useState<number>(100);
+  const [newProjectImage, setNewProjectImage] = useState<File | null>(null);
 
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
@@ -42,7 +46,7 @@ export default function HomePage() {
       const supabase = await createClient();
       const { data, error } = await supabase
         .from('projects')
-        .select('id, name, total_rows, curr_rows, created_at')
+        .select('id, name, total_rows, curr_rows, created_at, image')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -108,6 +112,38 @@ export default function HomePage() {
   // Helper function to get project name by ID
   const getProjectName = (id: number) => {
     return projects.find(p => p.id === id)?.name || '';
+  };
+
+  // Helper function to upload image
+  const uploadImage = async (file: File): Promise<string | null> => {
+    try {
+      // Simple filename generation
+      const fileExt = file.name.split('.').pop()?.toLowerCase() || '';
+      const fileName = `${Date.now()}.${fileExt}`;
+      const filePath = fileName;
+
+      // Upload file
+      const { error: uploadError } = await supabase.storage
+        .from('projects')
+        .upload(filePath, file, {
+          upsert: true
+        });
+
+      if (uploadError) {
+        console.error('Upload error:', uploadError);
+        throw uploadError;
+      }
+
+      // Get public URL
+      const { data } = supabase.storage
+        .from('projects')
+        .getPublicUrl(filePath);
+
+      return data.publicUrl;
+    } catch (error) {
+      console.error('Image upload error:', error);
+      throw error;
+    }
   };
 
   return (
@@ -178,8 +214,30 @@ export default function HomePage() {
                     w={50}
                     h={50}
                     bg="#ef5d7e"
-                    style={{ borderRadius: "50%" }}
-                  />
+                    style={{ 
+                      borderRadius: "50%",
+                      overflow: "hidden",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      cursor: "pointer"
+                    }}
+                    onClick={() => setImageUpdateId(project.id)}
+                  >
+                    {project.image ? (
+                      <img 
+                        src={project.image} 
+                        alt={project.name}
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover"
+                        }}
+                      />
+                    ) : (
+                      <IconUpload size={20} style={{ opacity: 0.5 }} />
+                    )}
+                  </Box>
                   <Box style={{ flexGrow: 1 }}>
                     <Group justify="space-between" align="center" mb={8}>
                       <Group align="center" gap="md">
@@ -362,6 +420,7 @@ export default function HomePage() {
           setModalOpen(false);
           setNewProjectName("");
           setNewProjectRows(100);
+          setNewProjectImage(null);
         }}
         title="Create New Project"
         centered
@@ -382,13 +441,21 @@ export default function HomePage() {
             min={1}
             max={1000}
           />
+          <FileInput
+            label="Project Image"
+            placeholder="Upload an image"
+            accept="image/*"
+            value={newProjectImage}
+            onChange={setNewProjectImage}
+            leftSection={<IconUpload size={16} />}
+          />
           <Button
             fullWidth
             onClick={async () => {
               if (!newProjectName.trim() || !newProjectRows) {
                 notifications.show({
                   title: "Error",
-                  message: "Please fill in all fields",
+                  message: "Please fill in all required fields",
                   color: "red",
                 });
                 return;
@@ -396,23 +463,46 @@ export default function HomePage() {
 
               setIsAdding(true);
               try {
+                let imageUrl = null;
+                if (newProjectImage) {
+                  try {
+                    imageUrl = await uploadImage(newProjectImage);
+                  } catch (uploadError) {
+                    console.error("Image upload error:", uploadError);
+                    notifications.show({
+                      title: "Error",
+                      message: "Failed to upload image. Creating project without image.",
+                      color: "red",
+                    });
+                  }
+                }
+
                 const { data: newProject, error } = await supabase
                   .from('projects')
                   .insert({
                     name: newProjectName.trim(),
                     total_rows: newProjectRows,
                     curr_rows: 0,
-                    uid: null
+                    uid: null,
+                    image: imageUrl
                   })
                   .select()
                   .single();
                 
-                if (error) throw error;
+                if (error) {
+                  console.error("Database error:", error);
+                  throw error;
+                }
                 
+                if (!newProject) {
+                  throw new Error("No project data returned");
+                }
+
                 setProjects([newProject, ...projects]);
                 setModalOpen(false);
                 setNewProjectName("");
                 setNewProjectRows(100);
+                setNewProjectImage(null);
                 
                 notifications.show({
                   title: "Success",
@@ -423,7 +513,9 @@ export default function HomePage() {
                 console.error("Add project error:", error);
                 notifications.show({
                   title: "Error",
-                  message: "Failed to create project",
+                  message: typeof error === 'object' && error !== null && 'message' in error 
+                    ? String(error.message)
+                    : "Failed to create project",
                   color: "red",
                 });
               } finally {
@@ -482,6 +574,85 @@ export default function HomePage() {
               }}
             >
               Delete
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+
+      {/* Image Update Modal */}
+      <Modal
+        opened={imageUpdateId !== null}
+        onClose={() => {
+          setImageUpdateId(null);
+          setUpdatingImage(null);
+        }}
+        title="Update Project Image"
+        centered
+      >
+        <Stack gap="md">
+          <FileInput
+            label="New Image"
+            placeholder="Choose an image"
+            accept="image/*"
+            value={updatingImage}
+            onChange={setUpdatingImage}
+            leftSection={<IconUpload size={16} />}
+          />
+          <Group justify="flex-end" gap="sm">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setImageUpdateId(null);
+                setUpdatingImage(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={async () => {
+                if (!imageUpdateId || !updatingImage) {
+                  notifications.show({
+                    title: "Error",
+                    message: "Please select an image",
+                    color: "red",
+                  });
+                  return;
+                }
+
+                try {
+                  const imageUrl = await uploadImage(updatingImage);
+                  
+                  const { error } = await supabase
+                    .from('projects')
+                    .update({ image: imageUrl })
+                    .eq('id', imageUpdateId);
+                  
+                  if (error) throw error;
+                  
+                  setProjects(projects.map(p => 
+                    p.id === imageUpdateId ? { ...p, image: imageUrl } : p
+                  ));
+                  
+                  setImageUpdateId(null);
+                  setUpdatingImage(null);
+                  
+                  notifications.show({
+                    title: "Success",
+                    message: "Image updated successfully",
+                    color: "green",
+                  });
+                } catch (error) {
+                  console.error("Image update error:", error);
+                  notifications.show({
+                    title: "Error",
+                    message: "Failed to update image",
+                    color: "red",
+                  });
+                }
+              }}
+              loading={isAdding}
+            >
+              Update Image
             </Button>
           </Group>
         </Stack>
