@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
-import { IconCheck, IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'; // For success icon
+import { IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import confetti from 'canvas-confetti';
 
@@ -26,7 +26,6 @@ export default function HomePage() {
   const scallopWidth = 250;
 
   const [isAdding, setIsAdding] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
   const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
