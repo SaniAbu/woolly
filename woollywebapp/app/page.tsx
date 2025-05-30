@@ -147,7 +147,17 @@ export default function HomePage() {
   };
 
   return (
-    <Box bg="#f5f2eb" h="100vh" pos="relative" ref={containerRef}>
+    <Box 
+      bg="#f5f2eb" 
+      pos="relative" 
+      ref={containerRef}
+      style={{
+        minHeight: "100vh",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column"
+      }}
+    >
       {/* Pink Header with Scalloped Bottom */}
       <Box bg="#ef5d7e" style={{ position: "relative" }}>
         {/* Header Content */}
@@ -193,208 +203,216 @@ export default function HomePage() {
       </Box>
 
       {/* Project Cards */}
-      <Container mt="md">
-        {loading ? (
-          <div>Loading...</div>
-        ) : (
-          <Stack gap="sm">
-            {projects.map((project) => (
-              <Paper
-                key={project.id}
-                radius="md"
-                p="sm"
-                bg="white"
-                style={{
-                  border: '1px solid black',
-                  boxShadow: 'none'
-                }}
-              >
-                <Group align="center">
-                  <Box
-                    w={50}
-                    h={50}
-                    bg="#ef5d7e"
-                    style={{ 
-                      borderRadius: "50%",
-                      overflow: "hidden",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      cursor: "pointer"
-                    }}
-                    onClick={() => setImageUpdateId(project.id)}
-                  >
-                    {project.image ? (
-                      <img 
-                        src={project.image} 
-                        alt={project.name}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover"
-                        }}
-                      />
-                    ) : (
-                      <IconUpload size={20} style={{ opacity: 0.5 }} />
-                    )}
-                  </Box>
-                  <Box style={{ flexGrow: 1 }}>
-                    <Group justify="space-between" align="center" mb={8}>
-                      <Group align="center" gap="md">
-                        {editingId === project.id ? (
-                          <TextInput
-                            value={editingName}
-                            onChange={(e) => setEditingName(e.target.value)}
-                            onKeyDown={async (e) => {
-                              if (e.key === 'Enter') {
-                                try {
-                                  const { error } = await supabase
-                                    .from('projects')
-                                    .update({ name: editingName })
-                                    .eq('id', project.id);
-                                  
-                                  if (error) throw error;
-                                  
-                                  setProjects(projects.map(p => 
-                                    p.id === project.id ? { ...p, name: editingName } : p
-                                  ));
+      <Box 
+        style={{ 
+          flex: 1,
+          background: "#f5f2eb",
+          paddingBottom: rem(140) // Add padding for the floating button
+        }}
+      >
+        <Container mt="md">
+          {loading ? (
+            <div>Loading...</div>
+          ) : (
+            <Stack gap="sm">
+              {projects.map((project) => (
+                <Paper
+                  key={project.id}
+                  radius="md"
+                  p="sm"
+                  bg="white"
+                  style={{
+                    border: '1px solid black',
+                    boxShadow: 'none'
+                  }}
+                >
+                  <Group align="center">
+                    <Box
+                      w={50}
+                      h={50}
+                      bg="#ef5d7e"
+                      style={{ 
+                        borderRadius: "50%",
+                        overflow: "hidden",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer"
+                      }}
+                      onClick={() => setImageUpdateId(project.id)}
+                    >
+                      {project.image ? (
+                        <img 
+                          src={project.image} 
+                          alt={project.name}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover"
+                          }}
+                        />
+                      ) : (
+                        <IconUpload size={20} style={{ opacity: 0.5 }} />
+                      )}
+                    </Box>
+                    <Box style={{ flexGrow: 1 }}>
+                      <Group justify="space-between" align="center" mb={8}>
+                        <Group align="center" gap="md">
+                          {editingId === project.id ? (
+                            <TextInput
+                              value={editingName}
+                              onChange={(e) => setEditingName(e.target.value)}
+                              onKeyDown={async (e) => {
+                                if (e.key === 'Enter') {
+                                  try {
+                                    const { error } = await supabase
+                                      .from('projects')
+                                      .update({ name: editingName })
+                                      .eq('id', project.id);
+                                    
+                                    if (error) throw error;
+                                    
+                                    setProjects(projects.map(p => 
+                                      p.id === project.id ? { ...p, name: editingName } : p
+                                    ));
+                                    setEditingId(null);
+                                    
+                                    notifications.show({
+                                      title: "Success",
+                                      message: "Project name updated",
+                                      color: "green",
+                                    });
+                                  } catch (error) {
+                                    console.error("Update error:", error);
+                                    notifications.show({
+                                      title: "Error",
+                                      message: "Failed to update project name",
+                                      color: "red",
+                                    });
+                                  }
+                                } else if (e.key === 'Escape') {
                                   setEditingId(null);
-                                  
-                                  notifications.show({
-                                    title: "Success",
-                                    message: "Project name updated",
-                                    color: "green",
-                                  });
-                                } catch (error) {
-                                  console.error("Update error:", error);
-                                  notifications.show({
-                                    title: "Error",
-                                    message: "Failed to update project name",
-                                    color: "red",
-                                  });
                                 }
-                              } else if (e.key === 'Escape') {
-                                setEditingId(null);
+                              }}
+                              onBlur={() => setEditingId(null)}
+                              autoFocus
+                            />
+                          ) : (
+                            <Text 
+                              fw={500} 
+                              style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
+                              onClick={() => {
+                                setEditingId(project.id);
+                                setEditingName(project.name);
+                              }}
+                            >
+                              {project.name}
+                            </Text>
+                          )}
+
+                          <ActionIcon
+                            variant="subtle"
+                            color="red"
+                            onClick={() => setDeleteId(project.id)}
+                          >
+                            <IconTrash size={16} />
+                          </ActionIcon>
+                        </Group>
+
+                        <Group gap="xs">
+                          <ActionIcon
+                            variant="outline"
+                            color="pink"
+                            onClick={async () => {
+                              const newCount = Math.max(0, project.curr_rows - 1);
+                              try {
+                                const { error } = await supabase
+                                  .from('projects')
+                                  .update({ curr_rows: newCount })
+                                  .eq('id', project.id);
+                                
+                                if (error) throw error;
+                                
+                                setProjects(projects.map(p => 
+                                  p.id === project.id ? { ...p, curr_rows: newCount } : p
+                                ));
+                              } catch (error) {
+                                console.error("Update error:", error);
+                                notifications.show({
+                                  title: "Error",
+                                  message: "Failed to update progress",
+                                  color: "red",
+                                });
                               }
                             }}
-                            onBlur={() => setEditingId(null)}
-                            autoFocus
-                          />
-                        ) : (
-                          <Text 
-                            fw={500} 
-                            style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
-                            onClick={() => {
-                              setEditingId(project.id);
-                              setEditingName(project.name);
+                          >
+                            <IconMinus size={16} />
+                          </ActionIcon>
+                          
+                          <Text size="sm" fw={500}>
+                            {project.curr_rows} / {project.total_rows}
+                          </Text>
+                          
+                          <ActionIcon
+                            variant="outline"
+                            color="pink"
+                            onClick={async () => {
+                              const newCount = Math.min(project.total_rows, project.curr_rows + 1);
+                              try {
+                                const { error } = await supabase
+                                  .from('projects')
+                                  .update({ curr_rows: newCount })
+                                  .eq('id', project.id);
+                                
+                                if (error) throw error;
+                                
+                                setProjects(projects.map(p => 
+                                  p.id === project.id ? { ...p, curr_rows: newCount } : p
+                                ));
+                              } catch (error) {
+                                console.error("Update error:", error);
+                                notifications.show({
+                                  title: "Error",
+                                  message: "Failed to update progress",
+                                  color: "red",
+                                });
+                              }
                             }}
                           >
-                            {project.name}
-                          </Text>
-                        )}
-
-                        <ActionIcon
-                          variant="subtle"
-                          color="red"
-                          onClick={() => setDeleteId(project.id)}
-                        >
-                          <IconTrash size={16} />
-                        </ActionIcon>
+                            <IconPlus size={16} />
+                          </ActionIcon>
+                        </Group>
                       </Group>
 
-                      <Group gap="xs">
-                        <ActionIcon
-                          variant="outline"
-                          color="pink"
-                          onClick={async () => {
-                            const newCount = Math.max(0, project.curr_rows - 1);
-                            try {
-                              const { error } = await supabase
-                                .from('projects')
-                                .update({ curr_rows: newCount })
-                                .eq('id', project.id);
-                              
-                              if (error) throw error;
-                              
-                              setProjects(projects.map(p => 
-                                p.id === project.id ? { ...p, curr_rows: newCount } : p
-                              ));
-                            } catch (error) {
-                              console.error("Update error:", error);
-                              notifications.show({
-                                title: "Error",
-                                message: "Failed to update progress",
-                                color: "red",
-                              });
-                            }
-                          }}
-                        >
-                          <IconMinus size={16} />
-                        </ActionIcon>
-                        
-                        <Text size="sm" fw={500}>
-                          {project.curr_rows} / {project.total_rows}
-                        </Text>
-                        
-                        <ActionIcon
-                          variant="outline"
-                          color="pink"
-                          onClick={async () => {
-                            const newCount = Math.min(project.total_rows, project.curr_rows + 1);
-                            try {
-                              const { error } = await supabase
-                                .from('projects')
-                                .update({ curr_rows: newCount })
-                                .eq('id', project.id);
-                              
-                              if (error) throw error;
-                              
-                              setProjects(projects.map(p => 
-                                p.id === project.id ? { ...p, curr_rows: newCount } : p
-                              ));
-                            } catch (error) {
-                              console.error("Update error:", error);
-                              notifications.show({
-                                title: "Error",
-                                message: "Failed to update progress",
-                                color: "red",
-                              });
-                            }
-                          }}
-                        >
-                          <IconPlus size={16} />
-                        </ActionIcon>
-                      </Group>
-                    </Group>
-
-                    <Box
-                      h={20}
-                      bg="#d3d3d3"
-                      style={{
-                        position: "relative",
-                        overflow: "hidden",
-                        border: "1px solid black",
-                      }}
-                    >
                       <Box
-                        h="100%"
-                        w={`${calculateProgress(project)}%`}
-                        bg="repeating-linear-gradient(
-                            45deg,
-                            #000 0px,
-                            #000 2px,
-                            #ef5d7e 2px,
-                            #ef5d7e 6px
-                          )"
-                      />
+                        h={20}
+                        bg="#d3d3d3"
+                        style={{
+                          position: "relative",
+                          overflow: "hidden",
+                          border: "1px solid black",
+                        }}
+                      >
+                        <Box
+                          h="100%"
+                          w={`${calculateProgress(project)}%`}
+                          bg="repeating-linear-gradient(
+                              45deg,
+                              #000 0px,
+                              #000 2px,
+                              #ef5d7e 2px,
+                              #ef5d7e 6px
+                            )"
+                        />
+                      </Box>
                     </Box>
-                  </Box>
-                </Group>
-              </Paper>
-            ))}
-          </Stack>
-        )}
-      </Container>
+                  </Group>
+                </Paper>
+              ))}
+            </Stack>
+          )}
+        </Container>
+      </Box>
 
       <Button
         size="xl"
