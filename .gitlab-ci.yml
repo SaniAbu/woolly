@@ -38,6 +38,8 @@ deploy:
   script:
     - export PORT=$PORT
     - export TSURU_TOKEN=$TSURU_TOKEN
+    - export SUPABASE_URL=$SUPABASE_URL
+    - export SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
     - apk add --no-cache bash curl
     - curl -fsSL "https://tsuru.io/get" | bash
     - tsuru target add impaas https://impaas.uk -s
