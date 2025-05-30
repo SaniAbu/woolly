@@ -596,7 +596,7 @@ export default function HomePage() {
         centered
       >
         <Stack gap="md">
-          <Text>Are you sure you want to delete "{getProjectName(deleteId!)}"?</Text>
+          <Text>Are you sure you want to delete &quot;{getProjectName(deleteId!)}&quot;?</Text>
           <Group justify="flex-end" gap="sm">
             <Button variant="outline" color="black" onClick={() => setDeleteId(null)}>
               Cancel
