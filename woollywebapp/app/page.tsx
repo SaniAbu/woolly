@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon } from "@mantine/core";
+import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput } from "@mantine/core";
 
 import { IconCheck, IconPlus, IconMinus } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
@@ -28,6 +28,11 @@ export default function HomePage() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
+  
+  // New project modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [newProjectName, setNewProjectName] = useState("");
+  const [newProjectRows, setNewProjectRows] = useState<number>(100);
 
   // Fetch projects
   useEffect(() => {
@@ -329,47 +334,91 @@ export default function HomePage() {
           border: "2px solid black",
           fontSize: rem(48),
         }}
-        loading={isAdding} // Show loading state
-        onClick={async () => {
-          setIsAdding(true);
-          try {
-            const { data: newProject, error } = await supabase
-              .from('projects')
-              .insert({
-                name: `Project ${projects.length + 1}`,
-                total_rows: 100,
-                curr_rows: 0,
-                uid: null // or add user ID if authenticated
-              })
-              .select()
-              .single(); // Get the inserted record
-            
-            if (error) throw error;
-            
-            setProjects([newProject, ...projects]); // Optimistic update
-            
-            // Show temporary success feedback
-            setShowSuccess(true);
-            setTimeout(() => setShowSuccess(false), 2000);
-          } catch (error) {
-            console.error("Add project error:", error);
-            // Show error notification
-            notifications.show({
-              title: "Error",
-              message: "Failed to add project",
-              color: "red",
-            });
-          } finally {
-            setIsAdding(false);
-          }
-        }}
+        onClick={() => setModalOpen(true)}
       >
-        {showSuccess ? (
-          <IconCheck size={30} /> // Show checkmark on success
-        ) : (
-          "+" // Default plus sign
-        )}
+        +
       </Button>
+
+      <Modal
+        opened={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+          setNewProjectName("");
+          setNewProjectRows(100);
+        }}
+        title="Create New Project"
+        centered
+      >
+        <Stack gap="md">
+          <TextInput
+            label="Project Name"
+            placeholder="Enter project name"
+            value={newProjectName}
+            onChange={(e) => setNewProjectName(e.target.value)}
+            data-autofocus
+          />
+          <NumberInput
+            label="Total Rows"
+            placeholder="Enter total rows"
+            value={newProjectRows}
+            onChange={(val) => setNewProjectRows(typeof val === 'number' ? val : 100)}
+            min={1}
+            max={1000}
+          />
+          <Button
+            fullWidth
+            onClick={async () => {
+              if (!newProjectName.trim() || !newProjectRows) {
+                notifications.show({
+                  title: "Error",
+                  message: "Please fill in all fields",
+                  color: "red",
+                });
+                return;
+              }
+
+              setIsAdding(true);
+              try {
+                const { data: newProject, error } = await supabase
+                  .from('projects')
+                  .insert({
+                    name: newProjectName.trim(),
+                    total_rows: newProjectRows,
+                    curr_rows: 0,
+                    uid: null
+                  })
+                  .select()
+                  .single();
+                
+                if (error) throw error;
+                
+                setProjects([newProject, ...projects]);
+                setModalOpen(false);
+                setNewProjectName("");
+                setNewProjectRows(100);
+                
+                notifications.show({
+                  title: "Success",
+                  message: "Project created successfully",
+                  color: "green",
+                });
+              } catch (error) {
+                console.error("Add project error:", error);
+                notifications.show({
+                  title: "Error",
+                  message: "Failed to create project",
+                  color: "red",
+                });
+              } finally {
+                setIsAdding(false);
+              }
+            }}
+            loading={isAdding}
+          >
+            Create Project
+          </Button>
+        </Stack>
+      </Modal>
     </Box>
   );
 }
