@@ -442,6 +442,12 @@ export default function HomePage() {
         }}
         title="Create New Project"
         centered
+        styles={{
+          content: {
+            border: '1px solid black',
+            borderRadius: '12px'
+          }
+        }}
       >
         <Stack gap="md">
           <TextInput
@@ -450,6 +456,11 @@ export default function HomePage() {
             value={newProjectName}
             onChange={(e) => setNewProjectName(e.target.value)}
             data-autofocus
+            styles={{
+              input: {
+                  borderColor: '#000000',
+              }
+            }}
           />
           <NumberInput
             label="Total Rows"
@@ -458,6 +469,11 @@ export default function HomePage() {
             onChange={(val) => setNewProjectRows(typeof val === 'number' ? val : 100)}
             min={1}
             max={1000}
+            styles={{
+              input: {
+                  borderColor: '#000000',
+              }
+            }}
           />
           <FileInput
             label="Project Image"
@@ -466,6 +482,12 @@ export default function HomePage() {
             value={newProjectImage}
             onChange={setNewProjectImage}
             leftSection={<IconUpload size={16} />}
+            styles={{
+              input: {
+                  borderColor: '#ef5d7e',
+                  borderStyle: 'dashed'
+              }
+            }}
           />
           <Button
             fullWidth
@@ -541,6 +563,10 @@ export default function HomePage() {
               }
             }}
             loading={isAdding}
+            style={{
+              backgroundColor: "#ef5d7e",
+              border: "1px solid black"
+            }}
           >
             Create Project
           </Button>
@@ -615,6 +641,12 @@ export default function HomePage() {
             value={updatingImage}
             onChange={setUpdatingImage}
             leftSection={<IconUpload size={16} />}
+            styles={{
+              input: {
+                  borderColor: '#ef5d7e',
+                  borderStyle: 'dashed'
+              }
+            }}
           />
           <Group justify="flex-end" gap="sm">
             <Button 
