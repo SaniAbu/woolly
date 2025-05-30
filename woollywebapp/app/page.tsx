@@ -70,7 +70,7 @@ export default function HomePage() {
 
   const generateStrokePathData = () => {
     let pathData = 'M0,40 ';
-    const totalWidth = scallopCount * scallopWidth;
+    // const totalWidth = scallopCount * scallopWidth;
     
     for (let i = 0; i < scallopCount; i++) {
       const x1 = i * scallopWidth + scallopWidth * 0.25;
