@@ -1,0 +1,40 @@
+variables:
+  APP_DIR: "woollywebapp"          # <─ the folder that holds package.json
+  PORT: 3000
+
+default:
+  image: node:22
+  cache:
+    paths:
+      - $APP_DIR/node_modules/
+  before_script:
+    - cd "$APP_DIR"
+    - npm ci
+
+stages:
+  - test
+  - build
+  - deploy
+
+test:
+  stage: test
+  script:
+    - npm run lint
+
+build:
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - $APP_DIR/.next
+
+deploy:
+  stage: deploy
+  script:
+    - export PORT=$PORT
+    - npm install --global vercel
+    - vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+    - vercel build --prod --token=$VERCEL_TOKEN
+    - vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+  timeout: 10m

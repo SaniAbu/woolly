@@ -1,8 +1,5 @@
 # woollydrp
 
-## Name
-WoollyDRP
-
 ## Description
 Our woolly drp project!
 
