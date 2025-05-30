@@ -37,14 +37,8 @@ deploy:
   image: docker
   script:
     - export PORT=$PORT
-    - export TSURU_TOKEN=$TSURU_TOKEN
-    - export SUPABASE_URL=$SUPABASE_URL
-    - export SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
-    - apk add --no-cache bash curl
-    - curl -fsSL "https://tsuru.io/get" | bash
-    - tsuru target add impaas https://impaas.uk -s
-    - tsuru app deploy --app woollydrp --dockerfile ./woollywebapp/Dockerfile
-  environment:
-    name: production
-    url: https://woollydrp.impaas.uk
+    - npm install --global vercel
+    - vercel pull --yes --environment=production --token=$VERCEL_TOKEN
+    - vercel build --prod --token=$VERCEL_TOKEN
+    - vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
   timeout: 10m
