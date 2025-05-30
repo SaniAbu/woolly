@@ -44,7 +44,20 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         style={{ position: 'relative' }}
       >
-        <MantineProvider>
+        <MantineProvider
+          theme={{
+            components: {
+              Modal: {
+                styles: {
+                  content: {
+                    border: '1px solid black',
+                    borderRadius: '12px'
+                  }
+                }
+              }
+            }
+          }}
+        >
           <Notifications position="top-right" />
           <Box
             component="header"

@@ -2,9 +2,9 @@
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
-
 import { IconCheck, IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
+import confetti from 'canvas-confetti';
 
 const supabase = createClient();
 
@@ -369,6 +369,21 @@ export default function HomePage() {
                                 setProjects(projects.map(p => 
                                   p.id === project.id ? { ...p, curr_rows: newCount } : p
                                 ));
+
+                                // Trigger confetti if project reaches 100%
+                                if (newCount === project.total_rows) {
+                                  confetti({
+                                    particleCount: 100,
+                                    spread: 70,
+                                    origin: { y: 0.6 }
+                                  });
+                                  
+                                  notifications.show({
+                                    title: "Congratulations! 🎉",
+                                    message: `You've completed ${project.name}!`,
+                                    color: "green",
+                                  });
+                                }
                               } catch (error) {
                                 console.error("Update error:", error);
                                 notifications.show({
@@ -583,11 +598,11 @@ export default function HomePage() {
         <Stack gap="md">
           <Text>Are you sure you want to delete "{getProjectName(deleteId!)}"?</Text>
           <Group justify="flex-end" gap="sm">
-            <Button variant="outline" onClick={() => setDeleteId(null)}>
+            <Button variant="outline" color="black" onClick={() => setDeleteId(null)}>
               Cancel
             </Button>
             <Button
-              color="red"
+              color="#ef5d7e"
               onClick={async () => {
                 if (!deleteId) return;
                 
