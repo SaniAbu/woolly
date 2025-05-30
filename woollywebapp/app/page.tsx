@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput } from "@mantine/core";
 
-import { IconCheck, IconPlus, IconMinus } from '@tabler/icons-react'; // For success icon
+import { IconCheck, IconPlus, IconMinus, IconTrash } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 
 const supabase = createClient();
@@ -33,6 +33,8 @@ export default function HomePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectRows, setNewProjectRows] = useState<number>(100);
+
+  const [deleteId, setDeleteId] = useState<number | null>(null);
 
   // Fetch projects
   useEffect(() => {
@@ -101,6 +103,11 @@ export default function HomePage() {
   const calculateProgress = (project: Project) => {
     if (project.total_rows === 0) return 0;
     return Math.round((project.curr_rows / project.total_rows) * 100);
+  };
+
+  // Helper function to get project name by ID
+  const getProjectName = (id: number) => {
+    return projects.find(p => p.id === id)?.name || '';
   };
 
   return (
@@ -175,57 +182,67 @@ export default function HomePage() {
                   />
                   <Box style={{ flexGrow: 1 }}>
                     <Group justify="space-between" align="center" mb={8}>
-                      {editingId === project.id ? (
-                        <TextInput
-                          value={editingName}
-                          onChange={(e) => setEditingName(e.target.value)}
-                          onKeyDown={async (e) => {
-                            if (e.key === 'Enter') {
-                              try {
-                                const { error } = await supabase
-                                  .from('projects')
-                                  .update({ name: editingName })
-                                  .eq('id', project.id);
-                                
-                                if (error) throw error;
-                                
-                                setProjects(projects.map(p => 
-                                  p.id === project.id ? { ...p, name: editingName } : p
-                                ));
+                      <Group align="center" gap="md">
+                        {editingId === project.id ? (
+                          <TextInput
+                            value={editingName}
+                            onChange={(e) => setEditingName(e.target.value)}
+                            onKeyDown={async (e) => {
+                              if (e.key === 'Enter') {
+                                try {
+                                  const { error } = await supabase
+                                    .from('projects')
+                                    .update({ name: editingName })
+                                    .eq('id', project.id);
+                                  
+                                  if (error) throw error;
+                                  
+                                  setProjects(projects.map(p => 
+                                    p.id === project.id ? { ...p, name: editingName } : p
+                                  ));
+                                  setEditingId(null);
+                                  
+                                  notifications.show({
+                                    title: "Success",
+                                    message: "Project name updated",
+                                    color: "green",
+                                  });
+                                } catch (error) {
+                                  console.error("Update error:", error);
+                                  notifications.show({
+                                    title: "Error",
+                                    message: "Failed to update project name",
+                                    color: "red",
+                                  });
+                                }
+                              } else if (e.key === 'Escape') {
                                 setEditingId(null);
-                                
-                                notifications.show({
-                                  title: "Success",
-                                  message: "Project name updated",
-                                  color: "green",
-                                });
-                              } catch (error) {
-                                console.error("Update error:", error);
-                                notifications.show({
-                                  title: "Error",
-                                  message: "Failed to update project name",
-                                  color: "red",
-                                });
                               }
-                            } else if (e.key === 'Escape') {
-                              setEditingId(null);
-                            }
-                          }}
-                          onBlur={() => setEditingId(null)}
-                          autoFocus
-                        />
-                      ) : (
-                        <Text 
-                          fw={500} 
-                          style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
-                          onClick={() => {
-                            setEditingId(project.id);
-                            setEditingName(project.name);
-                          }}
+                            }}
+                            onBlur={() => setEditingId(null)}
+                            autoFocus
+                          />
+                        ) : (
+                          <Text 
+                            fw={500} 
+                            style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
+                            onClick={() => {
+                              setEditingId(project.id);
+                              setEditingName(project.name);
+                            }}
+                          >
+                            {project.name}
+                          </Text>
+                        )}
+
+                        <ActionIcon
+                          variant="subtle"
+                          color="red"
+                          onClick={() => setDeleteId(project.id)}
                         >
-                          {project.name}
-                        </Text>
-                      )}
+                          <IconTrash size={16} />
+                        </ActionIcon>
+                      </Group>
 
                       <Group gap="xs">
                         <ActionIcon
@@ -417,6 +434,56 @@ export default function HomePage() {
           >
             Create Project
           </Button>
+        </Stack>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        opened={deleteId !== null}
+        onClose={() => setDeleteId(null)}
+        title="Confirm Delete"
+        centered
+      >
+        <Stack gap="md">
+          <Text>Are you sure you want to delete "{getProjectName(deleteId!)}"?</Text>
+          <Group justify="flex-end" gap="sm">
+            <Button variant="outline" onClick={() => setDeleteId(null)}>
+              Cancel
+            </Button>
+            <Button
+              color="red"
+              onClick={async () => {
+                if (!deleteId) return;
+                
+                try {
+                  const { error } = await supabase
+                    .from('projects')
+                    .delete()
+                    .eq('id', deleteId);
+                  
+                  if (error) throw error;
+                  
+                  setProjects(projects.filter(p => p.id !== deleteId));
+                  setDeleteId(null);
+                  
+                  notifications.show({
+                    title: "Success",
+                    message: "Project deleted successfully",
+                    color: "green",
+                  });
+                } catch (error) {
+                  console.error("Delete error:", error);
+                  notifications.show({
+                    title: "Error",
+                    message: "Failed to delete project",
+                    color: "red",
+                  });
+                }
+              }}
+            >
+              Delete
+            </Button>
+          </Group>
         </Stack>
       </Modal>
     </Box>

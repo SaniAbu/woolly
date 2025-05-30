@@ -42,18 +42,10 @@ export default function RootLayout({
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        style={{ position: 'relative' }}
       >
         <MantineProvider>
-          <Notifications
-            position="top-right"
-            zIndex={2000}
-            containerWidth={250}
-            autoClose={3000}
-            style={{ position: 'fixed', top: 16, right: 16 }}
-            classNames={{
-              notification: 'border border-solid border-black',
-            }}
-          />
+          <Notifications position="top-right" />
           <Box
             component="header"
             style={{
