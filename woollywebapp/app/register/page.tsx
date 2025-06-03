@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import {
+  Box,
   TextInput,
   PasswordInput,
   Button,
@@ -11,7 +12,7 @@ import {
   Container,
   Stack,
   Group,
-  Text, Box
+  Text
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { ScallopBorder } from '../scallopBorder';

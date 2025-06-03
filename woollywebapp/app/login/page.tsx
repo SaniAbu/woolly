@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import {
+  Box,
   TextInput,
   PasswordInput,
   Button,
@@ -106,7 +107,7 @@ export default function Login() {
           </Stack>
   
           <Group justify="space-between" mt="lg">
-            <Text size="sm" color="dimmed">
+            <Text size="sm">
               Don&apos;t have an account?
             </Text>
             <Button
