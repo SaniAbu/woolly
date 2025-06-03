@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-// Import styles of packages that you've installed.
-// All packages except `@mantine/hooks` require styles imports
 import '@mantine/core/styles.css';
+import Image from "next/image";
+import { Notifications } from '@mantine/notifications';
 
-import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from '@mantine/core';
+
+import {
+  ColorSchemeScript,
+  MantineProvider,
+  mantineHtmlProps,
+  Box,
+  Text,
+  Flex,
+} from '@mantine/core';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,8 +42,48 @@ export default function RootLayout({
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        style={{ position: 'relative' }}
       >
-        <MantineProvider>{children}</MantineProvider>
+        <MantineProvider
+          theme={{
+            components: {
+              Modal: {
+                styles: {
+                  content: {
+                    border: '1px solid black',
+                    borderRadius: '12px'
+                  }
+                }
+              }
+            }
+          }}
+        >
+          <Notifications position="top-right" />
+          <Box
+            component="header"
+            style={{
+              backgroundColor: "pink",
+              padding: "1rem",
+              position: "relative",
+            }}
+          >
+            <Flex align="center" justify="center" style={{ position: "relative" }}>
+              {/* Left-aligned logo (absolutely positioned) */}
+              <Box style={{ position: "absolute", left: 16 }}>
+                <Image
+                  src="/logo.svg"
+                  alt="Logo"
+                  width={32}
+                  height={32}
+                />
+              </Box>
+
+              {/* Centered title */}
+              <Text fw={700}>Woolly Web App</Text>
+            </Flex>
+          </Box>
+          {children}
+        </MantineProvider>
       </body>
     </html>
   );
