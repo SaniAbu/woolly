@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import {
+  Box,
   TextInput,
   PasswordInput,
   Button,
@@ -14,6 +15,7 @@ import {
   Text
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { ScallopBorder } from '../scallopBorder';
 
 const supabase = createClient();
 
@@ -50,13 +52,34 @@ export default function Register() {
   };
 
   return (
-    <Container size={420} my={40}>
-      <Title ta="center">Create an Account</Title>
-      <Text color="dimmed" size="sm" ta="center" mt={5}>
-        Register to use the app
-      </Text>
+    <>
+    {/* Pink Header Section */}
+    <Box bg="#ef5d7e" style={{ position: "relative" }}>
 
-      <Paper withBorder shadow="md" p={30} mt={30} radius="md">
+      <Box px="md" py="xl">
+
+      <Title ta="center" mt={20} c="black">
+        Create an Account
+        </Title>
+        <Text size="sm" ta="center" mt={5} c="black">
+        Register to use the app
+        </Text>
+
+      </Box>
+     
+       
+        {/* Scallop Border */}
+        <Box style={{ 
+          position: "relative",
+          height: 40,
+          marginTop: 20
+        }}>
+          <ScallopBorder color="#ffffff" flip />
+        </Box>
+     
+    </Box>
+    <Container size={420} my={40}>
+      <Paper withBorder style={{ border: "1px solid black" }} p={30} mt={30} radius="md">
         <Stack>
           <TextInput
             label="Email"
@@ -64,6 +87,11 @@ export default function Register() {
             value={email}
             onChange={(e) => setEmail(e.currentTarget.value)}
             required
+            styles={{
+              input: {
+                borderColor: '#000000',
+              }
+            }}
           />
           <PasswordInput
             label="Password"
@@ -71,11 +99,16 @@ export default function Register() {
             value={password}
             onChange={(e) => setPassword(e.currentTarget.value)}
             required
+            styles={{
+              input: {
+                borderColor: '#000000',
+              }
+            }}
           />
         </Stack>
 
         <Group justify="apart" mt="lg">
-          <Text size="sm" color="dimmed">
+          <Text size="sm">
             Already have an account?
           </Text>
           <Button
@@ -91,10 +124,15 @@ export default function Register() {
           mt="xl"
           onClick={handleRegister}
           loading={loading}
+          style={{
+            backgroundColor: "#ef5d7e",
+            border: "1px solid black"
+          }}
         >
           Register
         </Button>
       </Paper>
     </Container>
+    </>
   );
 }

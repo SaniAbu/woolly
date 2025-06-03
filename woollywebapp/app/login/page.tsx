@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import {
+  Box,
   TextInput,
   PasswordInput,
   Button,
@@ -14,6 +15,7 @@ import {
   Text
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { ScallopBorder } from '../scallopBorder';
 
 const supabase = createClient();
 
@@ -47,53 +49,89 @@ export default function Login() {
 
     setLoading(false);
   };
-
   return (
-    <Container size={420} my={40}>
-      <Title ta="center">Welcome Back</Title>
-      <Text color="dimmed" size="sm" ta="center" mt={5}>
-        Login to your account
-      </Text>
+    <>
+      {/* Pink Header Section */}
+      <Box bg="#ef5d7e" style={{ position: "relative" }}>
 
-      <Paper withBorder shadow="md" p={30} mt={30} radius="md">
-        <Stack>
-          <TextInput
-            label="Email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.currentTarget.value)}
-            required
-          />
-          <PasswordInput
-            label="Password"
-            placeholder="Your password"
-            value={password}
-            onChange={(e) => setPassword(e.currentTarget.value)}
-            required
-          />
-        </Stack>
+          <Box px="md" py="xl">
+       
+            <Title ta="center" c="black" mt={20}>
+              Welcome Back
+            </Title>
+            <Text size="sm" ta="center" mt={5} c="black">
+              Login to your account
+            </Text>
 
-        <Group justify="apart" mt="lg">
-          <Text size="sm" color="dimmed">
-            Don&apos;t have an account?
-          </Text>
+          </Box>
+          
+          {/* Scallop Border */}
+          <Box style={{ 
+            position: "relative",
+            height: 40,
+            marginTop: 20
+          }}>
+            <ScallopBorder color="#ffffff" flip />
+          </Box>
+       
+      </Box>
+  
+      {/* White Background Form Section */}
+      <Container size={420} my={40}>
+        <Paper withBorder style={{ border: "1px solid black" }} p={30} mt={-20} radius="md">
+          <Stack>
+            <TextInput
+              label="Email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.currentTarget.value)}
+              required
+              styles={{
+                input: {
+                  borderColor: '#000000',
+                }
+              }}
+            />
+            <PasswordInput
+              label="Password"
+              placeholder="Your password"
+              value={password}
+              onChange={(e) => setPassword(e.currentTarget.value)}
+              required
+              styles={{
+                input: {
+                  borderColor: '#000000',
+                }
+              }}
+            />
+          </Stack>
+  
+          <Group justify="space-between" mt="lg">
+            <Text size="sm">
+              Don&apos;t have an account?
+            </Text>
+            <Button
+              variant="subtle"
+              onClick={() => router.push('/register')}
+            >
+              Register
+            </Button>
+          </Group>
+  
           <Button
-            variant="subtle"
-            onClick={() => router.push('/register')} // Create /register if needed
+            fullWidth
+            mt="xl"
+            onClick={handleLogin}
+            loading={loading}
+            style={{
+              backgroundColor: "#ef5d7e",
+              border: "1px solid black"
+            }}
           >
-            Register
+            Login
           </Button>
-        </Group>
-
-        <Button
-          fullWidth
-          mt="xl"
-          onClick={handleLogin}
-          loading={loading}
-        >
-          Login
-        </Button>
-      </Paper>
-    </Container>
+        </Paper>
+      </Container>
+    </>
   );
 }
