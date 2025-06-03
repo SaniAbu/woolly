@@ -23,8 +23,6 @@ export default function HomePage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [scallopCount, setScallopCount] = useState(10);
-  const scallopWidth = 250;
 
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -61,50 +59,6 @@ export default function HomePage() {
 
     fetchProjects();
   }, []);
-
-  // Scallop calculations
-  useEffect(() => {
-    const updateScallopCount = () => {
-      if (containerRef.current) {
-        const containerWidth = containerRef.current.offsetWidth;
-        const newCount = Math.max(1, Math.floor(containerWidth / (scallopWidth / 3)));
-        setScallopCount(newCount);
-      }
-    };
-
-    updateScallopCount();
-    window.addEventListener('resize', updateScallopCount);
-    return () => window.removeEventListener('resize', updateScallopCount);
-  }, []);
-
-  const generatePathData = () => {
-    let pathData = 'M0,40 ';
-    const totalWidth = scallopCount * scallopWidth;
-    
-    for (let i = 0; i < scallopCount; i++) {
-      const x1 = i * scallopWidth + scallopWidth * 0.25;
-      const x2 = i * scallopWidth + scallopWidth * 0.75;
-      const x3 = (i + 1) * scallopWidth;
-      pathData += `C${x1},0 ${x2},0 ${x3},40 `;
-    }
-    
-    pathData += `L${totalWidth},0 L0,0 Z`;
-    return pathData;
-  };
-
-  const generateStrokePathData = () => {
-    let pathData = 'M0,40 ';
-    // const totalWidth = scallopCount * scallopWidth;
-    
-    for (let i = 0; i < scallopCount; i++) {
-      const x1 = i * scallopWidth + scallopWidth * 0.25;
-      const x2 = i * scallopWidth + scallopWidth * 0.75;
-      const x3 = (i + 1) * scallopWidth;
-      pathData += `C${x1},0 ${x2},0 ${x3},40 `;
-    }
-    
-    return pathData;
-  };
 
   const calculateProgress = (project: Project) => {
     if (project.total_rows === 0) return 0;
