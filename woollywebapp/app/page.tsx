@@ -9,6 +9,10 @@ import { ScallopBorder } from './scallopBorder';
 
 const supabase = createClient();
 
+interface User {
+  id: string;
+  // Add any other necessary properties
+}
 
 interface Project {
   id: number;
@@ -17,11 +21,13 @@ interface Project {
   curr_rows: number;
   created_at: string;
   image: string | null;
+  uid: string | null;
 }
 
 export default function HomePage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [isAdding, setIsAdding] = useState(false);
@@ -46,7 +52,7 @@ export default function HomePage() {
       const supabase = await createClient();
       const { data, error } = await supabase
         .from('projects')
-        .select('id, name, total_rows, curr_rows, created_at, image')
+        .select('id, name, total_rows, curr_rows, created_at, image, uid')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -58,6 +64,14 @@ export default function HomePage() {
     };
 
     fetchProjects();
+  }, []);
+
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   const calculateProgress = (project: Project) => {
@@ -140,7 +154,7 @@ export default function HomePage() {
             <div>Loading...</div>
           ) : (
             <Stack gap="sm">
-              {projects.map((project) => (
+              {projects.filter(project => project.uid === user?.id).map((project) => (
                 <Paper
                   key={project.id}
                   radius="md"
@@ -488,6 +502,15 @@ export default function HomePage() {
                 return;
               }
 
+              if (!user) {
+                notifications.show({
+                  title: "Error",
+                  message: "You must be logged in to create a project",
+                  color: "red",
+                });
+                return;
+              }
+
               setIsAdding(true);
               try {
                 let imageUrl = null;
@@ -510,7 +533,7 @@ export default function HomePage() {
                     name: newProjectName.trim(),
                     total_rows: newProjectRows,
                     curr_rows: 0,
-                    uid: null,
+                    uid: user.id,
                     image: imageUrl
                   })
                   .select()
