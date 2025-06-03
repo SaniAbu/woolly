@@ -77,35 +77,6 @@ export default function HomePage() {
     return () => window.removeEventListener('resize', updateScallopCount);
   }, []);
 
-  const generatePathData = () => {
-    let pathData = 'M0,40 ';
-    const totalWidth = scallopCount * scallopWidth;
-    
-    for (let i = 0; i < scallopCount; i++) {
-      const x1 = i * scallopWidth + scallopWidth * 0.25;
-      const x2 = i * scallopWidth + scallopWidth * 0.75;
-      const x3 = (i + 1) * scallopWidth;
-      pathData += `C${x1},0 ${x2},0 ${x3},40 `;
-    }
-    
-    pathData += `L${totalWidth},0 L0,0 Z`;
-    return pathData;
-  };
-
-  const generateStrokePathData = () => {
-    let pathData = 'M0,40 ';
-    // const totalWidth = scallopCount * scallopWidth;
-    
-    for (let i = 0; i < scallopCount; i++) {
-      const x1 = i * scallopWidth + scallopWidth * 0.25;
-      const x2 = i * scallopWidth + scallopWidth * 0.75;
-      const x3 = (i + 1) * scallopWidth;
-      pathData += `C${x1},0 ${x2},0 ${x3},40 `;
-    }
-    
-    return pathData;
-  };
-
   const calculateProgress = (project: Project) => {
     if (project.total_rows === 0) return 0;
     return Math.round((project.curr_rows / project.total_rows) * 100);

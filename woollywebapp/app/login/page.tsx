@@ -108,7 +108,7 @@ export default function Login() {
   
           <Group justify="space-between" mt="lg">
             <Text size="sm" color="dimmed">
-              Don't have an account?
+              Don&apos;t have an account?
             </Text>
             <Button
               variant="subtle"
