@@ -11,7 +11,7 @@ import {
   Container,
   Stack,
   Group,
-  Text
+  Text, Box
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { ScallopBorder } from '../scallopBorder';
@@ -107,7 +107,7 @@ export default function Register() {
         </Stack>
 
         <Group justify="apart" mt="lg">
-          <Text size="sm" color="dimmed">
+          <Text size="sm">
             Already have an account?
           </Text>
           <Button
