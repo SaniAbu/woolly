@@ -5,6 +5,7 @@ import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, Acti
 import { IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import confetti from 'canvas-confetti';
+import { ScallopBorder } from './scallopBorder';
 
 const supabase = createClient();
 
@@ -167,40 +168,9 @@ export default function HomePage() {
             My Projects
           </Text>
         </Box>
-        
-        {/* Scalloped SVG */}
-        <Box
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            width: "100%",
-            overflow: "hidden",
-            lineHeight: 0,
-            transform: "rotate(180deg)",
-          }}
-        >
-          <svg
-            viewBox={`0 0 ${scallopCount * scallopWidth} 40`}
-            preserveAspectRatio="none"
-            style={{
-              display: "block",
-              width: "100%",
-              height: "40px",
-            }}
-          >
-            <path
-              d={generatePathData()}
-              fill="#f5f2eb"
-            />
-            <path
-              d={generateStrokePathData()}
-              stroke="black"
-              strokeWidth="1"
-              fill="none"
-            />
-          </svg>
-        </Box>
+          
+        {/* Replaced scallop code with component */}
+        <ScallopBorder color="#f5f2eb" flip />
       </Box>
 
       {/* Project Cards */}
