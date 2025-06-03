@@ -23,7 +23,6 @@ export default function HomePage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [scallopCount, setScallopCount] = useState(10);
   const scallopWidth = 250;
 
   const [isAdding, setIsAdding] = useState(false);
@@ -60,21 +59,6 @@ export default function HomePage() {
     };
 
     fetchProjects();
-  }, []);
-
-  // Scallop calculations
-  useEffect(() => {
-    const updateScallopCount = () => {
-      if (containerRef.current) {
-        const containerWidth = containerRef.current.offsetWidth;
-        const newCount = Math.max(1, Math.floor(containerWidth / (scallopWidth / 3)));
-        setScallopCount(newCount);
-      }
-    };
-
-    updateScallopCount();
-    window.addEventListener('resize', updateScallopCount);
-    return () => window.removeEventListener('resize', updateScallopCount);
   }, []);
 
   const calculateProgress = (project: Project) => {
