@@ -30,6 +30,8 @@ export default function HomePage() {
   const [editingName, setEditingName] = useState("");
   const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
   const [updatingImage, setUpdatingImage] = useState<File | null>(null);
+  const [editingRows, setEditingRows] = useState<number | null>(null);
+  const [tempRows, setTempRows] = useState<number>(0);
   
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -348,9 +350,56 @@ export default function HomePage() {
                             <IconMinus size={16} />
                           </ActionIcon>
                           
-                          <Text size="sm" fw={500}>
-                            {project.curr_rows} / {project.total_rows}
-                          </Text>
+                          {editingRows === project.id ? (
+                            <TextInput
+                              size="xs"
+                              value={tempRows}
+                              onChange={(e) => {
+                                const val = parseInt(e.currentTarget.value) || 0;
+                                setTempRows(Math.min(Math.max(0, val), project.total_rows));
+                              }}
+                              onBlur={async () => {
+                                try {
+                                  const { error } = await supabase
+                                    .from('projects')
+                                    .update({ curr_rows: tempRows })
+                                    .eq('id', project.id);
+                                  
+                                  if (error) throw error;
+                                  
+                                  setProjects(projects.map(p => 
+                                    p.id === project.id ? { ...p, curr_rows: tempRows } : p
+                                  ));
+                                } catch (error) {
+                                  console.error("Update error:", error);
+                                  notifications.show({
+                                    title: "Error",
+                                    message: "Failed to update progress",
+                                    color: "red",
+                                  });
+                                }
+                                setEditingRows(null);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.currentTarget.blur();
+                                }
+                              }}
+                              style={{ width: '60px' }}
+                            />
+                          ) : (
+                            <Text 
+                              size="sm" 
+                              fw={500}
+                              onClick={() => {
+                                setEditingRows(project.id);
+                                setTempRows(project.curr_rows);
+                              }}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              {project.curr_rows} / {project.total_rows}
+                            </Text>
+                          )}
                           
                           <ActionIcon
                             variant="outline"
