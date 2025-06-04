@@ -19,9 +19,15 @@ interface Project {
   name: string;
   total_rows: number;
   curr_rows: number;
+  // sections: Section[];
   created_at: string;
   image: string | null;
   uid: string | null;
+}
+
+interface Section {
+  total_rows: number;
+  curr_rows: number;
 }
 
 export default function HomePage() {
@@ -77,6 +83,11 @@ export default function HomePage() {
   const calculateProgress = (project: Project) => {
     if (project.total_rows === 0) return 0;
     return Math.round((project.curr_rows / project.total_rows) * 100);
+  };
+
+  const calculateProgressSection = (section: Section) => {
+    if (section.total_rows === 0) return 0;
+    return Math.round((section.curr_rows / section.total_rows) * 100);
   };
 
   // Helper function to get project name by ID
