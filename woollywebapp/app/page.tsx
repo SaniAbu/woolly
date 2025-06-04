@@ -127,6 +127,172 @@ export default function HomePage() {
     }
   };
 
+  function rowCounter(project: Project) {
+    return (
+      <Box mb={8}>
+        <Group justify="space-between" align="center" mb={8}>
+          <Group gap="xs" ml="auto">
+
+            {/* This should be where the section title is! */}
+            
+            {/* Minus button */}
+            <ActionIcon
+              variant="outline"
+              color="pink"
+              onClick={async () => {
+                const newCount = Math.max(0, project.curr_rows - 1);
+                try {
+                  const { error } = await supabase
+                    .from('projects')
+                    .update({ curr_rows: newCount })
+                    .eq('id', project.id);
+                  
+                  if (error) throw error;
+                  
+                  setProjects(projects.map(p => 
+                    p.id === project.id ? { ...p, curr_rows: newCount } : p
+                  ));
+                } catch (error) {
+                  console.error("Update error:", error);
+                  notifications.show({
+                    title: "Error",
+                    message: "Failed to update progress",
+                    color: "red",
+                  });
+                }
+              }}
+            >
+            <IconMinus size={16} />
+            </ActionIcon>
+          
+            {/* Current rows and total rows */}
+            {editingRows === project.id ? (
+              <TextInput
+                size="xs"
+                value={tempRows}
+                onChange={(e) => {
+                  const val = parseInt(e.currentTarget.value) || 0;
+                  setTempRows(Math.min(Math.max(0, val), project.total_rows));
+                }}
+                onBlur={async () => {
+                  try {
+                    const { error } = await supabase
+                      .from('projects')
+                      .update({ curr_rows: tempRows })
+                      .eq('id', project.id);
+                    
+                    if (error) throw error;
+                    
+                    setProjects(projects.map(p => 
+                      p.id === project.id ? { ...p, curr_rows: tempRows } : p
+                    ));
+                  } catch (error) {
+                    console.error("Update error:", error);
+                    notifications.show({
+                      title: "Error",
+                      message: "Failed to update progress",
+                      color: "red",
+                    });
+                  }
+                  setEditingRows(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.currentTarget.blur();
+                  }
+                }}
+                style={{ width: '60px' }}
+              />
+            ) : (
+              <Text 
+                size="sm" 
+                fw={500}
+                onClick={() => {
+                  setEditingRows(project.id);
+                  setTempRows(project.curr_rows);
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                {project.curr_rows} / {project.total_rows}
+              </Text>
+            )}
+          
+            {/* Plus button */}
+            <ActionIcon
+              variant="outline"
+              color="pink"
+              onClick={async () => {
+                const newCount = Math.min(project.total_rows, project.curr_rows + 1);
+                try {
+                  const { error } = await supabase
+                    .from('projects')
+                    .update({ curr_rows: newCount })
+                    .eq('id', project.id);
+                  
+                  if (error) throw error;
+                  
+                  setProjects(projects.map(p => 
+                    p.id === project.id ? { ...p, curr_rows: newCount } : p
+                  ));
+
+                  // Trigger confetti if project reaches 100%
+                  if (newCount === project.total_rows) {
+                    confetti({
+                      particleCount: 100,
+                      spread: 70,
+                      origin: { y: 0.6 }
+                    });
+                    
+                    notifications.show({
+                      title: "Congratulations! 🎉",
+                      message: `You've completed ${project.name}!`,
+                      color: "green",
+                    });
+                  }
+                } catch (error) {
+                  console.error("Update error:", error);
+                  notifications.show({
+                    title: "Error",
+                    message: "Failed to update progress",
+                    color: "red",
+                  });
+                }
+              }}
+            >
+            <IconPlus size={16} />
+            </ActionIcon>
+          </Group>
+          
+        </Group>
+
+      
+        {/* Progress bar */}
+        <Box
+          h={20}
+          bg="#d3d3d3"
+          style={{
+            position: "relative",
+            overflow: "hidden",
+            border: "1px solid black",
+          }}
+        >
+            
+          <Box
+            h="100%"
+            w={`${calculateProgress(project)}%`}
+            bg="repeating-linear-gradient(
+                45deg,
+                #000 0px,
+                #000 2px,
+                #ef5d7e 2px,
+                #ef5d7e 6px
+              )"
+          />
+        </Box>
+      </Box>
+    )
+  }
+
   return (
     <Box 
       bg="#f5f2eb" 
@@ -279,156 +445,11 @@ export default function HomePage() {
                             <IconTrash size={16} />
                           </ActionIcon>
                         </Group>
-
-                        <Group gap="xs">
-                          <ActionIcon
-                            variant="outline"
-                            color="pink"
-                            onClick={async () => {
-                              const newCount = Math.max(0, project.curr_rows - 1);
-                              try {
-                                const { error } = await supabase
-                                  .from('projects')
-                                  .update({ curr_rows: newCount })
-                                  .eq('id', project.id);
-                                
-                                if (error) throw error;
-                                
-                                setProjects(projects.map(p => 
-                                  p.id === project.id ? { ...p, curr_rows: newCount } : p
-                                ));
-                              } catch (error) {
-                                console.error("Update error:", error);
-                                notifications.show({
-                                  title: "Error",
-                                  message: "Failed to update progress",
-                                  color: "red",
-                                });
-                              }
-                            }}
-                          >
-                            <IconMinus size={16} />
-                          </ActionIcon>
-                          
-                          {editingRows === project.id ? (
-                            <TextInput
-                              size="xs"
-                              value={tempRows}
-                              onChange={(e) => {
-                                const val = parseInt(e.currentTarget.value) || 0;
-                                setTempRows(Math.min(Math.max(0, val), project.total_rows));
-                              }}
-                              onBlur={async () => {
-                                try {
-                                  const { error } = await supabase
-                                    .from('projects')
-                                    .update({ curr_rows: tempRows })
-                                    .eq('id', project.id);
-                                  
-                                  if (error) throw error;
-                                  
-                                  setProjects(projects.map(p => 
-                                    p.id === project.id ? { ...p, curr_rows: tempRows } : p
-                                  ));
-                                } catch (error) {
-                                  console.error("Update error:", error);
-                                  notifications.show({
-                                    title: "Error",
-                                    message: "Failed to update progress",
-                                    color: "red",
-                                  });
-                                }
-                                setEditingRows(null);
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  e.currentTarget.blur();
-                                }
-                              }}
-                              style={{ width: '60px' }}
-                            />
-                          ) : (
-                            <Text 
-                              size="sm" 
-                              fw={500}
-                              onClick={() => {
-                                setEditingRows(project.id);
-                                setTempRows(project.curr_rows);
-                              }}
-                              style={{ cursor: 'pointer' }}
-                            >
-                              {project.curr_rows} / {project.total_rows}
-                            </Text>
-                          )}
-                          
-                          <ActionIcon
-                            variant="outline"
-                            color="pink"
-                            onClick={async () => {
-                              const newCount = Math.min(project.total_rows, project.curr_rows + 1);
-                              try {
-                                const { error } = await supabase
-                                  .from('projects')
-                                  .update({ curr_rows: newCount })
-                                  .eq('id', project.id);
-                                
-                                if (error) throw error;
-                                
-                                setProjects(projects.map(p => 
-                                  p.id === project.id ? { ...p, curr_rows: newCount } : p
-                                ));
-
-                                // Trigger confetti if project reaches 100%
-                                if (newCount === project.total_rows) {
-                                  confetti({
-                                    particleCount: 100,
-                                    spread: 70,
-                                    origin: { y: 0.6 }
-                                  });
-                                  
-                                  notifications.show({
-                                    title: "Congratulations! 🎉",
-                                    message: `You've completed ${project.name}!`,
-                                    color: "green",
-                                  });
-                                }
-                              } catch (error) {
-                                console.error("Update error:", error);
-                                notifications.show({
-                                  title: "Error",
-                                  message: "Failed to update progress",
-                                  color: "red",
-                                });
-                              }
-                            }}
-                          >
-                            <IconPlus size={16} />
-                          </ActionIcon>
-                        </Group>
                       </Group>
+                        
+                      {rowCounter(project)}
 
-                      <Box
-                        h={20}
-                        bg="#d3d3d3"
-                        style={{
-                          position: "relative",
-                          overflow: "hidden",
-                          border: "1px solid black",
-                        }}
-                      >
-                        <Box
-                          h="100%"
-                          w={`${calculateProgress(project)}%`}
-                          bg="repeating-linear-gradient(
-                              45deg,
-                              #000 0px,
-                              #000 2px,
-                              #ef5d7e 2px,
-                              #ef5d7e 6px
-                            )"
-                        />
-                      </Box>
-                    </Box>
+                    </Box>  
                   </Group>
                 </Paper>
               ))}
