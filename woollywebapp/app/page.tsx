@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
+import { logEvent } from '@/utils/analytics';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
 import { IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
@@ -272,6 +273,7 @@ export default function HomePage() {
                                 
                                 if (error) throw error;
                                 
+                                logEvent('project_row_decremented', user!.id, project.id.toString());
                                 setProjects(projects.map(p => 
                                   p.id === project.id ? { ...p, curr_rows: newCount } : p
                                 ));
@@ -305,6 +307,7 @@ export default function HomePage() {
                                   
                                   if (error) throw error;
                                   
+                                  logEvent('project_row_edited', user!.id, project.id.toString());
                                   setProjects(projects.map(p => 
                                     p.id === project.id ? { ...p, curr_rows: tempRows } : p
                                   ));
@@ -352,6 +355,7 @@ export default function HomePage() {
                                 
                                 if (error) throw error;
                                 
+                                logEvent('project_row_incremented', user!.id, project.id.toString());
                                 setProjects(projects.map(p => 
                                   p.id === project.id ? { ...p, curr_rows: newCount } : p
                                 ));
@@ -544,11 +548,11 @@ export default function HomePage() {
                   throw error;
                 }
                 
-                if (!newProject) {
-                  throw new Error("No project data returned");
+                if (newProject) {
+                  logEvent('project_created', user.id, newProject.id.toString());
+                  setProjects([newProject, ...projects]);
                 }
 
-                setProjects([newProject, ...projects]);
                 setModalOpen(false);
                 setNewProjectName("");
                 setNewProjectRows(100);
@@ -609,6 +613,7 @@ export default function HomePage() {
                   
                   if (error) throw error;
                   
+                  logEvent('project_deleted', user!.id, String(deleteId));
                   setProjects(projects.filter(p => p.id !== deleteId));
                   setDeleteId(null);
                   
@@ -689,6 +694,7 @@ export default function HomePage() {
                   
                   if (error) throw error;
                   
+                  logEvent('project_image_updated', user!.id, String(imageUpdateId));
                   setProjects(projects.map(p => 
                     p.id === imageUpdateId ? { ...p, image: imageUrl } : p
                   ));
