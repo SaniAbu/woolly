@@ -7,15 +7,16 @@ import { IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'
 import { notifications } from '@mantine/notifications'; // For error messages
 import confetti from 'canvas-confetti';
 import { ScallopBorder } from './scallopBorder';
+import { useRouter } from 'next/navigation'
 
 const supabase = createClient();
 
-interface User {
+export interface User {
   id: string;
   // Add any other necessary properties
 }
 
-interface Project {
+export interface Project {
   id: number;
   name: string;
   total_rows: number;
@@ -46,6 +47,8 @@ export default function HomePage() {
   const [newProjectImage, setNewProjectImage] = useState<File | null>(null);
 
   const [deleteId, setDeleteId] = useState<number | null>(null);
+
+  const router = useRouter();
 
   // Fetch projects
   useEffect(() => {
@@ -388,7 +391,6 @@ export default function HomePage() {
                           </ActionIcon>
                         </Group>
                       </Group>
-
                       <Box
                         h={20}
                         bg="#d3d3d3"
@@ -411,6 +413,22 @@ export default function HomePage() {
                         />
                       </Box>
                     </Box>
+                    <Box
+                      w={100}
+                      h={50}
+                      style={{
+                        backgroundColor: "pink",
+                        borderRadius: "16px",
+                        overflow: "hidden",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer"
+                      }}
+                      onClick={() => router.push(
+                        `/diary/${project.id}`
+                      )}
+                    > Diary </Box>
                   </Group>
                 </Paper>
               ))}
