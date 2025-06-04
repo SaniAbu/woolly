@@ -54,6 +54,10 @@ export default function HomePage() {
   const [newProjectRows, setNewProjectRows] = useState<number>(100);
   const [newProjectImage, setNewProjectImage] = useState<File | null>(null);
 
+  const [addSection, setAddSection] = useState<number | null>(null);
+  const [newSectionName, setNewSectionName] = useState("");
+  const [newSectionRows, setNewSectionRows] = useState<number>(100);
+
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
   // Fetch projects
@@ -437,6 +441,22 @@ export default function HomePage() {
                         
                       {rowCounter(project)}
 
+                      {/* Add section button */}
+                      <Box mt="sm">
+                        <Group align="center" gap="xs">
+
+                          <ActionIcon 
+                            color="pink"
+                            onClick={() => setAddSection(project.id)}
+                          >
+                            <IconPlus size={32} />
+                          </ActionIcon>
+
+                          <Text fw={500} size="sm">Add new section</Text>
+
+                        </Group>
+                      </Box>
+
                     </Box>  
                   </Group>
                 </Paper>
@@ -445,7 +465,8 @@ export default function HomePage() {
           )}
         </Container>
       </Box>
-
+        
+      {/* Add new project button */}
       <Button
         size="xl"
         radius="xl"
@@ -499,6 +520,8 @@ export default function HomePage() {
             placeholder="Enter total rows"
             value={newProjectRows}
             onChange={(val) => setNewProjectRows(typeof val === 'number' ? val : 100)}
+            // ^^^^ CHANGE THIS 
+            // essentially, this doesn't allow text box to remain empty!!
             min={1}
             max={1000}
             styles={{
@@ -612,6 +635,129 @@ export default function HomePage() {
             Create Project
           </Button>
         </Stack>
+      </Modal>
+
+      {/* Add new section Modal */}
+      <Modal
+        opened={addSection !== null}
+        onClose={() => {
+          setAddSection(null),
+          setNewSectionName(""),
+          setNewSectionRows(100)
+        }}
+        title="Add new section"
+        centered
+      >
+
+      <Stack gap="md">
+        <TextInput
+          label="Section Name"
+          placeholder="Enter section name"
+          value={newSectionName}
+          onChange={(e) => setNewSectionName(e.target.value)}
+          data-autofocus
+          styles={{
+            input: {
+                borderColor: '#000000',
+            }
+          }}
+        />
+        
+        <NumberInput
+          label="Total Rows"
+          placeholder="Enter total rows"
+          value={newSectionRows}
+          onChange={(val) => setNewSectionRows(typeof val === 'number' ? val : 100)}
+            // ^^^^ CHANGE THIS 
+            // essentially, this doesn't allow text box to remain empty!!
+          min={1}
+          max={1000}
+          styles={{
+            input: {
+                borderColor: '#000000',
+            }
+          }}
+        />
+
+        <Button
+          fullWidth
+          onClick={async () => {
+            if (!newSectionName.trim() || !newSectionRows) {
+              notifications.show({
+                title: "Error",
+                message: "Please fill in all required fields",
+                color: "red",
+              });
+              return;
+            }
+
+            if (!user) {
+              notifications.show({
+                title: "Error",
+                message: "You must be logged in edit projects",
+                color: "red",
+              });
+              return;
+            }
+
+            setIsAdding(true);
+            try {
+
+              const { data: newSection, error } = await supabase
+                .from('sections')
+                .insert({
+                  name: newSectionName.trim(),
+                  pid: addSection,
+                  total_rows: newSectionRows,
+                  curr_rows: 0,
+                  uid: user.id,
+                })
+                .select()
+                .single();
+              
+              if (error) {
+                console.error("Database error:", error);
+                throw error;
+              }
+              
+              if (!newSection) {
+                throw new Error("No section data returned");
+              }
+
+              // setSections([newSection, ...Sections]);
+              setAddSection(null);
+              setNewSectionName("");
+              setNewSectionRows(100);
+              
+              notifications.show({
+                title: "Success",
+                message: "Section created successfully",
+                color: "green",
+              });
+
+            } catch (error) {
+              console.error("Add section error:", error);
+              notifications.show({
+                title: "Error",
+                message: typeof error === 'object' && error !== null && 'message' in error 
+                  ? String(error.message)
+                  : "Failed to add section",
+                color: "red",
+              });
+            } finally {
+              setIsAdding(false);
+            }
+          }}
+          loading={isAdding}
+          style={{
+            backgroundColor: "#ef5d7e",
+            border: "1px solid black"
+          }}
+        >
+          Add Section
+        </Button>
+      </Stack>
+
       </Modal>
 
       {/* Delete Confirmation Modal */}
