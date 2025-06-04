@@ -34,7 +34,7 @@ export default function Gallery() {
     
       const supabase = await createClient();
       const { data, error } = await supabase
-        .rpc('fetch_equal_rows');
+        .rpc('get_my_completed_projects');
 
       if (error) {
         console.error('Error fetching projects:', error);
