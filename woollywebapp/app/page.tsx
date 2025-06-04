@@ -26,12 +26,16 @@ interface Project {
 }
 
 interface Section {
+  id: number;
+  name: string;
   total_rows: number;
   curr_rows: number;
+  pid: number | null;
 }
 
 export default function HomePage() {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [sections, setSections] = useState<Section[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
