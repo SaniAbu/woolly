@@ -14,7 +14,7 @@ interface User {
   // Add any other necessary properties
 }
 
-interface Project {
+export interface Project {
   id: number;
   name: string;
   total_rows: number;
