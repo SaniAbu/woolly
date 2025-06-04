@@ -551,6 +551,8 @@ export default function HomePage() {
                 if (newProject) {
                   logEvent('project_created', user.id, newProject.id.toString());
                   setProjects([newProject, ...projects]);
+                } else {
+                  throw new Error("No project data returned");
                 }
 
                 setModalOpen(false);
