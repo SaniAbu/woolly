@@ -131,6 +131,7 @@ export default function HomePage() {
     }
   };
 
+  // Function that changes current row count
   async function updateProgress(
     project: Project,
     newCount: number
@@ -172,6 +173,7 @@ export default function HomePage() {
     }
   }
 
+  // Components of row counter
   function rowCounter(project: Project) {
     return (
       <Box 
