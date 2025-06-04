@@ -164,7 +164,9 @@ export default function HomePage() {
           {loading ? (
             <div>Loading...</div>
           ) : (
+            
             <Stack gap="sm">
+              {/* This is where we filter projects per user */}
               {projects.filter(project => project.uid === user?.id).map((project) => (
                 <Paper
                   key={project.id}
@@ -177,6 +179,8 @@ export default function HomePage() {
                   }}
                 >
                   <Group align="center">
+
+                    {/* Project Icon! */}
                     <Box
                       w={50}
                       h={50}
@@ -205,10 +209,16 @@ export default function HomePage() {
                         <IconUpload size={20} style={{ opacity: 0.5 }} />
                       )}
                     </Box>
+
+                    {/* Project card RHS */}
                     <Box style={{ flexGrow: 1 }}>
                       <Group justify="space-between" align="center" mb={8}>
+
+                        {/* Project name */}
                         <Group align="center" gap="md">
                           {editingId === project.id ? (
+
+                            // Can edit name
                             <TextInput
                               value={editingName}
                               onChange={(e) => setEditingName(e.target.value)}
@@ -260,6 +270,7 @@ export default function HomePage() {
                             </Text>
                           )}
 
+                          {/* Delete button */}
                           <ActionIcon
                             variant="subtle"
                             color="red"
