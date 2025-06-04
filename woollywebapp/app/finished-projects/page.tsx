@@ -1,27 +1,29 @@
 "use client";
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { createClient } from '@/utils/supabase/client';
+//import { useState } from 'react';
+//import { useRouter } from 'next/navigation';
+//import { createClient } from '@/utils/supabase/client';
 import {
   Box,
-  TextInput,
-  PasswordInput,
-  Button,
-  Paper,
+  //TextInput,
+  //PasswordInput,
+  //Button,
+  //Paper,
   Title,
-  Container,
-  Stack,
-  Group,
+  //Container,
+  //Stack,
+  //Group,
   Text
 } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
+//import { notifications } from '@mantine/notifications';
 import { ScallopBorder } from '../scallopBorder';
+//import { Project } from '../page';
 
-const supabase = createClient();
+//const supabase = createClient();
 
 export default function FinishedProjects() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  //const router = useRouter();
+  //const [projects, setProjects] = useState<Project[]>([]);
+  //const [loading, setLoading] = useState(false);
 
   return (
     <>
