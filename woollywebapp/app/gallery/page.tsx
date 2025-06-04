@@ -13,11 +13,14 @@ import {
   //Stack,
   //Group,
   Text,
-  rem
+  rem,
+  SimpleGrid,
+  Card
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { ScallopBorder } from '../scallopBorder';
 import { Project } from '../page';
+import { IconUpload } from '@tabler/icons-react';
 
 export default function Gallery() {
   //const router = useRouter();
@@ -52,58 +55,106 @@ export default function Gallery() {
 
   return (
     <>
-      {/* Pink Header Section */}
+      {/* Pink Header with Scalloped Bottom */}
       <Box bg="#ef5d7e" style={{ position: "relative" }}>
-
+        {/* Header Content */}
         <Box px="md" py="xl">
-
-        <Title ta="center" mt={20} c="black">
-        Project Gallery
-        </Title>
-        <Text size="md" ta="center" mt={5} c="black">
-        Check out all the projects you completed!
-        </Text>
-
+          <Title ta="center" c="black" mb = "md" mt={20}>
+            Project Gallery
+          </Title>
+          <Text size="md" c="black" mt={5} ta="center">
+            Check out all the projects you have completed so far!
+          </Text>
         </Box>
-
-        {/* Scallop Border */}
-        <Box style={{ 
+          
+        {/* Replaced scallop code with component */}
+        <Box style={{
           position: "relative",
           height: 40,
-          marginTop: 20
+          background: "#ef5d7e"
         }}>
-          <ScallopBorder color="#ffffff" flip />
+          <ScallopBorder color="#f5f2eb" flip />
         </Box>
-
       </Box>
 
-      {/* Project Gallery Section */}
-      <Box 
-              style={{ 
-                flex: 1,
-                background: "#f5f2eb",
-                paddingBottom: rem(140)
-              }}
-            >
-              <Container mt="md">
-            {/* Render project cards */}
+{/* Project Gallery Section */}
+      <Box
+        style={{
+          flex: 1,
+          background: '#f5f2eb',
+          paddingBottom: rem(140),
+          paddingTop: rem(20),
+        }}
+      >
+        <Container mt="md">
           {loading ? (
-            <div>Loading...</div>
+            <Text ta="center" mt="md">
+              Loading...
+            </Text>
+          ) : projects.length > 0 ? (
+            <SimpleGrid
+              cols={{ base: 1, sm: 2, md: 3 }}
+              spacing="lg"
+            >
+              {projects.map((project, index) => (
+                <Card
+                  key={index}
+                  shadow="sm"
+                  padding="lg"
+                  radius="md"
+                  withBorder
+                  style={{
+                    borderRadius: rem(12),
+                    backgroundColor: '#fff',
+                  }}
+                >
+                  <Text fw={600} size="md" mb="sm">
+                    {project.name}
+                  </Text>
+
+
+                  <Box
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      height: 220,
+                      marginBottom: rem(12),
+                      background: '#f8f8f8',
+                      borderRadius: rem(8),
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {project.image ? (
+                      <img
+                        src={project.image}
+                        alt={project.name}
+                        style={{
+                          maxWidth: '100%',
+                          maxHeight: '100%',
+                          objectFit: 'contain',
+                          display: 'block',
+                          margin: '0 auto',
+                        }}
+                      />
+                    ) : (
+                      <IconUpload size={48} style={{ opacity: 0.5 }} />
+                    )}
+                  </Box>
+
+                  <Text size="xs" c="dimmed" mt="sm">
+                    Created on {new Date(project.created_at).toLocaleDateString()}
+                  </Text>
+                </Card>
+              ))}
+            </SimpleGrid>
           ) : (
-            projects.length > 0 ? (
-              projects.map((project, index) => (
-                <Box key={index} p="md" mb="md" style={{ background: "#fff", borderRadius: rem(8), boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)" }}>
-                  <Text size="lg" fw={500}>{project.name}</Text>
-                </Box>
-              ))
-            ) : (
-              <Text size="md" ta="center" mt="md" c="dimmed">
-                No projects found.
-              </Text>
-            )
+            <Text size="md" ta="center" mt="md" c="dimmed">
+              No projects found.
+            </Text>
           )}
-              </Container>
-            </Box>
+        </Container>
+      </Box>
     </>
   );
 }
