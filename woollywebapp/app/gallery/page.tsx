@@ -1,29 +1,25 @@
 "use client";
 import { useEffect, useState } from 'react';
-//import { useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/utils/supabase/client';
 import {
   Box,
-  //TextInput,
-  //PasswordInput,
-  //Button,
-  //Paper,
+  Button,
   Title,
   Container,
-  //Stack,
-  //Group,
+  Group,
   Text,
   rem,
   SimpleGrid,
-  Card
+  Card,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { ScallopBorder } from '../scallopBorder';
 import { Project } from '../page';
-import { IconUpload } from '@tabler/icons-react';
+import { IconUpload, IconArrowRight } from '@tabler/icons-react';
 
 export default function Gallery() {
-  //const router = useRouter();
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -57,15 +53,27 @@ export default function Gallery() {
     <>
       {/* Pink Header with Scalloped Bottom */}
       <Box bg="#ef5d7e" style={{ position: "relative" }}>
-        {/* Header Content */}
-        <Box px="md" py="xl">
-          <Title ta="center" c="black" mb = "md" mt={20}>
-            Project Gallery
-          </Title>
-          <Text size="md" c="black" mt={5} ta="center">
-            Check out all the projects you have completed so far!
-          </Text>
-        </Box>
+
+        <Group justify="space-between">
+          <span /> 
+          {/* Header Content */}
+          <Box px="md" py="xl">
+            <Title ta="center" c="black" mb = "md" mt={20}>
+              Project Gallery
+            </Title>
+            <Text size="md" c="black" mt={5} ta="center">
+              Check out all the projects you have completed so far!
+            </Text>
+          </Box>
+          {/* Button to redirect to gallery */}
+            <Box px="md" py="xl">
+              <Button variant="outline" size="md" color="white" rightSection={<IconArrowRight size={14} />}
+                onClick ={() => router.push('/') }>
+                Home
+              </Button>
+            </Box>
+        </Group>
+        
           
         {/* Replaced scallop code with component */}
         <Box style={{
