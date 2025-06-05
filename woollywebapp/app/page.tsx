@@ -174,7 +174,7 @@ export default function HomePage() {
   };
 
   // Function that changes current row count
-  async function updateProgress(
+  async function changeCurrRow(
     project: Project,
     newCount: number
   ) {
@@ -240,7 +240,7 @@ export default function HomePage() {
               color="pink"
               onClick={async () => {
                 const newCount = Math.max(0, project.curr_rows - 1);
-                updateProgress(project, newCount)
+                changeCurrRow(project, newCount)
               }}
             >
             <IconMinus size={16} />
@@ -256,7 +256,7 @@ export default function HomePage() {
                   setTempRows(Math.min(Math.max(0, val), project.total_rows));
                 }}
                 onBlur={async () => {
-                  updateProgress(project, tempRows)
+                  changeCurrRow(project, tempRows)
                   setEditingRows(null);
                 }}
                 onKeyDown={(e) => {
@@ -286,7 +286,7 @@ export default function HomePage() {
               color="pink"
               onClick={async () => {
                 const newCount = Math.min(project.total_rows, project.curr_rows + 1);
-                updateProgress(project, newCount)
+                changeCurrRow(project, newCount)
               }}
             >
             <IconPlus size={16} />
