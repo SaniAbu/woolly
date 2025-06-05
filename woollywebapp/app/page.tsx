@@ -9,31 +9,9 @@ import confetti from 'canvas-confetti';
 import { ScallopBorder } from './scallopBorder';
 import { useRouter } from 'next/navigation'
 import {uploadImage} from "@/utils/images/upload";
+import {Project, Section, User} from "@/app/types/types";
 
 const supabase = createClient();
-
-export interface User {
-  id: string;
-  // Add any other necessary properties
-}
-
-export interface Project {
-  id: number;
-  name: string;
-  created_at: string;
-  image: string | null;
-  uid: string | null;
-  is_finished: boolean;
-}
-
-interface Section {
-  id: number;
-  name: string;
-  total_rows: number;
-  curr_rows: number;
-  created_at: string;
-  pid: number;
-}
 
 export default function HomePage() {
   const router = useRouter();

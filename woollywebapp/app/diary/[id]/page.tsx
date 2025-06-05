@@ -3,7 +3,6 @@
 import {createClient} from "@/utils/supabase/client";
 import {useEffect, useRef, useState} from "react";
 import { useParams } from 'next/navigation';
-import {Project, User} from "@/app/page";
 import {
   Box,
   Button,
@@ -22,17 +21,9 @@ import {ScallopBorder} from "@/app/scallopBorder";
 import {IconUpload} from "@tabler/icons-react";
 import {notifications} from "@mantine/notifications";
 import {uploadImage} from "@/utils/images/upload";
+import {Log, Project, User} from "@/app/types/types";
 
 const supabase = createClient();
-
-export interface Log {
-  id: number;
-  proj_id: number;
-  created_at: string;
-  image: string | null;
-  rows: number;
-  description: string;
-}
 
 export default function DiaryPage() {
   const { id } = useParams<{ id: string }>();
