@@ -154,7 +154,9 @@ export default function HomePage() {
             <div>Loading...</div>
           ) : (
             <Stack gap="sm">
-              {projects.filter(project => project.uid === user?.id).map((project) => (
+              {projects.filter(project => project.uid === user?.id)
+              .filter(project => project.curr_rows < project.total_rows)
+              .map((project) => (
                 <Paper
                   key={project.id}
                   radius="md"
