@@ -28,7 +28,7 @@ interface Section {
   total_rows: number;
   curr_rows: number;
   created_at: string;
-  pid: number | null;
+  pid: number;
 }
 
 export default function HomePage() {
@@ -110,6 +110,23 @@ export default function HomePage() {
     return Math.round((section.curr_rows / section.total_rows) * 100);
   };
 
+  function isProjectDone(
+    newCount: number,
+    section: Section 
+  ) {
+    const totalRowsSum = sections
+      .filter(s => s.pid === section.pid)
+      .reduce((sum, s) => sum + s.total_rows, 0);
+    if (totalRowsSum === 0) return 0;
+
+    const currRowsSum = sections
+      .filter(s => s.pid === section.pid && s.id !== section.id)
+      .reduce((sum, s) => sum + s.curr_rows, 0)
+      + newCount;
+
+    return (currRowsSum === totalRowsSum);
+  } 
+
   // Helper function to get project name by ID
   const getProjectName = (id: number) => {
     return projects.find(p => p.id === id)?.name || '';
@@ -167,8 +184,8 @@ export default function HomePage() {
         s.id === section.id ? { ...s, curr_rows: newCount } : s
       ));
 
-      // Trigger confetti if project reaches 100%
-      if (newCount === section.total_rows) {
+      // Trigger confetti if PROJECT reaches 100%
+      if (isProjectDone(newCount, section)) {
         confetti({
           particleCount: 100,
           spread: 70,
