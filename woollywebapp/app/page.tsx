@@ -23,6 +23,7 @@ export interface Project {
   created_at: string;
   image: string | null;
   uid: string | null;
+  is_finished: boolean;
 }
 
 interface Section {
@@ -84,7 +85,7 @@ export default function HomePage() {
     const supabase = createClient();
     const { data, error } = await supabase
       .from('projects')
-      .select('id, name, created_at, image, uid')
+      .select('id, name, created_at, image, uid, is_finished')
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -131,24 +132,7 @@ export default function HomePage() {
       + newCount;
 
     return (currRowsSum === totalRowsSum);
-  }
-
-  // Checks if project is done with projectid
-  function isProjectDone1(
-    projectid: number
-  ) {
-    return isProjectDone(
-      0,
-      {
-        id: -1,
-        name: "",
-        total_rows: 0,
-        curr_rows: 0,
-        created_at: new Date().toISOString(),
-        pid: projectid
-      }
-    )
-  }
+  } 
 
   // Helper function to get project name by ID
   const getProjectName = (id: number) => {
@@ -188,6 +172,29 @@ export default function HomePage() {
           message: `You've completed ${section.name}!`,
           color: "green",
         });
+
+        // Updates supabase to mark project as finished.
+        try {
+          const { error } = await supabase
+            .from('projects')
+            .update({ is_finished: true })
+            .eq('id', section.pid);
+          
+          if (error) throw error;
+            
+          setProjects(projects.map(p => 
+            p.id === section.pid ? { ...p, is_finished: true } : p
+          ));
+        } catch (error) {
+
+          console.error("Update error:", error);
+          notifications.show({
+            title: "Error",
+            message: "Failed to update finished status",
+            color: "red",
+          });
+        }
+        
       }
 
     } catch (error) {
@@ -374,7 +381,7 @@ export default function HomePage() {
             <Stack gap="sm">
               {/* This is where we filter projects per user */}
               {projects.filter(project => project.uid === user?.id)
-              .filter(project => !isProjectDone1(project.id))
+              .filter(project => !project.is_finished)
               .map((project) => (
                 <Paper
                   key={project.id}
@@ -644,10 +651,9 @@ export default function HomePage() {
                   .from('projects')
                   .insert({
                     name: newProjectName.trim(),
-                    total_rows: 100,
-                    curr_rows: 0,
                     uid: user.id,
-                    image: imageUrl
+                    image: imageUrl,
+                    is_finished: false
                   })
                   .select()
                   .single();
