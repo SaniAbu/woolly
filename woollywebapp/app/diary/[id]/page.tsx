@@ -153,11 +153,48 @@ export default function DiaryPage() {
                   }}
                 >
                   <Group>
+                    {/* Project Icon! */}
+                    <Box
+                      w={50}
+                      h={50}
+                      bg="#ef5d7e"
+                      style={{
+                        borderRadius: "50%",
+                        overflow: "hidden",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        cursor: "pointer"
+                      }}
+                      //onClick={() => setImageUpdateId(log.id)}
+                    >
+                      {log.image ? (
+                        <img
+                          src={log.image}
+                          alt={log.description}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover"
+                          }}
+                        />
+                      ) : (
+                        <IconUpload size={20} style={{ opacity: 0.5 }} />
+                      )}
+                    </Box>
+
+
                     <Text
                       fw={500}
-                      style={{ fontFamily: "sans-serif", cursor: 'pointer', flexShrink: 0 }}
+                      style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
                     >
                       {log.description}
+                    </Text>
+                    <Text
+                      fw={500}
+                      style={{ fontFamily: "sans-serif", cursor: 'pointer', color: "grey" }}
+                    >
+                      rows: {log.rows}
                     </Text>
                   </Group>
                 </Paper>
