@@ -4,8 +4,11 @@ import {createClient} from "@/utils/supabase/client";
 import {useEffect, useRef, useState} from "react";
 import { useParams } from 'next/navigation';
 import {Project, User} from "@/app/page";
-import {Box, Container, Paper, rem, Stack, Text} from "@mantine/core";
+import {Box, Button, Container, FileInput, Modal, NumberInput, Paper, rem, Stack, Text, TextInput} from "@mantine/core";
 import {ScallopBorder} from "@/app/scallopBorder";
+import {IconUpload} from "@tabler/icons-react";
+import {notifications} from "@mantine/notifications";
+import {uploadImage} from "@/utils/images/upload";
 
 const supabase = createClient();
 
@@ -26,7 +29,15 @@ export default function DiaryPage() {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isAdding, setIsAdding] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // New log states
+  const [modalOpen, setModalOpen] = useState(false);
+  const [newLogDescription, setNewLogDescription] = useState("");
+  const [newLogRows, setNewLogRows] = useState<number>(100);
+  const [newLogImage, setNewLogImage] = useState<File | null>(null);
+  //const [newLogDate, setNewLogDate] = useState(null);
 
   const getProjectName = (id: number) => {
     return projects.find(p => p.id === id)?.name || '';
@@ -136,9 +147,176 @@ export default function DiaryPage() {
                   </Text>
                 </Paper>
               ))}
+              <Button
+                size="xl"
+                radius="xl"
+                style={{
+
+                  width: rem(200),
+                  height: rem(50),
+                  backgroundColor: "#ef5d7e",
+                  border: "2px solid black",
+                  fontSize: rem(16),
+                }}
+                onClick={() => setModalOpen(true)}
+              >
+                New Diary Entry
+              </Button>
             </Stack>
           )}
         </Container>
+
+        <Modal
+          opened={modalOpen}
+          onClose={() => {
+            setModalOpen(false);
+            setNewLogDescription("");
+            setNewLogRows(100);
+            setNewLogImage(null);
+            //setNewLogDate(null);
+          }}
+          title="Create New Log"
+          centered
+          styles={{
+            content: {
+              border: '1px solid black',
+              borderRadius: '12px'
+            }
+          }}
+        >
+          <Stack gap="md">
+            <TextInput
+              label="Description"
+              placeholder="Enter diary entry"
+              value={newLogDescription}
+              onChange={(e) => setNewLogDescription(e.target.value)}
+              data-autofocus
+              styles={{
+                input: {
+                  borderColor: '#000000',
+                }
+              }}
+            />
+            <NumberInput
+              label="Rows"
+              placeholder="Enter total rows"
+              value={newLogRows}
+              onChange={(val) => setNewLogRows(typeof val === 'number' ? val : 100)}
+              min={1}
+              max={1000}
+              styles={{
+                input: {
+                  borderColor: '#000000',
+                }
+              }}
+            />
+            <FileInput
+              label="Current Image"
+              placeholder="Upload an image"
+              accept="image/*"
+              value={newLogImage}
+              onChange={setNewLogImage}
+              leftSection={<IconUpload size={16} />}
+              styles={{
+                input: {
+                  borderColor: '#ef5d7e',
+                  borderStyle: 'dashed'
+                }
+              }}
+            />
+            <Button
+              fullWidth
+              onClick={async () => {
+                if (!newLogDescription.trim() || !newLogRows) {
+                  notifications.show({
+                    title: "Error",
+                    message: "Please fill in all required fields",
+                    color: "red",
+                  });
+                  return;
+                }
+
+                if (!user) {
+                  notifications.show({
+                    title: "Error",
+                    message: "You must be logged in to create a diary entry",
+                    color: "red",
+                  });
+                  return;
+                }
+
+                setIsAdding(true);
+                try {
+                  let imageUrl = null;
+                  if (newLogImage) {
+                    try {
+                      imageUrl = await uploadImage(newLogImage, 'logs');
+                    } catch (uploadError) {
+                      console.error("Image upload error:", uploadError);
+                      notifications.show({
+                        title: "Error",
+                        message: "Failed to upload image. Creating log without image.",
+                        color: "red",
+                      });
+                    }
+                  }
+
+                  const { data: newProject, error } = await supabase
+                    .from('logs')
+                    .insert({
+                      description: newLogDescription.trim(),
+                      rows: newLogRows,
+                      proj_id: id,
+                      image: imageUrl
+                    })
+                    .select()
+                    .single();
+
+                  if (error) {
+                    console.error("Database error:", error);
+                    throw error;
+                  }
+
+                  if (newProject) {
+                    //logEvent('project_created', user.id, newProject.id.toString());
+                    setProjects([newProject, ...projects]);
+                  } else {
+                    throw new Error("No log data returned");
+                  }
+
+                  setModalOpen(false);
+                  setNewLogDescription("");
+                  setNewLogRows(100);
+                  setNewLogImage(null);
+
+                  notifications.show({
+                    title: "Success",
+                    message: "Log created successfully",
+                    color: "green",
+                  });
+                } catch (error) {
+                  console.error("Add log error:", error);
+                  notifications.show({
+                    title: "Error",
+                    message: typeof error === 'object' && error !== null && 'message' in error
+                      ? String(error.message)
+                      : "Failed to create log",
+                    color: "red",
+                  });
+                } finally {
+                  setIsAdding(false);
+                }
+              }}
+              loading={isAdding}
+              style={{
+                backgroundColor: "#ef5d7e",
+                border: "1px solid black"
+              }}
+            >
+              Create New Log
+            </Button>
+          </Stack>
+        </Modal>
       </Box>
   );
 }
