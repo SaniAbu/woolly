@@ -19,17 +19,25 @@ interface User {
 export interface Project {
   id: number;
   name: string;
-  total_rows: number;
-  curr_rows: number;
   created_at: string;
   image: string | null;
   uid: string | null;
+}
+
+interface Section {
+  id: number;
+  name: string;
+  total_rows: number;
+  curr_rows: number;
+  created_at: string;
+  pid: number;
 }
 
 export default function HomePage() {
   const router = useRouter();
 
   const [projects, setProjects] = useState<Project[]>([]);
+  const [sections, setSections] = useState<Section[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,31 +53,54 @@ export default function HomePage() {
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
-  const [newProjectRows, setNewProjectRows] = useState<number>(100);
   const [newProjectImage, setNewProjectImage] = useState<File | null>(null);
+
+  const [addSection, setAddSection] = useState<number | null>(null);
+  const [newSectionName, setNewSectionName] = useState("");
+  const [newSectionRows, setNewSectionRows] = useState<number>(100);
 
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  // Fetch projects
+  const [deleteSection, setDeleteSection] = useState<number | null>(null);
+
+  async function fetchSections() {
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('sections')
+      .select('id, name, total_rows, curr_rows, created_at, pid')
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Error:', error);
+    } else {
+      setSections(data || []);
+    }
+    setLoading(false);
+  }
+
+  async function fetchProjects() {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('projects')
+      .select('id, name, created_at, image, uid')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error:', error);
+    } else {
+      setProjects(data || []);
+    }
+    setLoading(false);
+  }
+
+  // Fetch projects and sections when start!
   useEffect(() => {
-    const fetchProjects = async () => {
-      const supabase = await createClient();
-      const { data, error } = await supabase
-        .from('projects')
-        .select('id, name, total_rows, curr_rows, created_at, image, uid')
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Error:', error);
-      } else {
-        setProjects(data || []);
-      }
-      setLoading(false);
-    };
-
     fetchProjects();
+    fetchSections();
   }, []);
-
+    
+  // User session
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
@@ -78,10 +109,45 @@ export default function HomePage() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const calculateProgress = (project: Project) => {
-    if (project.total_rows === 0) return 0;
-    return Math.round((project.curr_rows / project.total_rows) * 100);
+  const calculateProgress = (section: Section) => {
+    if (section.total_rows === 0) return 0;
+    return Math.round((section.curr_rows / section.total_rows) * 100);
   };
+
+  // Checks if project is done when row counter updated
+  function isProjectDone(
+    newCount: number,
+    section: Section 
+  ) {
+    const totalRowsSum = sections
+      .filter(s => s.pid === section.pid)
+      .reduce((sum, s) => sum + s.total_rows, 0);
+    if (totalRowsSum === 0) return 0;
+
+    const currRowsSum = sections
+      .filter(s => s.pid === section.pid && s.id !== section.id)
+      .reduce((sum, s) => sum + s.curr_rows, 0)
+      + newCount;
+
+    return (currRowsSum === totalRowsSum);
+  } 
+
+  // Checks if project is done with projectid
+  function isProjectDone1(
+    projectid: number
+  ) {
+    return isProjectDone(
+      0, 
+      {
+        id: -1,
+        name: "",
+        total_rows: 0,
+        curr_rows: 0,
+        created_at: new Date().toISOString(),
+        pid: projectid
+      }
+    )
+  }
 
   // Helper function to get project name by ID
   const getProjectName = (id: number) => {
@@ -119,6 +185,171 @@ export default function HomePage() {
       throw error;
     }
   };
+
+  // Function that changes current row count
+  async function changeCurrRow(
+    section: Section,
+    newCount: number
+  ) {
+    try {
+      const { error } = await supabase
+        .from('sections')
+        .update({ curr_rows: newCount })
+        .eq('id', section.id);
+  
+      if (error) {
+        console.log(error)
+        throw error
+      };
+  
+      setSections(sections.map(s =>
+        s.id === section.id ? { ...s, curr_rows: newCount } : s
+      ));
+
+      // Trigger confetti if PROJECT reaches 100%
+      if (isProjectDone(newCount, section)) {
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+        
+        notifications.show({
+          title: "Congratulations! 🎉",
+          message: `You've completed ${section.name}!`,
+          color: "green",
+        });
+      }
+      
+    } catch (error) {
+      console.error("Update error:", error);
+      notifications.show({
+        title: "Error",
+        message: "Failed to update progress",
+        color: "red",
+      });
+    }
+  }
+
+  // Components of row counter
+  function rowCounter(section: Section) {
+    return (
+      <Box 
+        p="sm"
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          border: "1px solid black",
+          borderRadius: "8px",
+        }}
+      >
+        <Group justify="space-between" align="center" mb={8}>
+
+          {/* Row counter title */}
+          <Box>{section.name}</Box>
+
+          {/* Delete button */}
+          <ActionIcon
+            variant="subtle"
+            color="red"
+            onClick={() => setDeleteSection(section.id)}
+          >
+            <IconTrash size={12} />
+          </ActionIcon>
+
+          <Group gap="xs" ml="auto">
+            
+            {/* Minus button */}
+            <ActionIcon
+              variant="outline"
+              color="pink"
+              onClick={async () => {
+                const newCount = Math.max(0, section.curr_rows - 1);
+                changeCurrRow(section, newCount);
+                logEvent('project_row_decremented', user!.id, section.pid.toString());
+              }}
+            >
+            <IconMinus size={16} />
+            </ActionIcon>
+          
+            {/* Current rows and total rows */}
+            {editingRows === section.id ? (
+              <TextInput
+                size="xs"
+                value={tempRows}
+                onChange={(e) => {
+                  const val = parseInt(e.currentTarget.value) || 0;
+                  setTempRows(Math.min(Math.max(0, val), section.total_rows));
+                }}
+                onBlur={async () => {
+                  changeCurrRow(section, tempRows);
+                  logEvent('project_row_edited', user!.id, section.pid.toString());
+                  setEditingRows(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.currentTarget.blur();
+                  }
+                }}
+                style={{ width: '60px' }}
+              />
+            ) : (
+              <Text 
+                size="sm" 
+                fw={500}
+                onClick={() => {
+                  setEditingRows(section.id);
+                  setTempRows(section.curr_rows);
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                {section.curr_rows} / {section.total_rows}
+              </Text>
+            )}
+          
+            {/* Plus button */}
+            <ActionIcon
+              variant="outline"
+              color="pink"
+              onClick={async () => {
+                const newCount = Math.min(section.total_rows, section.curr_rows + 1);
+                changeCurrRow(section, newCount);
+                logEvent('project_row_incremented', user!.id, section.pid.toString());
+              }}
+            >
+            <IconPlus size={16} />
+            </ActionIcon>
+          </Group>
+          
+        </Group>
+
+      
+        {/* Progress bar */}
+        <Box
+          h={20}
+          bg="#d3d3d3"
+          style={{
+            position: "relative",
+            overflow: "hidden",
+            border: "1px solid black",
+          }}
+        >
+            
+          <Box
+            h="100%"
+            w={`${calculateProgress(section)}%`}
+            bg="repeating-linear-gradient(
+                45deg,
+                #000 0px,
+                #000 2px,
+                #ef5d7e 2px,
+                #ef5d7e 6px
+              )"
+          />
+        </Box>
+      </Box>
+    )
+  }
 
   return (
     <Box 
@@ -170,9 +401,11 @@ export default function HomePage() {
           {loading ? (
             <div>Loading...</div>
           ) : (
+
             <Stack gap="sm">
+              {/* This is where we filter projects per user */}
               {projects.filter(project => project.uid === user?.id)
-              .filter(project => project.curr_rows < project.total_rows)
+              .filter(project => !isProjectDone1(project.id))
               .map((project) => (
                 <Paper
                   key={project.id}
@@ -185,6 +418,8 @@ export default function HomePage() {
                   }}
                 >
                   <Group align="center">
+
+                    {/* Project Icon! */}
                     <Box
                       w={50}
                       h={50}
@@ -213,10 +448,16 @@ export default function HomePage() {
                         <IconUpload size={20} style={{ opacity: 0.5 }} />
                       )}
                     </Box>
+
+                    {/* Project card RHS */}
                     <Box style={{ flexGrow: 1 }}>
                       <Group justify="space-between" align="center" mb={8}>
+
+                        {/* Project name */}
                         <Group align="center" gap="md">
                           {editingId === project.id ? (
+
+                            // Can edit name
                             <TextInput
                               value={editingName}
                               onChange={(e) => setEditingName(e.target.value)}
@@ -268,6 +509,7 @@ export default function HomePage() {
                             </Text>
                           )}
 
+                          {/* Delete button */}
                           <ActionIcon
                             variant="subtle"
                             color="red"
@@ -276,159 +518,34 @@ export default function HomePage() {
                             <IconTrash size={16} />
                           </ActionIcon>
                         </Group>
-
-                        <Group gap="xs">
-                          <ActionIcon
-                            variant="outline"
-                            color="pink"
-                            onClick={async () => {
-                              const newCount = Math.max(0, project.curr_rows - 1);
-                              try {
-                                const { error } = await supabase
-                                  .from('projects')
-                                  .update({ curr_rows: newCount })
-                                  .eq('id', project.id);
-                                
-                                if (error) throw error;
-                                
-                                logEvent('project_row_decremented', user!.id, project.id.toString());
-                                setProjects(projects.map(p => 
-                                  p.id === project.id ? { ...p, curr_rows: newCount } : p
-                                ));
-                              } catch (error) {
-                                console.error("Update error:", error);
-                                notifications.show({
-                                  title: "Error",
-                                  message: "Failed to update progress",
-                                  color: "red",
-                                });
-                              }
-                            }}
-                          >
-                            <IconMinus size={16} />
-                          </ActionIcon>
-                          
-                          {editingRows === project.id ? (
-                            <TextInput
-                              size="xs"
-                              value={tempRows}
-                              onChange={(e) => {
-                                const val = parseInt(e.currentTarget.value) || 0;
-                                setTempRows(Math.min(Math.max(0, val), project.total_rows));
-                              }}
-                              onBlur={async () => {
-                                try {
-                                  const { error } = await supabase
-                                    .from('projects')
-                                    .update({ curr_rows: tempRows })
-                                    .eq('id', project.id);
-                                  
-                                  if (error) throw error;
-                                  
-                                  logEvent('project_row_edited', user!.id, project.id.toString());
-                                  setProjects(projects.map(p => 
-                                    p.id === project.id ? { ...p, curr_rows: tempRows } : p
-                                  ));
-                                } catch (error) {
-                                  console.error("Update error:", error);
-                                  notifications.show({
-                                    title: "Error",
-                                    message: "Failed to update progress",
-                                    color: "red",
-                                  });
-                                }
-                                setEditingRows(null);
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter') {
-                                  e.currentTarget.blur();
-                                }
-                              }}
-                              style={{ width: '60px' }}
-                            />
-                          ) : (
-                            <Text 
-                              size="sm" 
-                              fw={500}
-                              onClick={() => {
-                                setEditingRows(project.id);
-                                setTempRows(project.curr_rows);
-                              }}
-                              style={{ cursor: 'pointer' }}
-                            >
-                              {project.curr_rows} / {project.total_rows}
-                            </Text>
-                          )}
-                          
-                          <ActionIcon
-                            variant="outline"
-                            color="pink"
-                            onClick={async () => {
-                              const newCount = Math.min(project.total_rows, project.curr_rows + 1);
-                              try {
-                                const { error } = await supabase
-                                  .from('projects')
-                                  .update({ curr_rows: newCount })
-                                  .eq('id', project.id);
-                                
-                                if (error) throw error;
-                                
-                                logEvent('project_row_incremented', user!.id, project.id.toString());
-                                setProjects(projects.map(p => 
-                                  p.id === project.id ? { ...p, curr_rows: newCount } : p
-                                ));
-
-                                // Trigger confetti if project reaches 100%
-                                if (newCount === project.total_rows) {
-                                  confetti({
-                                    particleCount: 100,
-                                    spread: 70,
-                                    origin: { y: 0.6 }
-                                  });
-                                  
-                                  notifications.show({
-                                    title: "Congratulations! 🎉",
-                                    message: `You've completed ${project.name}!`,
-                                    color: "green",
-                                  });
-                                }
-                              } catch (error) {
-                                console.error("Update error:", error);
-                                notifications.show({
-                                  title: "Error",
-                                  message: "Failed to update progress",
-                                  color: "red",
-                                });
-                              }
-                            }}
-                          >
-                            <IconPlus size={16} />
-                          </ActionIcon>
-                        </Group>
                       </Group>
+                      
+                      {/* Row counters for every section */}
+                      <Stack gap="sm">
+                        {sections.filter(section => section.pid === project?.id).map((section) => (
+                          <Paper key={section.id}>
+                            {rowCounter(section)}
+                          </Paper>
+                        ))}
+                      </Stack>
 
-                      <Box
-                        h={20}
-                        bg="#d3d3d3"
-                        style={{
-                          position: "relative",
-                          overflow: "hidden",
-                          border: "1px solid black",
-                        }}
-                      >
-                        <Box
-                          h="100%"
-                          w={`${calculateProgress(project)}%`}
-                          bg="repeating-linear-gradient(
-                              45deg,
-                              #000 0px,
-                              #000 2px,
-                              #ef5d7e 2px,
-                              #ef5d7e 6px
-                            )"
-                        />
+                      {/* Add section button */}
+                      <Box mt="sm">
+                        <Group align="center" gap="xs">
+
+                          <ActionIcon 
+                            color="pink"
+                            onClick={() => setAddSection(project.id)}
+                          >
+                            <IconPlus size={32} />
+                          </ActionIcon>
+
+                          <Text fw={500} size="sm">Add new section</Text>
+
+                        </Group>
                       </Box>
-                    </Box>
+
+                    </Box>  
                   </Group>
                 </Paper>
               ))}
@@ -436,7 +553,8 @@ export default function HomePage() {
           )}
         </Container>
       </Box>
-
+        
+      {/* Add new project button */}
       <Button
         size="xl"
         radius="xl"
@@ -460,7 +578,6 @@ export default function HomePage() {
         onClose={() => {
           setModalOpen(false);
           setNewProjectName("");
-          setNewProjectRows(100);
           setNewProjectImage(null);
         }}
         title="Create New Project"
@@ -485,19 +602,6 @@ export default function HomePage() {
               }
             }}
           />
-          <NumberInput
-            label="Total Rows"
-            placeholder="Enter total rows"
-            value={newProjectRows}
-            onChange={(val) => setNewProjectRows(typeof val === 'number' ? val : 100)}
-            min={1}
-            max={1000}
-            styles={{
-              input: {
-                  borderColor: '#000000',
-              }
-            }}
-          />
           <FileInput
             label="Project Image"
             placeholder="Upload an image"
@@ -515,7 +619,7 @@ export default function HomePage() {
           <Button
             fullWidth
             onClick={async () => {
-              if (!newProjectName.trim() || !newProjectRows) {
+              if (!newProjectName.trim()) {
                 notifications.show({
                   title: "Error",
                   message: "Please fill in all required fields",
@@ -553,7 +657,7 @@ export default function HomePage() {
                   .from('projects')
                   .insert({
                     name: newProjectName.trim(),
-                    total_rows: newProjectRows,
+                    total_rows: 100,
                     curr_rows: 0,
                     uid: user.id,
                     image: imageUrl
@@ -575,7 +679,6 @@ export default function HomePage() {
 
                 setModalOpen(false);
                 setNewProjectName("");
-                setNewProjectRows(100);
                 setNewProjectImage(null);
                 
                 notifications.show({
@@ -607,6 +710,129 @@ export default function HomePage() {
         </Stack>
       </Modal>
 
+      {/* Add new section Modal */}
+      <Modal
+        opened={addSection !== null}
+        onClose={() => {
+          setAddSection(null);
+          setNewSectionName("");
+          setNewSectionRows(100);
+        }}
+        title="Add new section"
+        centered
+      >
+
+      <Stack gap="md">
+        <TextInput
+          label="Section Name"
+          placeholder="Enter section name"
+          value={newSectionName}
+          onChange={(e) => setNewSectionName(e.target.value)}
+          data-autofocus
+          styles={{
+            input: {
+                borderColor: '#000000',
+            }
+          }}
+        />
+        
+        <NumberInput
+          label="Total Rows"
+          placeholder="Enter total rows"
+          value={newSectionRows}
+          onChange={(val) => setNewSectionRows(typeof val === 'number' ? val : 100)}
+            // ^^^^ CHANGE THIS 
+            // essentially, this doesn't allow text box to remain empty!!
+          min={1}
+          max={1000}
+          styles={{
+            input: {
+                borderColor: '#000000',
+            }
+          }}
+        />
+
+        <Button
+          fullWidth
+          onClick={async () => {
+            if (!newSectionName.trim() || !newSectionRows) {
+              notifications.show({
+                title: "Error",
+                message: "Please fill in all required fields",
+                color: "red",
+              });
+              return;
+            }
+
+            if (!user) {
+              notifications.show({
+                title: "Error",
+                message: "You must be logged in edit projects",
+                color: "red",
+              });
+              return;
+            }
+
+            setIsAdding(true);
+            try {
+
+              const { data: newSection, error } = await supabase
+                .from('sections')
+                .insert({
+                  name: newSectionName.trim(),
+                  pid: addSection,
+                  total_rows: newSectionRows,
+                  curr_rows: 0,
+                  uid: user.id,
+                })
+                .select()
+                .single();
+              
+              if (error) {
+                console.error("Database error:", error);
+                throw error;
+              }
+              
+              if (!newSection) {
+                throw new Error("No section data returned");
+              }
+
+              setSections([newSection, ...sections]);
+              setAddSection(null);
+              setNewSectionName("");
+              setNewSectionRows(100);
+              
+              notifications.show({
+                title: "Success",
+                message: "Section created successfully",
+                color: "green",
+              });
+
+            } catch (error) {
+              console.error("Add section error:", error);
+              notifications.show({
+                title: "Error",
+                message: typeof error === 'object' && error !== null && 'message' in error 
+                  ? String(error.message)
+                  : "Failed to add section",
+                color: "red",
+              });
+            } finally {
+              setIsAdding(false);
+            }
+          }}
+          loading={isAdding}
+          style={{
+            backgroundColor: "#ef5d7e",
+            border: "1px solid black"
+          }}
+        >
+          Add Section
+        </Button>
+      </Stack>
+
+      </Modal>
+
       {/* Delete Confirmation Modal */}
       <Modal
         opened={deleteId !== null}
@@ -624,8 +850,26 @@ export default function HomePage() {
               color="#ef5d7e"
               onClick={async () => {
                 if (!deleteId) return;
+
+                try {
+                  // delete sections first
+                  const { error } = await supabase
+                    .from('sections')
+                    .delete()
+                    .eq('pid', deleteId);
+                  if (error) throw error;
+                } catch (error) {
+                  console.error("Delete error:", error);
+                  notifications.show({
+                    title: "Error",
+                    message: "Failed to delete project",
+                    color: "red",
+                  });
+
+                }
                 
                 try {
+                  // delete project
                   const { error } = await supabase
                     .from('projects')
                     .delete()
@@ -647,6 +891,56 @@ export default function HomePage() {
                   notifications.show({
                     title: "Error",
                     message: "Failed to delete project",
+                    color: "red",
+                  });
+                }
+              }}
+            >
+              Delete
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
+
+      {/* Delete Section Confirmation Modal */}
+      <Modal
+        opened={deleteSection !== null}
+        onClose={() => setDeleteSection(null)}
+        title="Confirm Delete"
+        centered
+      >
+        <Stack gap="md">
+          <Text>Are you sure you want to delete this section?</Text>
+          <Group justify="flex-end" gap="sm">
+            <Button variant="outline" color="black" onClick={() => setDeleteSection(null)}>
+              Cancel
+            </Button>
+            <Button
+              color="#ef5d7e"
+              onClick={async () => {
+                if (!deleteSection) return;
+                
+                try {
+                  const { error } = await supabase
+                    .from('sections')
+                    .delete()
+                    .eq('id', deleteSection);
+                  
+                  if (error) throw error;
+                  
+                  setSections(sections.filter(s => s.id !== deleteSection));
+                  setDeleteSection(null);
+                  
+                  notifications.show({
+                    title: "Success",
+                    message: "Section deleted successfully",
+                    color: "green",
+                  });
+                } catch (error) {
+                  console.error("Delete error:", error);
+                  notifications.show({
+                    title: "Error",
+                    message: "Failed to delete section",
                     color: "red",
                   });
                 }
