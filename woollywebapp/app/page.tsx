@@ -133,23 +133,6 @@ export default function HomePage() {
     return (currRowsSum === totalRowsSum);
   } 
 
-  // Checks if project is done with projectid
-  function isProjectDone1(
-    projectid: number
-  ) {
-    return isProjectDone(
-      0, 
-      {
-        id: -1,
-        name: "",
-        total_rows: 0,
-        curr_rows: 0,
-        created_at: new Date().toISOString(),
-        pid: projectid
-      }
-    )
-  }
-
   // Helper function to get project name by ID
   const getProjectName = (id: number) => {
     return projects.find(p => p.id === id)?.name || '';
