@@ -4,7 +4,20 @@ import {createClient} from "@/utils/supabase/client";
 import {useEffect, useRef, useState} from "react";
 import { useParams } from 'next/navigation';
 import {Project, User} from "@/app/page";
-import {Box, Button, Container, FileInput, Modal, NumberInput, Paper, rem, Stack, Text, TextInput} from "@mantine/core";
+import {
+  Box,
+  Button,
+  Container,
+  FileInput,
+  Group,
+  Modal,
+  NumberInput,
+  Paper,
+  rem,
+  Stack,
+  Text,
+  TextInput
+} from "@mantine/core";
 import {ScallopBorder} from "@/app/scallopBorder";
 import {IconUpload} from "@tabler/icons-react";
 import {notifications} from "@mantine/notifications";
@@ -123,11 +136,11 @@ export default function DiaryPage() {
           <ScallopBorder color="#f5f2eb" flip />
         </Box>
 
-        <Container mt="md">
+        <Container mt="md" size="md">
           {loading ? (
             <div>Loading...</div>
           ) : (
-            <Stack gap="sm">
+            <Stack>
               {logs.map((log) => (
                 <Paper
                   key={log.id}
@@ -136,27 +149,29 @@ export default function DiaryPage() {
                   bg="white"
                   style={{
                     border: '1px solid black',
-                    boxShadow: 'none'
+                    boxShadow: 'none',
                   }}
                 >
-                  <Text
-                    fw={500}
-                    style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
-                  >
-                    {log.description}
-                  </Text>
+                  <Group>
+                    <Text
+                      fw={500}
+                      style={{ fontFamily: "sans-serif", cursor: 'pointer', flexShrink: 0 }}
+                    >
+                      {log.description}
+                    </Text>
+                  </Group>
                 </Paper>
               ))}
               <Button
                 size="xl"
                 radius="xl"
                 style={{
-
                   width: rem(200),
                   height: rem(50),
                   backgroundColor: "#ef5d7e",
                   border: "2px solid black",
                   fontSize: rem(16),
+                  margin: "1rem auto",
                 }}
                 onClick={() => setModalOpen(true)}
               >
@@ -261,7 +276,7 @@ export default function DiaryPage() {
                     }
                   }
 
-                  const { data: newProject, error } = await supabase
+                  const { data: newLog, error } = await supabase
                     .from('logs')
                     .insert({
                       description: newLogDescription.trim(),
@@ -277,9 +292,11 @@ export default function DiaryPage() {
                     throw error;
                   }
 
-                  if (newProject) {
-                    //logEvent('project_created', user.id, newProject.id.toString());
-                    setProjects([newProject, ...projects]);
+                  if (newLog) {
+                    setTimeout(() => {
+                      setLogs(currentLogs => [newLog, ...currentLogs]);
+                    }, 0);
+
                   } else {
                     throw new Error("No log data returned");
                   }
