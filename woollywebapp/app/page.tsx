@@ -466,7 +466,7 @@ export default function HomePage() {
                       {/* Row counters for every section */}
                       <Stack gap="sm">
                         {sections.filter(section => section.pid === project?.id).map((section) => (
-                          <Paper>
+                          <Paper key={section.id}>
                             {rowCounter(section)}
                           </Paper>
                         ))}
@@ -655,9 +655,9 @@ export default function HomePage() {
       <Modal
         opened={addSection !== null}
         onClose={() => {
-          setAddSection(null),
-          setNewSectionName(""),
-          setNewSectionRows(100)
+          setAddSection(null);
+          setNewSectionName("");
+          setNewSectionRows(100);
         }}
         title="Add new section"
         centered
