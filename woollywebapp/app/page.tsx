@@ -30,6 +30,7 @@ interface Section {
   name: string;
   total_rows: number;
   curr_rows: number;
+  created_at: string;
   pid: number | null;
 }
 
@@ -60,26 +61,63 @@ export default function HomePage() {
 
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
+  // Fetch sections
+  async function fetchSections() {
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('sections')
+      .select('id, name, total_rows, curr_rows, created_at, pid')
+      // .eq('uid', user.id)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Error:', error);
+    } else {
+      setSections(data || []);
+    }
+    setLoading(false);
+  }
+
+  async function fetchProjects() {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from('projects')
+      .select('id, name, total_rows, curr_rows, created_at, image, uid')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error:', error);
+    } else {
+      setProjects(data || []);
+    }
+    setLoading(false);
+  }
+
   // Fetch projects
   useEffect(() => {
-    const fetchProjects = async () => {
-      const supabase = await createClient();
-      const { data, error } = await supabase
-        .from('projects')
-        .select('id, name, total_rows, curr_rows, created_at, image, uid')
-        .order('created_at', { ascending: false });
 
-      if (error) {
-        console.error('Error:', error);
-      } else {
-        setProjects(data || []);
-      }
-      setLoading(false);
-    };
+    // const fetchProjects = async () => {
+    //   const supabase = await createClient();
+    //   const { data, error } = await supabase
+    //     .from('projects')
+    //     .select('id, name, total_rows, curr_rows, created_at, image, uid')
+    //     .order('created_at', { ascending: false });
 
+    //   if (error) {
+    //     console.error('Error:', error);
+    //   } else {
+    //     setProjects(data || []);
+    //   }
+    //   setLoading(false);
+    // };
+    
     fetchProjects();
+    fetchSections();
+  
   }, []);
-
+    
+  // User session
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
