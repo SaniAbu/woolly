@@ -14,7 +14,7 @@ import {
   Card,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { ScallopBorder } from '../scallopBorder';
+import { ScallopBorder } from '../ScallopBorder';
 import { IconUpload, IconArrowRight } from '@tabler/icons-react';
 import {Project} from "@/app/types/types";
 

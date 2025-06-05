@@ -17,7 +17,7 @@ import {
   Text,
   TextInput
 } from "@mantine/core";
-import {ScallopBorder} from "@/app/scallopBorder";
+import {ScallopBorder} from "@/app/ScallopBorder";
 import {IconUpload} from "@tabler/icons-react";
 import {notifications} from "@mantine/notifications";
 import {uploadImage} from "@/utils/images/upload";

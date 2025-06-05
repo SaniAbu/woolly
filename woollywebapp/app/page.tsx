@@ -5,11 +5,11 @@ import { logEvent } from '@/utils/analytics';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
 import { IconPlus, IconMinus, IconTrash, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
-import confetti from 'canvas-confetti';
-import { ScallopBorder } from './scallopBorder';
+import { ScallopBorder } from './ScallopBorder';
 import { useRouter } from 'next/navigation'
 import {uploadImage} from "@/utils/images/upload";
 import {Project, Section, User} from "@/app/types/types";
+import {changeCurrRow} from "@/utils/projects/progress";
 
 const supabase = createClient();
 
@@ -94,96 +94,10 @@ export default function HomePage() {
     return Math.round((section.curr_rows / section.total_rows) * 100);
   };
 
-  // Checks if project is done when row counter updated
-  function isProjectDone(
-    newCount: number,
-    section: Section
-  ) {
-    const totalRowsSum = sections
-      .filter(s => s.pid === section.pid)
-      .reduce((sum, s) => sum + s.total_rows, 0);
-    if (totalRowsSum === 0) return 0;
-
-    const currRowsSum = sections
-      .filter(s => s.pid === section.pid && s.id !== section.id)
-      .reduce((sum, s) => sum + s.curr_rows, 0)
-      + newCount;
-
-    return (currRowsSum === totalRowsSum);
-  } 
-
   // Helper function to get project name by ID
   const getProjectName = (id: number) => {
     return projects.find(p => p.id === id)?.name || '';
   };
-
-  // Function that changes current row count
-  async function changeCurrRow(
-    section: Section,
-    newCount: number
-  ) {
-    try {
-      const { error } = await supabase
-        .from('sections')
-        .update({ curr_rows: newCount })
-        .eq('id', section.id);
-
-      if (error) {
-        console.log(error)
-        throw error
-      }
-
-      setSections(sections.map(s =>
-        s.id === section.id ? { ...s, curr_rows: newCount } : s
-      ));
-
-      // Trigger confetti if PROJECT reaches 100%
-      if (isProjectDone(newCount, section)) {
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
-
-        notifications.show({
-          title: "Congratulations! 🎉",
-          message: `You've completed ${section.name}!`,
-          color: "green",
-        });
-
-        // Updates supabase to mark project as finished.
-        try {
-          const { error } = await supabase
-            .from('projects')
-            .update({ is_finished: true })
-            .eq('id', section.pid);
-          
-          if (error) throw error;
-            
-          setProjects(projects.map(p => 
-            p.id === section.pid ? { ...p, is_finished: true } : p
-          ));
-        } catch (error) {
-
-          console.error("Update error:", error);
-          notifications.show({
-            title: "Error",
-            message: "Failed to update finished status",
-            color: "red",
-          });
-        }
-        
-      }
-
-    } catch (error) {
-      console.error("Update error:", error);
-      notifications.show({
-        title: "Error",
-        message: "Failed to update progress",
-        color: "red",
-      });
-    }
-  }
 
   // Components of row counter
   function rowCounter(section: Section) {
@@ -219,7 +133,7 @@ export default function HomePage() {
               color="pink"
               onClick={async () => {
                 const newCount = Math.max(0, section.curr_rows - 1);
-                await changeCurrRow(section, newCount);
+                await changeCurrRow(section, newCount, sections, setSections, projects, setProjects);
                 logEvent('project_row_decremented', user!.id, section.pid.toString());
               }}
             >
@@ -236,7 +150,7 @@ export default function HomePage() {
                   setTempRows(Math.min(Math.max(0, val), section.total_rows));
                 }}
                 onBlur={async () => {
-                  await changeCurrRow(section, tempRows);
+                  await changeCurrRow(section, tempRows, sections, setSections, projects, setProjects);
                   logEvent('project_row_edited', user!.id, section.pid.toString());
                   setEditingRows(null);
                 }}
@@ -267,7 +181,7 @@ export default function HomePage() {
               color="pink"
               onClick={async () => {
                 const newCount = Math.min(section.total_rows, section.curr_rows + 1);
-                await changeCurrRow(section, newCount);
+                await changeCurrRow(section, newCount, sections, setSections, projects, setProjects);
                 logEvent('project_row_incremented', user!.id, section.pid.toString());
               }}
             >
