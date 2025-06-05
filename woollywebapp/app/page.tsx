@@ -7,11 +7,12 @@ import { IconPlus, IconMinus, IconTrash, IconUpload, IconArrowRight } from '@tab
 import { notifications } from '@mantine/notifications'; // For error messages
 import confetti from 'canvas-confetti';
 import { ScallopBorder } from './scallopBorder';
-import { useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation'
+import {uploadImage} from "@/utils/images/upload";
 
 const supabase = createClient();
 
-interface User {
+export interface User {
   id: string;
   // Add any other necessary properties
 }
@@ -66,7 +67,7 @@ export default function HomePage() {
 
   async function fetchSections() {
 
-    const supabase = await createClient();
+    const supabase = createClient();
     const { data, error } = await supabase
       .from('sections')
       .select('id, name, total_rows, curr_rows, created_at, pid')
@@ -81,7 +82,7 @@ export default function HomePage() {
   }
 
   async function fetchProjects() {
-    const supabase = await createClient();
+    const supabase = createClient();
     const { data, error } = await supabase
       .from('projects')
       .select('id, name, created_at, image, uid, is_finished')
@@ -100,7 +101,7 @@ export default function HomePage() {
     fetchProjects();
     fetchSections();
   }, []);
-    
+
   // User session
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -118,7 +119,7 @@ export default function HomePage() {
   // Checks if project is done when row counter updated
   function isProjectDone(
     newCount: number,
-    section: Section 
+    section: Section
   ) {
     const totalRowsSum = sections
       .filter(s => s.pid === section.pid)
@@ -138,38 +139,6 @@ export default function HomePage() {
     return projects.find(p => p.id === id)?.name || '';
   };
 
-  // Helper function to upload image
-  const uploadImage = async (file: File): Promise<string | null> => {
-    try {
-      // Simple filename generation
-      const fileExt = file.name.split('.').pop()?.toLowerCase() || '';
-      const fileName = `${Date.now()}.${fileExt}`;
-      const filePath = fileName;
-
-      // Upload file
-      const { error: uploadError } = await supabase.storage
-        .from('projects')
-        .upload(filePath, file, {
-          upsert: true
-        });
-
-      if (uploadError) {
-        console.error('Upload error:', uploadError);
-        throw uploadError;
-      }
-
-      // Get public URL
-      const { data } = supabase.storage
-        .from('projects')
-        .getPublicUrl(filePath);
-
-      return data.publicUrl;
-    } catch (error) {
-      console.error('Image upload error:', error);
-      throw error;
-    }
-  };
-
   // Function that changes current row count
   async function changeCurrRow(
     section: Section,
@@ -180,12 +149,12 @@ export default function HomePage() {
         .from('sections')
         .update({ curr_rows: newCount })
         .eq('id', section.id);
-  
+
       if (error) {
         console.log(error)
         throw error
-      };
-  
+      }
+
       setSections(sections.map(s =>
         s.id === section.id ? { ...s, curr_rows: newCount } : s
       ));
@@ -197,7 +166,7 @@ export default function HomePage() {
           spread: 70,
           origin: { y: 0.6 }
         });
-        
+
         notifications.show({
           title: "Congratulations! 🎉",
           message: `You've completed ${section.name}!`,
@@ -227,7 +196,7 @@ export default function HomePage() {
         }
         
       }
-      
+
     } catch (error) {
       console.error("Update error:", error);
       notifications.show({
@@ -241,7 +210,7 @@ export default function HomePage() {
   // Components of row counter
   function rowCounter(section: Section) {
     return (
-      <Box 
+      <Box
         p="sm"
         style={{
           position: "relative",
@@ -265,20 +234,20 @@ export default function HomePage() {
           </ActionIcon>
 
           <Group gap="xs" ml="auto">
-            
+
             {/* Minus button */}
             <ActionIcon
               variant="outline"
               color="pink"
               onClick={async () => {
                 const newCount = Math.max(0, section.curr_rows - 1);
-                changeCurrRow(section, newCount);
+                await changeCurrRow(section, newCount);
                 logEvent('project_row_decremented', user!.id, section.pid.toString());
               }}
             >
             <IconMinus size={16} />
             </ActionIcon>
-          
+
             {/* Current rows and total rows */}
             {editingRows === section.id ? (
               <TextInput
@@ -289,7 +258,7 @@ export default function HomePage() {
                   setTempRows(Math.min(Math.max(0, val), section.total_rows));
                 }}
                 onBlur={async () => {
-                  changeCurrRow(section, tempRows);
+                  await changeCurrRow(section, tempRows);
                   logEvent('project_row_edited', user!.id, section.pid.toString());
                   setEditingRows(null);
                 }}
@@ -301,8 +270,8 @@ export default function HomePage() {
                 style={{ width: '60px' }}
               />
             ) : (
-              <Text 
-                size="sm" 
+              <Text
+                size="sm"
                 fw={500}
                 onClick={() => {
                   setEditingRows(section.id);
@@ -313,24 +282,24 @@ export default function HomePage() {
                 {section.curr_rows} / {section.total_rows}
               </Text>
             )}
-          
+
             {/* Plus button */}
             <ActionIcon
               variant="outline"
               color="pink"
               onClick={async () => {
                 const newCount = Math.min(section.total_rows, section.curr_rows + 1);
-                changeCurrRow(section, newCount);
+                await changeCurrRow(section, newCount);
                 logEvent('project_row_incremented', user!.id, section.pid.toString());
               }}
             >
             <IconPlus size={16} />
             </ActionIcon>
           </Group>
-          
+
         </Group>
 
-      
+
         {/* Progress bar */}
         <Box
           h={20}
@@ -341,7 +310,7 @@ export default function HomePage() {
             border: "1px solid black",
           }}
         >
-            
+
           <Box
             h="100%"
             w={`${calculateProgress(section)}%`}
@@ -372,7 +341,7 @@ export default function HomePage() {
     >
       {/* Pink Header with Scalloped Bottom */}
       <Box bg="#ef5d7e" style={{ position: "relative" }}>
-        
+
         <Box style={{paddingBottom: rem(30)}}> {/* Adds padding to the bottom of the header */}
           <Group justify="space-between" align="center" px="md" py="xl">
             {/* Header Content */}
@@ -425,36 +394,55 @@ export default function HomePage() {
                   }}
                 >
                   <Group align="center">
+                    <Stack gap="sm">
+                      {/* Project Icon! */}
+                      <Box
+                        w={50}
+                        h={50}
+                        bg="#ef5d7e"
+                        style={{
+                          borderRadius: "50%",
+                          overflow: "hidden",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          cursor: "pointer"
+                        }}
+                        onClick={() => setImageUpdateId(project.id)}
+                      >
+                        {project.image ? (
+                          <img
+                            src={project.image}
+                            alt={project.name}
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover"
+                            }}
+                          />
+                        ) : (
+                          <IconUpload size={20} style={{ opacity: 0.5 }} />
+                        )}
+                      </Box>
 
-                    {/* Project Icon! */}
-                    <Box
-                      w={50}
-                      h={50}
-                      bg="#ef5d7e"
-                      style={{ 
-                        borderRadius: "50%",
-                        overflow: "hidden",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        cursor: "pointer"
-                      }}
-                      onClick={() => setImageUpdateId(project.id)}
-                    >
-                      {project.image ? (
-                        <img 
-                          src={project.image} 
-                          alt={project.name}
-                          style={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover"
-                          }}
-                        />
-                      ) : (
-                        <IconUpload size={20} style={{ opacity: 0.5 }} />
-                      )}
-                    </Box>
+                      {/* Add Diary button */}
+                      <Box
+                        w={100}
+                        h={50}
+                        style={{
+                          backgroundColor: "pink",
+                          borderRadius: "16px",
+                          overflow: "hidden",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          cursor: "pointer"
+                        }}
+                        onClick={() => router.push(
+                          `/diary/${project.id}`
+                        )}
+                      > Diary </Box>
+                    </Stack>
 
                     {/* Project card RHS */}
                     <Box style={{ flexGrow: 1 }}>
@@ -526,7 +514,7 @@ export default function HomePage() {
                           </ActionIcon>
                         </Group>
                       </Group>
-                      
+
                       {/* Row counters for every section */}
                       <Stack gap="sm">
                         {sections.filter(section => section.pid === project?.id).map((section) => (
@@ -540,7 +528,7 @@ export default function HomePage() {
                       <Box mt="sm">
                         <Group align="center" gap="xs">
 
-                          <ActionIcon 
+                          <ActionIcon
                             color="pink"
                             onClick={() => setAddSection(project.id)}
                           >
@@ -551,8 +539,7 @@ export default function HomePage() {
 
                         </Group>
                       </Box>
-
-                    </Box>  
+                    </Box>
                   </Group>
                 </Paper>
               ))}
@@ -560,7 +547,7 @@ export default function HomePage() {
           )}
         </Container>
       </Box>
-        
+
       {/* Add new project button */}
       <Button
         size="xl"
@@ -649,7 +636,7 @@ export default function HomePage() {
                 let imageUrl = null;
                 if (newProjectImage) {
                   try {
-                    imageUrl = await uploadImage(newProjectImage);
+                    imageUrl = await uploadImage(newProjectImage, 'projects');
                   } catch (uploadError) {
                     console.error("Image upload error:", uploadError);
                     notifications.show({
@@ -741,13 +728,13 @@ export default function HomePage() {
             }
           }}
         />
-        
+
         <NumberInput
           label="Total Rows"
           placeholder="Enter total rows"
           value={newSectionRows}
           onChange={(val) => setNewSectionRows(typeof val === 'number' ? val : 100)}
-            // ^^^^ CHANGE THIS 
+            // ^^^^ CHANGE THIS
             // essentially, this doesn't allow text box to remain empty!!
           min={1}
           max={1000}
@@ -793,12 +780,12 @@ export default function HomePage() {
                 })
                 .select()
                 .single();
-              
+
               if (error) {
                 console.error("Database error:", error);
                 throw error;
               }
-              
+
               if (!newSection) {
                 throw new Error("No section data returned");
               }
@@ -807,7 +794,7 @@ export default function HomePage() {
               setAddSection(null);
               setNewSectionName("");
               setNewSectionRows(100);
-              
+
               notifications.show({
                 title: "Success",
                 message: "Section created successfully",
@@ -818,7 +805,7 @@ export default function HomePage() {
               console.error("Add section error:", error);
               notifications.show({
                 title: "Error",
-                message: typeof error === 'object' && error !== null && 'message' in error 
+                message: typeof error === 'object' && error !== null && 'message' in error
                   ? String(error.message)
                   : "Failed to add section",
                 color: "red",
@@ -873,7 +860,7 @@ export default function HomePage() {
                   });
 
                 }
-                
+
                 try {
                   // delete project
                   const { error } = await supabase
@@ -925,18 +912,18 @@ export default function HomePage() {
               color="#ef5d7e"
               onClick={async () => {
                 if (!deleteSection) return;
-                
+
                 try {
                   const { error } = await supabase
                     .from('sections')
                     .delete()
                     .eq('id', deleteSection);
-                  
+
                   if (error) throw error;
-                  
+
                   setSections(sections.filter(s => s.id !== deleteSection));
                   setDeleteSection(null);
-                  
+
                   notifications.show({
                     title: "Success",
                     message: "Section deleted successfully",
@@ -1005,7 +992,7 @@ export default function HomePage() {
                 }
 
                 try {
-                  const imageUrl = await uploadImage(updatingImage);
+                  const imageUrl = await uploadImage(updatingImage, 'projects');
                   
                   const { error } = await supabase
                     .from('projects')
