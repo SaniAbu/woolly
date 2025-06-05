@@ -3,10 +3,11 @@ import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { logEvent } from '@/utils/analytics';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
-import { IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'; // For success icon
+import { IconPlus, IconMinus, IconTrash, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import confetti from 'canvas-confetti';
 import { ScallopBorder } from './scallopBorder';
+import { useRouter } from 'next/navigation';
 
 const supabase = createClient();
 
@@ -15,7 +16,7 @@ interface User {
   // Add any other necessary properties
 }
 
-interface Project {
+export interface Project {
   id: number;
   name: string;
   total_rows: number;
@@ -26,6 +27,8 @@ interface Project {
 }
 
 export default function HomePage() {
+  const router = useRouter();
+
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
@@ -131,13 +134,26 @@ export default function HomePage() {
     >
       {/* Pink Header with Scalloped Bottom */}
       <Box bg="#ef5d7e" style={{ position: "relative" }}>
-        {/* Header Content */}
-        <Box px="md" py="xl">
-          <Text fw={700} size="xl" style={{ fontFamily: "sans-serif", paddingBottom: rem(30) }}>
-            My Projects
-          </Text>
+        
+        <Box style={{paddingBottom: rem(30)}}> {/* Adds padding to the bottom of the header */}
+          <Group justify="space-between" align="center" px="md" py="xl">
+            {/* Header Content */}
+            <Box px="md" py="xl">
+              <Text fw={700} size="xl" style={{ fontFamily: "sans-serif"}}>
+                My Projects
+              </Text>
+            </Box>
+
+            {/* Button to redirect to gallery */}
+            <Box px="md" py="xl">
+              <Button variant="outline" size="md" color="white" rightSection={<IconArrowRight size={14} />}
+                onClick ={() => router.push('/gallery') }>
+                Gallery
+              </Button>
+            </Box>
+          </Group>
         </Box>
-          
+
         {/* Replaced scallop code with component */}
         <ScallopBorder color="#f5f2eb" flip />
       </Box>
@@ -155,7 +171,9 @@ export default function HomePage() {
             <div>Loading...</div>
           ) : (
             <Stack gap="sm">
-              {projects.filter(project => project.uid === user?.id).map((project) => (
+              {projects.filter(project => project.uid === user?.id)
+              .filter(project => project.curr_rows < project.total_rows)
+              .map((project) => (
                 <Paper
                   key={project.id}
                   radius="md"
