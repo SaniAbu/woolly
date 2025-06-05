@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
+import { logEvent } from '@/utils/analytics';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
-import { IconPlus, IconMinus, IconTrash, IconUpload } from '@tabler/icons-react'; // For success icon
+import { IconPlus, IconMinus, IconTrash, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import confetti from 'canvas-confetti';
 import { ScallopBorder } from './scallopBorder';
+import { useRouter } from 'next/navigation';
 
 const supabase = createClient();
 
@@ -14,7 +16,7 @@ interface User {
   // Add any other necessary properties
 }
 
-interface Project {
+export interface Project {
   id: number;
   name: string;
   created_at: string;
@@ -32,6 +34,8 @@ interface Section {
 }
 
 export default function HomePage() {
+  const router = useRouter();
+
   const [projects, setProjects] = useState<Project[]>([]);
   const [sections, setSections] = useState<Section[]>([]);
   const [loading, setLoading] = useState(true);
@@ -110,6 +114,7 @@ export default function HomePage() {
     return Math.round((section.curr_rows / section.total_rows) * 100);
   };
 
+  // Checks if project is done when row counter updated
   function isProjectDone(
     newCount: number,
     section: Section 
@@ -126,6 +131,23 @@ export default function HomePage() {
 
     return (currRowsSum === totalRowsSum);
   } 
+
+  // Checks if project is done with projectid
+  function isProjectDone1(
+    projectid: number
+  ) {
+    return isProjectDone(
+      0, 
+      {
+        id: -1,
+        name: "",
+        total_rows: 0,
+        curr_rows: 0,
+        created_at: new Date().toISOString(),
+        pid: projectid
+      }
+    )
+  }
 
   // Helper function to get project name by ID
   const getProjectName = (id: number) => {
@@ -243,7 +265,8 @@ export default function HomePage() {
               color="pink"
               onClick={async () => {
                 const newCount = Math.max(0, section.curr_rows - 1);
-                changeCurrRow(section, newCount)
+                changeCurrRow(section, newCount);
+                logEvent('project_row_decremented', user!.id, section.pid.toString());
               }}
             >
             <IconMinus size={16} />
@@ -259,7 +282,8 @@ export default function HomePage() {
                   setTempRows(Math.min(Math.max(0, val), section.total_rows));
                 }}
                 onBlur={async () => {
-                  changeCurrRow(section, tempRows)
+                  changeCurrRow(section, tempRows);
+                  logEvent('project_row_edited', user!.id, section.pid.toString());
                   setEditingRows(null);
                 }}
                 onKeyDown={(e) => {
@@ -289,7 +313,8 @@ export default function HomePage() {
               color="pink"
               onClick={async () => {
                 const newCount = Math.min(section.total_rows, section.curr_rows + 1);
-                changeCurrRow(section, newCount)
+                changeCurrRow(section, newCount);
+                logEvent('project_row_incremented', user!.id, section.pid.toString());
               }}
             >
             <IconPlus size={16} />
@@ -340,13 +365,26 @@ export default function HomePage() {
     >
       {/* Pink Header with Scalloped Bottom */}
       <Box bg="#ef5d7e" style={{ position: "relative" }}>
-        {/* Header Content */}
-        <Box px="md" py="xl">
-          <Text fw={700} size="xl" style={{ fontFamily: "sans-serif", paddingBottom: rem(30) }}>
-            My Projects
-          </Text>
+        
+        <Box style={{paddingBottom: rem(30)}}> {/* Adds padding to the bottom of the header */}
+          <Group justify="space-between" align="center" px="md" py="xl">
+            {/* Header Content */}
+            <Box px="md" py="xl">
+              <Text fw={700} size="xl" style={{ fontFamily: "sans-serif"}}>
+                My Projects
+              </Text>
+            </Box>
+
+            {/* Button to redirect to gallery */}
+            <Box px="md" py="xl">
+              <Button variant="outline" size="md" color="white" rightSection={<IconArrowRight size={14} />}
+                onClick ={() => router.push('/gallery') }>
+                Gallery
+              </Button>
+            </Box>
+          </Group>
         </Box>
-          
+
         {/* Replaced scallop code with component */}
         <ScallopBorder color="#f5f2eb" flip />
       </Box>
@@ -366,7 +404,9 @@ export default function HomePage() {
 
             <Stack gap="sm">
               {/* This is where we filter projects per user */}
-              {projects.filter(project => project.uid === user?.id).map((project) => (
+              {projects.filter(project => project.uid === user?.id)
+              .filter(project => !isProjectDone1(project.id))
+              .map((project) => (
                 <Paper
                   key={project.id}
                   radius="md"
@@ -630,11 +670,13 @@ export default function HomePage() {
                   throw error;
                 }
                 
-                if (!newProject) {
+                if (newProject) {
+                  logEvent('project_created', user.id, newProject.id.toString());
+                  setProjects([newProject, ...projects]);
+                } else {
                   throw new Error("No project data returned");
                 }
 
-                setProjects([newProject, ...projects]);
                 setModalOpen(false);
                 setNewProjectName("");
                 setNewProjectImage(null);
@@ -835,6 +877,7 @@ export default function HomePage() {
                   
                   if (error) throw error;
                   
+                  logEvent('project_deleted', user!.id, String(deleteId));
                   setProjects(projects.filter(p => p.id !== deleteId));
                   setDeleteId(null);
                   
@@ -965,6 +1008,7 @@ export default function HomePage() {
                   
                   if (error) throw error;
                   
+                  logEvent('project_image_updated', user!.id, String(imageUpdateId));
                   setProjects(projects.map(p => 
                     p.id === imageUpdateId ? { ...p, image: imageUrl } : p
                   ));
