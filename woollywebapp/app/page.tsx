@@ -65,6 +65,10 @@ export default function HomePage() {
 
   const [deleteSection, setDeleteSection] = useState<number | null>(null);
 
+  // Finished project modal state
+  const [finishModalOpen, setFinishModalOpen] = useState(false);
+  const [currentProject, setCurrentProject] = useState<Section | null>(null);
+
   async function fetchSections() {
 
     const supabase = createClient();
@@ -167,34 +171,8 @@ export default function HomePage() {
           origin: { y: 0.6 }
         });
 
-        notifications.show({
-          title: "Congratulations! 🎉",
-          message: `You've completed ${section.name}!`,
-          color: "green",
-        });
-
-        // Updates supabase to mark project as finished.
-        try {
-          const { error } = await supabase
-            .from('projects')
-            .update({ is_finished: true })
-            .eq('id', section.pid);
-          
-          if (error) throw error;
-            
-          setProjects(projects.map(p => 
-            p.id === section.pid ? { ...p, is_finished: true } : p
-          ));
-        } catch (error) {
-
-          console.error("Update error:", error);
-          notifications.show({
-            title: "Error",
-            message: "Failed to update finished status",
-            color: "red",
-          });
-        }
-        
+        setCurrentProject(section);
+        setFinishModalOpen(true);
       }
 
     } catch (error) {
@@ -702,6 +680,60 @@ export default function HomePage() {
           </Button>
         </Stack>
       </Modal>
+
+      <Modal
+  opened={finishModalOpen}
+  onClose={() => setFinishModalOpen(false)}
+  title="Congratulations! 🎉"
+  centered
+>
+  <p>
+    You completed <strong>{currentProject?.name}</strong>!<br />
+    What would you like to do next?
+  </p>
+
+  <Group mt="md" grow>
+    <Button variant="default" onClick={() => setFinishModalOpen(false)}>
+      Keep on Home Page
+    </Button>
+
+    <Button
+      color="green"
+      onClick={async () => {
+        if (!currentProject) return;
+
+        try {
+          const { error } = await supabase
+            .from('projects')
+            .update({ is_finished: true })
+            .eq('id', currentProject.pid);
+
+          if (error) throw error;
+
+          setProjects(prev =>
+            prev.map(p =>
+              p.id === currentProject.pid
+                ? { ...p, is_finished: true }
+                : p
+            )
+          );
+
+          setFinishModalOpen(false);
+        } catch (err) {
+          console.error("Update error:", err);
+          notifications.show({
+            title: "Error",
+            message: "Failed to update finished status",
+            color: "red",
+          });
+        }
+      }}
+    >
+      Mark as Complete
+    </Button>
+  </Group>
+</Modal>
+
 
       {/* Add new section Modal */}
       <Modal
