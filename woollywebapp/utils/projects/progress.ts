@@ -4,6 +4,11 @@ import {notifications} from "@mantine/notifications";
 import confetti from "canvas-confetti";
 import {Dispatch, SetStateAction} from "react";
 
+// Calculates progress of a section
+export const calculateProgress = (section: Section) => {
+  if (section.total_rows === 0) return 0;
+  return Math.round((section.curr_rows / section.total_rows) * 100);
+};
 
 // Checks if project is done when row counter updated
 export function isProjectDone(

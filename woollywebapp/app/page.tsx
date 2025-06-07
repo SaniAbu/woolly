@@ -3,13 +3,13 @@ import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { logEvent } from '@/utils/analytics';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
-import { IconPlus, IconMinus, IconTrash, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
+import { IconPlus, IconTrash, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { ScallopBorder } from './ScallopBorder';
 import { useRouter } from 'next/navigation'
-import {uploadImage} from "@/utils/images/upload";
-import {Project, Section, User} from "@/app/types/types";
-import {changeCurrRow} from "@/utils/projects/progress";
+import { uploadImage } from "@/utils/images/upload";
+import { Project, Section, User } from "@/app/types/types";
+import { RowCounter } from './rowcounter';
 
 const supabase = createClient();
 
@@ -89,135 +89,10 @@ export default function HomePage() {
     return () => subscription.unsubscribe();
   }, []);
 
-  const calculateProgress = (section: Section) => {
-    if (section.total_rows === 0) return 0;
-    return Math.round((section.curr_rows / section.total_rows) * 100);
-  };
-
   // Helper function to get project name by ID
   const getProjectName = (id: number) => {
     return projects.find(p => p.id === id)?.name || '';
   };
-
-  // Components of row counter
-  function rowCounter(section: Section) {
-    return (
-      <Box
-        p="sm"
-        style={{
-          position: "relative",
-          overflow: "hidden",
-          border: "1px solid black",
-          borderRadius: "8px",
-        }}
-      >
-        <Group justify="space-between" align="center" mb={8}>
-
-          {/* Row counter title */}
-          <Box>{section.name}</Box>
-
-          {/* Delete button */}
-          <ActionIcon
-            variant="subtle"
-            color="red"
-            onClick={() => setDeleteSection(section.id)}
-          >
-            <IconTrash size={12} />
-          </ActionIcon>
-
-          <Group gap="xs" ml="auto">
-
-            {/* Minus button */}
-            <ActionIcon
-              variant="outline"
-              color="pink"
-              onClick={async () => {
-                const newCount = Math.max(0, section.curr_rows - 1);
-                await changeCurrRow(section, newCount, sections, setSections, projects, setProjects);
-                logEvent('project_row_decremented', user!.id, section.pid.toString());
-              }}
-            >
-            <IconMinus size={16} />
-            </ActionIcon>
-
-            {/* Current rows and total rows */}
-            {editingRows === section.id ? (
-              <TextInput
-                size="xs"
-                value={tempRows}
-                onChange={(e) => {
-                  const val = parseInt(e.currentTarget.value) || 0;
-                  setTempRows(Math.min(Math.max(0, val), section.total_rows));
-                }}
-                onBlur={async () => {
-                  await changeCurrRow(section, tempRows, sections, setSections, projects, setProjects);
-                  logEvent('project_row_edited', user!.id, section.pid.toString());
-                  setEditingRows(null);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.currentTarget.blur();
-                  }
-                }}
-                style={{ width: '60px' }}
-              />
-            ) : (
-              <Text
-                size="sm"
-                fw={500}
-                onClick={() => {
-                  setEditingRows(section.id);
-                  setTempRows(section.curr_rows);
-                }}
-                style={{ cursor: 'pointer' }}
-              >
-                {section.curr_rows} / {section.total_rows}
-              </Text>
-            )}
-
-            {/* Plus button */}
-            <ActionIcon
-              variant="outline"
-              color="pink"
-              onClick={async () => {
-                const newCount = Math.min(section.total_rows, section.curr_rows + 1);
-                await changeCurrRow(section, newCount, sections, setSections, projects, setProjects);
-                logEvent('project_row_incremented', user!.id, section.pid.toString());
-              }}
-            >
-            <IconPlus size={16} />
-            </ActionIcon>
-          </Group>
-
-        </Group>
-
-
-        {/* Progress bar */}
-        <Box
-          h={20}
-          bg="#d3d3d3"
-          style={{
-            position: "relative",
-            overflow: "hidden",
-            border: "1px solid black",
-          }}
-        >
-
-          <Box
-            h="100%"
-            w={`${calculateProgress(section)}%`}
-            bg="repeating-linear-gradient(
-                45deg,
-                #000 0px,
-                #000 2px,
-                #ef5d7e 2px,
-                #ef5d7e 6px
-              )"
-          />
-        </Box>
-      </Box>
-    )
-  }
 
   return (
     <Box 
@@ -411,7 +286,14 @@ export default function HomePage() {
                       <Stack gap="sm">
                         {sections.filter(section => section.pid === project?.id).map((section) => (
                           <Paper key={section.id}>
-                            {rowCounter(section)}
+                            <RowCounter
+                              section={section}
+                              sections={sections}
+                              setSections={setSections}
+                              projects={projects}
+                              setProjects={setProjects}
+                              userid={user!.id}
+                            />
                           </Paper>
                         ))}
                       </Stack>
@@ -776,56 +658,6 @@ export default function HomePage() {
                   notifications.show({
                     title: "Error",
                     message: "Failed to delete project",
-                    color: "red",
-                  });
-                }
-              }}
-            >
-              Delete
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
-
-      {/* Delete Section Confirmation Modal */}
-      <Modal
-        opened={deleteSection !== null}
-        onClose={() => setDeleteSection(null)}
-        title="Confirm Delete"
-        centered
-      >
-        <Stack gap="md">
-          <Text>Are you sure you want to delete this section?</Text>
-          <Group justify="flex-end" gap="sm">
-            <Button variant="outline" color="black" onClick={() => setDeleteSection(null)}>
-              Cancel
-            </Button>
-            <Button
-              color="#ef5d7e"
-              onClick={async () => {
-                if (!deleteSection) return;
-
-                try {
-                  const { error } = await supabase
-                    .from('sections')
-                    .delete()
-                    .eq('id', deleteSection);
-
-                  if (error) throw error;
-
-                  setSections(sections.filter(s => s.id !== deleteSection));
-                  setDeleteSection(null);
-
-                  notifications.show({
-                    title: "Success",
-                    message: "Section deleted successfully",
-                    color: "green",
-                  });
-                } catch (error) {
-                  console.error("Delete error:", error);
-                  notifications.show({
-                    title: "Error",
-                    message: "Failed to delete section",
                     color: "red",
                   });
                 }
