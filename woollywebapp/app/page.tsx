@@ -3,13 +3,14 @@ import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { logEvent } from '@/utils/analytics';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
-import { IconPlus, IconTrash, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
+import { IconPlus, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { ScallopBorder } from './ScallopBorder';
 import { useRouter } from 'next/navigation'
 import { uploadImage } from "@/utils/images/upload";
 import { Project, Section, User } from "@/app/types/types";
 import { RowCounter } from './rowcounter';
+import { Delete } from './delete';
 
 const supabase = createClient();
 
@@ -36,8 +37,6 @@ export default function HomePage() {
   const [addSection, setAddSection] = useState<number | null>(null);
   const [newSectionName, setNewSectionName] = useState("");
   const [newSectionRows, setNewSectionRows] = useState<number>(100);
-
-  const [deleteId, setDeleteId] = useState<number | null>(null);
 
   async function fetchSections() {
 
@@ -84,11 +83,6 @@ export default function HomePage() {
 
     return () => subscription.unsubscribe();
   }, []);
-
-  // Helper function to get project name by ID
-  const getProjectName = (id: number) => {
-    return projects.find(p => p.id === id)?.name || '';
-  };
 
   return (
     <Box 
@@ -268,13 +262,16 @@ export default function HomePage() {
                           )}
 
                           {/* Delete button */}
-                          <ActionIcon
-                            variant="subtle"
-                            color="red"
-                            onClick={() => setDeleteId(project.id)}
-                          >
-                            <IconTrash size={16} />
-                          </ActionIcon>
+                          <Delete
+                            // section={section}
+                            // sections={sections}
+                            // setSections={setSections}
+                            project={project}
+                            projects={projects}
+                            setProjects={setProjects}
+                            userid={user!.id}
+                          />
+
                         </Group>
                       </Group>
 
@@ -593,76 +590,6 @@ export default function HomePage() {
           Add Section
         </Button>
       </Stack>
-
-      </Modal>
-
-      {/* Delete Confirmation Modal */}
-      <Modal
-        opened={deleteId !== null}
-        onClose={() => setDeleteId(null)}
-        title="Confirm Delete"
-        centered
-      >
-        <Stack gap="md">
-          <Text>Are you sure you want to delete &quot;{getProjectName(deleteId!)}&quot;?</Text>
-          <Group justify="flex-end" gap="sm">
-            <Button variant="outline" color="black" onClick={() => setDeleteId(null)}>
-              Cancel
-            </Button>
-            <Button
-              color="#ef5d7e"
-              onClick={async () => {
-                if (!deleteId) return;
-
-                try {
-                  // delete sections first
-                  const { error } = await supabase
-                    .from('sections')
-                    .delete()
-                    .eq('pid', deleteId);
-                  if (error) throw error;
-                } catch (error) {
-                  console.error("Delete error:", error);
-                  notifications.show({
-                    title: "Error",
-                    message: "Failed to delete project",
-                    color: "red",
-                  });
-
-                }
-
-                try {
-                  // delete project
-                  const { error } = await supabase
-                    .from('projects')
-                    .delete()
-                    .eq('id', deleteId);
-                  
-                  if (error) throw error;
-                  
-                  logEvent('project_deleted', user!.id, String(deleteId));
-                  setProjects(projects.filter(p => p.id !== deleteId));
-                  setDeleteId(null);
-                  
-                  notifications.show({
-                    title: "Success",
-                    message: "Project deleted successfully",
-                    color: "green",
-                  });
-                } catch (error) {
-                  console.error("Delete error:", error);
-                  notifications.show({
-                    title: "Error",
-                    message: "Failed to delete project",
-                    color: "red",
-                  });
-                }
-              }}
-            >
-              Delete
-            </Button>
-          </Group>
-        </Stack>
       </Modal>
 
       {/* Image Update Modal */}
