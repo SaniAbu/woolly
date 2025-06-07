@@ -1,7 +1,7 @@
 "use client";
-import { useState, Dispatch, SetStateAction } from 'react';
+import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { logEvent } from '@/utils/analytics';
+import { EventType, logEvent } from '@/utils/analytics';
 import { Box, Text, Group, Stack, Button, TextInput, ActionIcon, Modal } from "@mantine/core";
 import { IconPlus, IconMinus, IconTrash, } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
@@ -28,6 +28,38 @@ export const RowCounter = ({
   const [editingRows, setEditingRows] = useState<number | null>(null);
   const [tempRows, setTempRows] = useState<number>(0);
   const [deleteSection, setDeleteSection] = useState<number | null>(null);
+
+	// Increment button component
+	const Increment = ({ isPlus }: { isPlus: boolean }) => {
+		const [newCount, setNewCount] = useState<number>(0)
+		const [log, setLog] = useState<EventType>('project_row_decremented')
+		
+		useEffect(() => {
+			if (isPlus) {
+				setNewCount(Math.max(0, section.curr_rows + 1));
+				setLog('project_row_incremented');
+			} 
+			else {
+				setNewCount(Math.max(0, section.curr_rows - 1));
+				setLog('project_row_decremented');
+			}
+		}, [isPlus, section.curr_rows]);
+	
+		return (
+			<ActionIcon
+				variant="outline"
+				color="pink"
+				onClick={async () => {
+					await changeCurrRow(section, newCount, sections, setSections, projects, setProjects);
+					logEvent(log, userid, section.pid.toString());
+				}}
+			>
+				{isPlus ? <IconPlus size={16} /> : <IconMinus size={16}/>}
+			</ActionIcon>
+		)
+	}
+
+	// Returned code
 	return (
 		<Box
 			p="sm"
@@ -52,21 +84,11 @@ export const RowCounter = ({
 					<IconTrash size={12} />
 				</ActionIcon>
 
+				{/* Increment and edit rows bit */}
 				<Group gap="xs" ml="auto">
 
 					{/* Minus button */}
-					<ActionIcon
-						variant="outline"
-						color="pink"
-						onClick={async () => {
-							const newCount = Math.max(0, section.curr_rows - 1);
-							await changeCurrRow(section, newCount, sections, setSections, projects, setProjects);
-							// logEvent('project_row_decremented', user!.id, section.pid.toString());
-							logEvent('project_row_decremented', userid, section.pid.toString());
-						}}
-					>
-					<IconMinus size={16} />
-					</ActionIcon>
+					<Increment isPlus={false}/>
 
 					{/* Current rows and total rows */}
 					{editingRows === section.id ? (
@@ -102,19 +124,10 @@ export const RowCounter = ({
 							{section.curr_rows} / {section.total_rows}
 						</Text>
 					)}
-
+					
 					{/* Plus button */}
-					<ActionIcon
-						variant="outline"
-						color="pink"
-						onClick={async () => {
-							const newCount = Math.min(section.total_rows, section.curr_rows + 1);
-							await changeCurrRow(section, newCount, sections, setSections, projects, setProjects);
-							logEvent('project_row_incremented', userid, section.pid.toString());
-						}}
-					>
-					<IconPlus size={16} />
-					</ActionIcon>
+					<Increment isPlus={true}/>
+
 				</Group>
 
 			</Group>
