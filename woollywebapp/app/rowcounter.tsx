@@ -2,7 +2,7 @@
 import { useState, Dispatch, SetStateAction } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { logEvent } from '@/utils/analytics';
-import { Box, Text, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
+import { Box, Text, Group, Stack, Button, TextInput, ActionIcon, Modal } from "@mantine/core";
 import { IconPlus, IconMinus, IconTrash, } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { Project, Section } from "@/app/types/types";

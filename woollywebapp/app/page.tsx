@@ -27,8 +27,6 @@ export default function HomePage() {
   const [editingName, setEditingName] = useState("");
   const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
   const [updatingImage, setUpdatingImage] = useState<File | null>(null);
-  const [editingRows, setEditingRows] = useState<number | null>(null);
-  const [tempRows, setTempRows] = useState<number>(0);
   
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -40,8 +38,6 @@ export default function HomePage() {
   const [newSectionRows, setNewSectionRows] = useState<number>(100);
 
   const [deleteId, setDeleteId] = useState<number | null>(null);
-
-  const [deleteSection, setDeleteSection] = useState<number | null>(null);
 
   async function fetchSections() {
 
