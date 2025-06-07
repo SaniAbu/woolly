@@ -146,11 +146,11 @@ export default function DiaryPage() {
                   <Group>
                     {/* Project Icon! */}
                     <Box
-                      w={50}
-                      h={50}
+                      w={100}
+                      h={100}
                       bg="#ef5d7e"
                       style={{
-                        borderRadius: "50%",
+                        borderRadius: "5%",
                         overflow: "hidden",
                         display: "flex",
                         alignItems: "center",
@@ -324,7 +324,6 @@ export default function DiaryPage() {
                     setTimeout(() => {
                       setLogs(currentLogs => [newLog, ...currentLogs]);
                     }, 0);
-
                   } else {
                     throw new Error("No log data returned");
                   }
