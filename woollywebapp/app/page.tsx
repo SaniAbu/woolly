@@ -270,6 +270,7 @@ export default function HomePage() {
                             projects={projects}
                             setProjects={setProjects}
                             userid={user!.id}
+                            isProject={true}
                           />
 
                         </Group>

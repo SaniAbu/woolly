@@ -16,22 +16,43 @@ export const Delete = ({
 	project,
 	projects,
 	setProjects,
-	userid 
+	userid,
+	isProject
 }: {
-	// section: Section,
-	// sections: Section[],
-	// setSections: Dispatch<SetStateAction<Section[]>>,
-	project: Project,
-	projects: Project[],
-	setProjects: Dispatch<SetStateAction<Project[]>>,
-	userid: string
+	// section: Section | null,
+	// sections: Section[] | null,
+	// setSections: Dispatch<SetStateAction<Section[]>> | null,
+	project: Project | null,
+	projects: Project[] | null,
+	setProjects: Dispatch<SetStateAction<Project[]>> | null,
+	userid: string,
+	isProject: boolean
 }) => {
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
 	// Helper function to get project name by ID
-  const getProjectName = (id: number) => {
-    return projects.find(p => p.id === id)?.name || '';
-  };
+  // const getProjectName = (id: number) => {
+  //   return projects.find(p => p.id === id)?.name || '';
+  // };
+
+	// Deletes sections of project
+	async function deleteSections() {
+		try {
+			// delete sections first
+			const { error } = await supabase
+				.from('sections')
+				.delete()
+				.eq('pid', deleteId);
+			if (error) throw error;
+		} catch (error) {
+			console.error("Delete error:", error);
+			notifications.show({
+				title: "Error",
+				message: "Failed to delete project",
+				color: "red",
+			});
+		}
+	}
 
   return (
 		<Box>
@@ -39,7 +60,7 @@ export const Delete = ({
 			<ActionIcon
 				variant="subtle"
 				color="red"
-				onClick={() => setDeleteId(project.id)}
+				onClick={() => setDeleteId(project!.id)}
 			>
 				<IconTrash size={16} />
 			</ActionIcon>
@@ -52,7 +73,7 @@ export const Delete = ({
 				centered
 			>
 				<Stack gap="md">
-					<Text>Are you sure you want to delete &quot;{getProjectName(deleteId!)}&quot;?</Text>
+					<Text>Are you sure you want to delete?</Text>
 					<Group justify="flex-end" gap="sm">
 						<Button variant="outline" color="black" onClick={() => setDeleteId(null)}>
 							Cancel
@@ -62,22 +83,7 @@ export const Delete = ({
 							onClick={async () => {
 								if (!deleteId) return;
 
-								try {
-									// delete sections first
-									const { error } = await supabase
-										.from('sections')
-										.delete()
-										.eq('pid', deleteId);
-									if (error) throw error;
-								} catch (error) {
-									console.error("Delete error:", error);
-									notifications.show({
-										title: "Error",
-										message: "Failed to delete project",
-										color: "red",
-									});
-
-								}
+								if (isProject) {deleteSections()}
 
 								try {
 									// delete project
@@ -89,7 +95,7 @@ export const Delete = ({
 									if (error) throw error;
 									
 									logEvent('project_deleted', userid, String(deleteId));
-									setProjects(projects.filter(p => p.id !== deleteId));
+									setProjects!(projects!.filter(p => p.id !== deleteId));
 									setDeleteId(null);
 									
 									notifications.show({
