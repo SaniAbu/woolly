@@ -1,18 +1,17 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { logEvent } from '@/utils/analytics';
-import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
+import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon } from "@mantine/core";
 import { IconPlus, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { ScallopBorder } from './ScallopBorder';
 import { useRouter } from 'next/navigation'
-import { uploadImage } from "@/utils/images/upload";
 import { Project, Section, User } from "@/app/types/types";
 import { RowCounter } from './rowcounter';
 import { Delete } from './delete';
 import {ImageUpdateModal} from "@/app/ImageUpdateModal";
 import {NewSectionModal} from "@/app/NewSectionModal";
+import {NewProjectModal} from "@/app/NewProjectModal";
 
 const supabase = createClient();
 
@@ -336,142 +335,18 @@ export default function HomePage() {
         +
       </Button>
 
-      {/* Add new project Modal */}
-      <Modal
-        opened={modalOpen}
-        onClose={() => {
-          setModalOpen(false);
-          setNewProjectName("");
-          setNewProjectImage(null);
-        }}
-        title="Create New Project"
-        centered
-        styles={{
-          content: {
-            border: '1px solid black',
-            borderRadius: '12px'
-          }
-        }}
-      >
-        <Stack gap="md">
-          <TextInput
-            label="Project Name"
-            placeholder="Enter project name"
-            value={newProjectName}
-            onChange={(e) => setNewProjectName(e.target.value)}
-            data-autofocus
-            styles={{
-              input: {
-                  borderColor: '#000000',
-              }
-            }}
-          />
-          <FileInput
-            label="Project Image"
-            placeholder="Upload an image"
-            accept="image/*"
-            value={newProjectImage}
-            onChange={setNewProjectImage}
-            leftSection={<IconUpload size={16} />}
-            styles={{
-              input: {
-                  borderColor: '#ef5d7e',
-                  borderStyle: 'dashed'
-              }
-            }}
-          />
-          <Button
-            fullWidth
-            onClick={async () => {
-              if (!newProjectName.trim()) {
-                notifications.show({
-                  title: "Error",
-                  message: "Please fill in all required fields",
-                  color: "red",
-                });
-                return;
-              }
-
-              if (!user) {
-                notifications.show({
-                  title: "Error",
-                  message: "You must be logged in to create a project",
-                  color: "red",
-                });
-                return;
-              }
-
-              setIsAdding(true);
-              try {
-                let imageUrl = null;
-                if (newProjectImage) {
-                  try {
-                    imageUrl = await uploadImage(newProjectImage, 'projects');
-                  } catch (uploadError) {
-                    console.error("Image upload error:", uploadError);
-                    notifications.show({
-                      title: "Error",
-                      message: "Failed to upload image. Creating project without image.",
-                      color: "red",
-                    });
-                  }
-                }
-
-                const { data: newProject, error } = await supabase
-                  .from('projects')
-                  .insert({
-                    name: newProjectName.trim(),
-                    uid: user.id,
-                    image: imageUrl,
-                    is_finished: false
-                  })
-                  .select()
-                  .single();
-
-                if (error) {
-                  console.error("Database error:", error);
-                  throw error;
-                }
-
-                if (newProject) {
-                  logEvent('project_created', user.id, newProject.id.toString());
-                  setProjects([newProject, ...projects]);
-                } else {
-                  throw new Error("No project data returned");
-                }
-
-                setModalOpen(false);
-                setNewProjectName("");
-                setNewProjectImage(null);
-
-                notifications.show({
-                  title: "Success",
-                  message: "Project created successfully",
-                  color: "green",
-                });
-              } catch (error) {
-                console.error("Add project error:", error);
-                notifications.show({
-                  title: "Error",
-                  message: typeof error === 'object' && error !== null && 'message' in error
-                    ? String(error.message)
-                    : "Failed to create project",
-                  color: "red",
-                });
-              } finally {
-                setIsAdding(false);
-              }
-            }}
-            loading={isAdding}
-            style={{
-              backgroundColor: "#ef5d7e",
-              border: "1px solid black"
-            }}
-          >
-            Create Project
-          </Button>
-        </Stack>
-      </Modal>
+      <NewProjectModal
+        modalOpen={modalOpen}
+        setModalOpen={setModalOpen}
+        newProjectName={newProjectName}
+        setNewProjectName={setNewProjectName}
+        newProjectImage={newProjectImage}
+        setNewProjectImage={setNewProjectImage}
+        projects={projects}
+        setProjects={setProjects}
+        isAdding={isAdding}
+        setIsAdding={setIsAdding}
+        user={user}></NewProjectModal>
 
       <NewSectionModal
         addSection={addSection}
