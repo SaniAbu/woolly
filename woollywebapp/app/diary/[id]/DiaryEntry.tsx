@@ -1,4 +1,4 @@
-import {Box, Group, Paper, Text} from "@mantine/core";
+import {Box, Group, Paper, Stack, Text} from "@mantine/core";
 import {IconUpload} from "@tabler/icons-react";
 import {Log} from "@/app/types/types";
 import {Dispatch, SetStateAction} from "react";
@@ -57,19 +57,27 @@ export const DiaryEntry = ({
           )}
         </Box>
 
-
         <Text
           fw={500}
           style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
         >
           {log.description}
         </Text>
-        <Text
-          fw={500}
-          style={{ fontFamily: "sans-serif", cursor: 'pointer', color: "grey" }}
-        >
-          rows: {log.rows}
-        </Text>
+
+        <Stack>
+          <Text
+            fw={500}
+            style={{ fontFamily: "sans-serif", cursor: 'pointer', color: "grey" }}
+          >
+            Rows: {log.rows}
+          </Text>
+          <Text
+            fw={500}
+            style={{ fontFamily: "sans-serif", cursor: 'pointer', color: "grey" }}
+          >
+            Date: {log.created_at.slice(0, 9)}
+          </Text>
+        </Stack>
 
         <Delete log={log} logs={logs} setLogs={setLogs}></Delete>
       </Group>
