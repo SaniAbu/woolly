@@ -11,6 +11,7 @@ import { uploadImage } from "@/utils/images/upload";
 import { Project, Section, User } from "@/app/types/types";
 import { RowCounter } from './rowcounter';
 import { Delete } from './delete';
+import {ImageUpdateModal} from "@/app/ImageUpdateModal";
 
 const supabase = createClient();
 
@@ -28,7 +29,7 @@ export default function HomePage() {
   const [editingName, setEditingName] = useState("");
   const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
   const [updatingImage, setUpdatingImage] = useState<File | null>(null);
-  
+
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
@@ -85,9 +86,9 @@ export default function HomePage() {
   }, []);
 
   return (
-    <Box 
-      bg="#f5f2eb" 
-      pos="relative" 
+    <Box
+      bg="#f5f2eb"
+      pos="relative"
       ref={containerRef}
       style={{
         minHeight: "100vh",
@@ -123,8 +124,8 @@ export default function HomePage() {
       </Box>
 
       {/* Project Cards */}
-      <Box 
-        style={{ 
+      <Box
+        style={{
           flex: 1,
           background: "#f5f2eb",
           paddingBottom: rem(140) // Add padding for the floating button
@@ -220,14 +221,14 @@ export default function HomePage() {
                                       .from('projects')
                                       .update({ name: editingName })
                                       .eq('id', project.id);
-                                    
+
                                     if (error) throw error;
-                                    
-                                    setProjects(projects.map(p => 
+
+                                    setProjects(projects.map(p =>
                                       p.id === project.id ? { ...p, name: editingName } : p
                                     ));
                                     setEditingId(null);
-                                    
+
                                     notifications.show({
                                       title: "Success",
                                       message: "Project name updated",
@@ -249,8 +250,8 @@ export default function HomePage() {
                               autoFocus
                             />
                           ) : (
-                            <Text 
-                              fw={500} 
+                            <Text
+                              fw={500}
                               style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
                               onClick={() => {
                                 setEditingId(project.id);
@@ -334,6 +335,7 @@ export default function HomePage() {
         +
       </Button>
 
+      {/* Add new project Modal */}
       <Modal
         opened={modalOpen}
         onClose={() => {
@@ -424,12 +426,12 @@ export default function HomePage() {
                   })
                   .select()
                   .single();
-                
+
                 if (error) {
                   console.error("Database error:", error);
                   throw error;
                 }
-                
+
                 if (newProject) {
                   logEvent('project_created', user.id, newProject.id.toString());
                   setProjects([newProject, ...projects]);
@@ -440,7 +442,7 @@ export default function HomePage() {
                 setModalOpen(false);
                 setNewProjectName("");
                 setNewProjectImage(null);
-                
+
                 notifications.show({
                   title: "Success",
                   message: "Project created successfully",
@@ -450,7 +452,7 @@ export default function HomePage() {
                 console.error("Add project error:", error);
                 notifications.show({
                   title: "Error",
-                  message: typeof error === 'object' && error !== null && 'message' in error 
+                  message: typeof error === 'object' && error !== null && 'message' in error
                     ? String(error.message)
                     : "Failed to create project",
                   color: "red",
@@ -592,91 +594,14 @@ export default function HomePage() {
       </Stack>
       </Modal>
 
-      {/* Image Update Modal */}
-      <Modal
-        opened={imageUpdateId !== null}
-        onClose={() => {
-          setImageUpdateId(null);
-          setUpdatingImage(null);
-        }}
-        title="Update Project Image"
-        centered
-      >
-        <Stack gap="md">
-          <FileInput
-            label="New Image"
-            placeholder="Choose an image"
-            accept="image/*"
-            value={updatingImage}
-            onChange={setUpdatingImage}
-            leftSection={<IconUpload size={16} />}
-            styles={{
-              input: {
-                  borderColor: '#ef5d7e',
-                  borderStyle: 'dashed'
-              }
-            }}
-          />
-          <Group justify="flex-end" gap="sm">
-            <Button 
-              variant="outline" 
-              onClick={() => {
-                setImageUpdateId(null);
-                setUpdatingImage(null);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={async () => {
-                if (!imageUpdateId || !updatingImage) {
-                  notifications.show({
-                    title: "Error",
-                    message: "Please select an image",
-                    color: "red",
-                  });
-                  return;
-                }
-
-                try {
-                  const imageUrl = await uploadImage(updatingImage, 'projects');
-                  
-                  const { error } = await supabase
-                    .from('projects')
-                    .update({ image: imageUrl })
-                    .eq('id', imageUpdateId);
-                  
-                  if (error) throw error;
-                  
-                  logEvent('project_image_updated', user!.id, String(imageUpdateId));
-                  setProjects(projects.map(p => 
-                    p.id === imageUpdateId ? { ...p, image: imageUrl } : p
-                  ));
-                  
-                  setImageUpdateId(null);
-                  setUpdatingImage(null);
-                  
-                  notifications.show({
-                    title: "Success",
-                    message: "Image updated successfully",
-                    color: "green",
-                  });
-                } catch (error) {
-                  console.error("Image update error:", error);
-                  notifications.show({
-                    title: "Error",
-                    message: "Failed to update image",
-                    color: "red",
-                  });
-                }
-              }}
-              loading={isAdding}
-            >
-              Update Image
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
+      <ImageUpdateModal
+        imageUpdateId={imageUpdateId}
+        setImageUpdateId={setImageUpdateId}
+        updatingImage={updatingImage}
+        setUpdatingImage={setUpdatingImage}
+        projects={projects}
+        setProjects={setProjects}
+        isAdding={isAdding}></ImageUpdateModal>
     </Box>
   );
 }
