@@ -5,7 +5,7 @@ import { logEvent } from '@/utils/analytics';
 import { Box, Text, Group, Stack, Button, ActionIcon, Modal } from "@mantine/core";
 import { IconTrash, } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
-import { Project, Section } from "@/app/types/types";
+import { Project } from "@/app/types/types";
 
 const supabase = createClient();
 
