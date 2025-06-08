@@ -8,19 +8,19 @@ import {Log, User} from "@/app/types/types";
 import {uploadImage} from "@/utils/images/upload";
 
 export const CreateLog = ({
-                            modalOpen,
-                            setModalOpen,
-                            newLogDescription,
-                            setNewLogDescription,
-                            newLogRows,
-                            setNewLogRows,
-                            newLogImage,
-                            setNewLogImage,
-                            isAdding,
-                            setIsAdding,
-                            setLogs,
-                            user,
-                            id,
+  modalOpen,
+  setModalOpen,
+  newLogDescription,
+  setNewLogDescription,
+  newLogRows,
+  setNewLogRows,
+  newLogImage,
+  setNewLogImage,
+  isAdding,
+  setIsAdding,
+  setLogs,
+  user,
+  id,
 }: {
   modalOpen: boolean,
   setModalOpen: Dispatch<SetStateAction<boolean>>,
@@ -46,7 +46,6 @@ export const CreateLog = ({
         setNewLogDescription("");
         setNewLogRows(100);
         setNewLogImage(null);
-        //setNewLogDate(null);
       }}
       title="Create New Log"
       centered
@@ -97,6 +96,7 @@ export const CreateLog = ({
             }
           }}
         />
+
         <Button
           fullWidth
           onClick={async () => {
@@ -140,7 +140,7 @@ export const CreateLog = ({
                   description: newLogDescription.trim(),
                   rows: newLogRows,
                   proj_id: id,
-                  image: imageUrl
+                  image: imageUrl,
                 })
                 .select()
                 .single();

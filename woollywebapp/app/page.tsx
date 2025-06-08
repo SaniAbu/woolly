@@ -346,7 +346,7 @@ export default function HomePage() {
         setProjects={setProjects}
         isAdding={isAdding}
         setIsAdding={setIsAdding}
-        user={user}></NewProjectModal>
+        user={user}/>
 
       <NewSectionModal
         addSection={addSection}
@@ -359,7 +359,7 @@ export default function HomePage() {
         setSections={setSections}
         isAdding={isAdding}
         setIsAdding={setIsAdding}
-        user={user}></NewSectionModal>
+        user={user}/>
 
       <ImageUpdateModal
         imageUpdateId={imageUpdateId}
@@ -368,7 +368,7 @@ export default function HomePage() {
         setUpdatingImage={setUpdatingImage}
         projects={projects}
         setProjects={setProjects}
-        isAdding={isAdding}></ImageUpdateModal>
+        isAdding={isAdding}/>
     </Box>
   );
 }

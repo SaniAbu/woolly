@@ -133,8 +133,7 @@ export default function DiaryPage() {
                           log={log}
                           logs={logs}
                           setLogs={setLogs}
-                          setImageUpdateId={setImageUpdateId}>
-              </DiaryEntry>
+                          setImageUpdateId={setImageUpdateId}/>
               ))}
               <Button
                 size="xl"
@@ -168,7 +167,7 @@ export default function DiaryPage() {
           setIsAdding={setIsAdding}
           setLogs={setLogs}
           user={user}
-          id={Number(id)}></CreateLog>
+          id={Number(id)}/>
 
         <ImageUpdateModal
           imageUpdateId={imageUpdateId}
@@ -177,7 +176,7 @@ export default function DiaryPage() {
           setUpdatingImage={setUpdatingImage}
           logs={logs}
           setLogs={setLogs}
-          isAdding={isAdding}></ImageUpdateModal>
+          isAdding={isAdding}/>
       </Box>
   );
 }
