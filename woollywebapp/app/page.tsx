@@ -1,16 +1,17 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { logEvent } from '@/utils/analytics';
-import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon, Modal, NumberInput, FileInput } from "@mantine/core";
+import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon } from "@mantine/core";
 import { IconPlus, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { ScallopBorder } from './ScallopBorder';
 import { useRouter } from 'next/navigation'
-import { uploadImage } from "@/utils/images/upload";
 import { Project, Section, User } from "@/app/types/types";
 import { RowCounter } from './rowcounter';
 import { Delete } from './delete';
+import {ImageUpdateModal} from "@/app/ImageUpdateModal";
+import {NewSectionModal} from "@/app/NewSectionModal";
+import {NewProjectModal} from "@/app/NewProjectModal";
 
 const supabase = createClient();
 
@@ -28,7 +29,7 @@ export default function HomePage() {
   const [editingName, setEditingName] = useState("");
   const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
   const [updatingImage, setUpdatingImage] = useState<File | null>(null);
-  
+
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
@@ -85,9 +86,9 @@ export default function HomePage() {
   }, []);
 
   return (
-    <Box 
-      bg="#f5f2eb" 
-      pos="relative" 
+    <Box
+      bg="#f5f2eb"
+      pos="relative"
       ref={containerRef}
       style={{
         minHeight: "100vh",
@@ -123,8 +124,8 @@ export default function HomePage() {
       </Box>
 
       {/* Project Cards */}
-      <Box 
-        style={{ 
+      <Box
+        style={{
           flex: 1,
           background: "#f5f2eb",
           paddingBottom: rem(140) // Add padding for the floating button
@@ -220,14 +221,14 @@ export default function HomePage() {
                                       .from('projects')
                                       .update({ name: editingName })
                                       .eq('id', project.id);
-                                    
+
                                     if (error) throw error;
-                                    
-                                    setProjects(projects.map(p => 
+
+                                    setProjects(projects.map(p =>
                                       p.id === project.id ? { ...p, name: editingName } : p
                                     ));
                                     setEditingId(null);
-                                    
+
                                     notifications.show({
                                       title: "Success",
                                       message: "Project name updated",
@@ -249,8 +250,8 @@ export default function HomePage() {
                               autoFocus
                             />
                           ) : (
-                            <Text 
-                              fw={500} 
+                            <Text
+                              fw={500}
                               style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
                               onClick={() => {
                                 setEditingId(project.id);
@@ -335,349 +336,40 @@ export default function HomePage() {
         +
       </Button>
 
-      <Modal
-        opened={modalOpen}
-        onClose={() => {
-          setModalOpen(false);
-          setNewProjectName("");
-          setNewProjectImage(null);
-        }}
-        title="Create New Project"
-        centered
-        styles={{
-          content: {
-            border: '1px solid black',
-            borderRadius: '12px'
-          }
-        }}
-      >
-        <Stack gap="md">
-          <TextInput
-            label="Project Name"
-            placeholder="Enter project name"
-            value={newProjectName}
-            onChange={(e) => setNewProjectName(e.target.value)}
-            data-autofocus
-            styles={{
-              input: {
-                  borderColor: '#000000',
-              }
-            }}
-          />
-          <FileInput
-            label="Project Image"
-            placeholder="Upload an image"
-            accept="image/*"
-            value={newProjectImage}
-            onChange={setNewProjectImage}
-            leftSection={<IconUpload size={16} />}
-            styles={{
-              input: {
-                  borderColor: '#ef5d7e',
-                  borderStyle: 'dashed'
-              }
-            }}
-          />
-          <Button
-            fullWidth
-            onClick={async () => {
-              if (!newProjectName.trim()) {
-                notifications.show({
-                  title: "Error",
-                  message: "Please fill in all required fields",
-                  color: "red",
-                });
-                return;
-              }
+      <NewProjectModal
+        modalOpen={modalOpen}
+        setModalOpen={setModalOpen}
+        newProjectName={newProjectName}
+        setNewProjectName={setNewProjectName}
+        newProjectImage={newProjectImage}
+        setNewProjectImage={setNewProjectImage}
+        projects={projects}
+        setProjects={setProjects}
+        isAdding={isAdding}
+        setIsAdding={setIsAdding}
+        user={user}/>
 
-              if (!user) {
-                notifications.show({
-                  title: "Error",
-                  message: "You must be logged in to create a project",
-                  color: "red",
-                });
-                return;
-              }
+      <NewSectionModal
+        addSection={addSection}
+        setAddSection={setAddSection}
+        newSectionName={newSectionName}
+        setNewSectionName={setNewSectionName}
+        newSectionRows={newSectionRows}
+        setNewSectionRows={setNewSectionRows}
+        sections={sections}
+        setSections={setSections}
+        isAdding={isAdding}
+        setIsAdding={setIsAdding}
+        user={user}/>
 
-              setIsAdding(true);
-              try {
-                let imageUrl = null;
-                if (newProjectImage) {
-                  try {
-                    imageUrl = await uploadImage(newProjectImage, 'projects');
-                  } catch (uploadError) {
-                    console.error("Image upload error:", uploadError);
-                    notifications.show({
-                      title: "Error",
-                      message: "Failed to upload image. Creating project without image.",
-                      color: "red",
-                    });
-                  }
-                }
-
-                const { data: newProject, error } = await supabase
-                  .from('projects')
-                  .insert({
-                    name: newProjectName.trim(),
-                    uid: user.id,
-                    image: imageUrl,
-                    is_finished: false
-                  })
-                  .select()
-                  .single();
-                
-                if (error) {
-                  console.error("Database error:", error);
-                  throw error;
-                }
-                
-                if (newProject) {
-                  logEvent('project_created', user.id, newProject.id.toString());
-                  setProjects([newProject, ...projects]);
-                } else {
-                  throw new Error("No project data returned");
-                }
-
-                setModalOpen(false);
-                setNewProjectName("");
-                setNewProjectImage(null);
-                
-                notifications.show({
-                  title: "Success",
-                  message: "Project created successfully",
-                  color: "green",
-                });
-              } catch (error) {
-                console.error("Add project error:", error);
-                notifications.show({
-                  title: "Error",
-                  message: typeof error === 'object' && error !== null && 'message' in error 
-                    ? String(error.message)
-                    : "Failed to create project",
-                  color: "red",
-                });
-              } finally {
-                setIsAdding(false);
-              }
-            }}
-            loading={isAdding}
-            style={{
-              backgroundColor: "#ef5d7e",
-              border: "1px solid black"
-            }}
-          >
-            Create Project
-          </Button>
-        </Stack>
-      </Modal>
-
-      {/* Add new section Modal */}
-      <Modal
-        opened={addSection !== null}
-        onClose={() => {
-          setAddSection(null);
-          setNewSectionName("");
-          setNewSectionRows(100);
-        }}
-        title="Add new section"
-        centered
-      >
-
-      <Stack gap="md">
-        <TextInput
-          label="Section Name"
-          placeholder="Enter section name"
-          value={newSectionName}
-          onChange={(e) => setNewSectionName(e.target.value)}
-          data-autofocus
-          styles={{
-            input: {
-                borderColor: '#000000',
-            }
-          }}
-        />
-
-        <NumberInput
-          label="Total Rows"
-          placeholder="Enter total rows"
-          value={newSectionRows}
-          onChange={(val) => setNewSectionRows(typeof val === 'number' ? val : 100)}
-            // ^^^^ CHANGE THIS
-            // essentially, this doesn't allow text box to remain empty!!
-          min={1}
-          max={1000}
-          styles={{
-            input: {
-                borderColor: '#000000',
-            }
-          }}
-        />
-
-        <Button
-          fullWidth
-          onClick={async () => {
-            if (!newSectionName.trim() || !newSectionRows) {
-              notifications.show({
-                title: "Error",
-                message: "Please fill in all required fields",
-                color: "red",
-              });
-              return;
-            }
-
-            if (!user) {
-              notifications.show({
-                title: "Error",
-                message: "You must be logged in edit projects",
-                color: "red",
-              });
-              return;
-            }
-
-            setIsAdding(true);
-            try {
-
-              const { data: newSection, error } = await supabase
-                .from('sections')
-                .insert({
-                  name: newSectionName.trim(),
-                  pid: addSection,
-                  total_rows: newSectionRows,
-                  curr_rows: 0,
-                  uid: user.id,
-                })
-                .select()
-                .single();
-
-              if (error) {
-                console.error("Database error:", error);
-                throw error;
-              }
-
-              if (!newSection) {
-                throw new Error("No section data returned");
-              }
-
-              setSections([newSection, ...sections]);
-              setAddSection(null);
-              setNewSectionName("");
-              setNewSectionRows(100);
-
-              notifications.show({
-                title: "Success",
-                message: "Section created successfully",
-                color: "green",
-              });
-
-            } catch (error) {
-              console.error("Add section error:", error);
-              notifications.show({
-                title: "Error",
-                message: typeof error === 'object' && error !== null && 'message' in error
-                  ? String(error.message)
-                  : "Failed to add section",
-                color: "red",
-              });
-            } finally {
-              setIsAdding(false);
-            }
-          }}
-          loading={isAdding}
-          style={{
-            backgroundColor: "#ef5d7e",
-            border: "1px solid black"
-          }}
-        >
-          Add Section
-        </Button>
-      </Stack>
-      </Modal>
-
-      {/* Image Update Modal */}
-      <Modal
-        opened={imageUpdateId !== null}
-        onClose={() => {
-          setImageUpdateId(null);
-          setUpdatingImage(null);
-        }}
-        title="Update Project Image"
-        centered
-      >
-        <Stack gap="md">
-          <FileInput
-            label="New Image"
-            placeholder="Choose an image"
-            accept="image/*"
-            value={updatingImage}
-            onChange={setUpdatingImage}
-            leftSection={<IconUpload size={16} />}
-            styles={{
-              input: {
-                  borderColor: '#ef5d7e',
-                  borderStyle: 'dashed'
-              }
-            }}
-          />
-          <Group justify="flex-end" gap="sm">
-            <Button 
-              variant="outline" 
-              onClick={() => {
-                setImageUpdateId(null);
-                setUpdatingImage(null);
-              }}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={async () => {
-                if (!imageUpdateId || !updatingImage) {
-                  notifications.show({
-                    title: "Error",
-                    message: "Please select an image",
-                    color: "red",
-                  });
-                  return;
-                }
-
-                try {
-                  const imageUrl = await uploadImage(updatingImage, 'projects');
-                  
-                  const { error } = await supabase
-                    .from('projects')
-                    .update({ image: imageUrl })
-                    .eq('id', imageUpdateId);
-                  
-                  if (error) throw error;
-                  
-                  logEvent('project_image_updated', user!.id, String(imageUpdateId));
-                  setProjects(projects.map(p => 
-                    p.id === imageUpdateId ? { ...p, image: imageUrl } : p
-                  ));
-                  
-                  setImageUpdateId(null);
-                  setUpdatingImage(null);
-                  
-                  notifications.show({
-                    title: "Success",
-                    message: "Image updated successfully",
-                    color: "green",
-                  });
-                } catch (error) {
-                  console.error("Image update error:", error);
-                  notifications.show({
-                    title: "Error",
-                    message: "Failed to update image",
-                    color: "red",
-                  });
-                }
-              }}
-              loading={isAdding}
-            >
-              Update Image
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
+      <ImageUpdateModal
+        imageUpdateId={imageUpdateId}
+        setImageUpdateId={setImageUpdateId}
+        updatingImage={updatingImage}
+        setUpdatingImage={setUpdatingImage}
+        projects={projects}
+        setProjects={setProjects}
+        isAdding={isAdding}/>
     </Box>
   );
 }
