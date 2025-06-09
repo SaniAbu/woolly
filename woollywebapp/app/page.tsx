@@ -42,6 +42,7 @@ export default function HomePage() {
   async function fetchSections() {
 
     const supabase = createClient();
+
     const { data, error } = await supabase
       .from('sections')
       .select('id, name, total_rows, curr_rows, created_at, pid')
