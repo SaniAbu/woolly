@@ -20,7 +20,7 @@ import {ImageUpdateModal} from "@/app/diary/[id]/ImageUpdateModal";
 const supabase = createClient();
 
 export default function DiaryPage() {
-  const {id} = useParams<{ id: string }>();
+  const {id: proj_id} = useParams<{ id: string }>();
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [logs, setLogs] = useState<Log[]>([]);
@@ -84,7 +84,7 @@ export default function DiaryPage() {
       const {data, error} = await supabase
         .from('logs')
         .select('*')
-        .eq('proj_id', id)
+        .eq('proj_id', proj_id)
         .order('created_at', {ascending: false});
 
       if (error) {
@@ -96,7 +96,7 @@ export default function DiaryPage() {
     };
 
     fetchLogs();
-  }, [id]);
+  }, [proj_id]);
 
   return (
     <Box
@@ -115,7 +115,7 @@ export default function DiaryPage() {
         {/* Header Content */}
         <Box px="md" py="xl">
           <Text fw={700} size="xl" style={{fontFamily: "sans-serif", paddingBottom: rem(30)}}>
-            Project &#34;{getProjectName(Number(id))}&#34; Diary
+            Project &#34;{getProjectName(Number(proj_id))}&#34; Diary
           </Text>
         </Box>
 
@@ -134,40 +134,41 @@ export default function DiaryPage() {
                           logs={logs}
                           setLogs={setLogs}
                           setImageUpdateId={setImageUpdateId}/>
-              ))}
-              <Button
-                size="xl"
-                radius="xl"
-                style={{
-                  width: rem(200),
-                  height: rem(50),
-                  backgroundColor: "#ef5d7e",
-                  border: "2px solid black",
-                  fontSize: rem(16),
-                  margin: "1rem auto",
-                }}
-                onClick={() => setModalOpen(true)}
-              >
-                New Diary Entry
-              </Button>
-            </Stack>
-          )}
-        </Container>
+            ))}
+            <Button
+              size="xl"
+              radius="xl"
+              style={{
+                width: rem(200),
+                height: rem(50),
+                backgroundColor: "#ef5d7e",
+                border: "2px solid black",
+                fontSize: rem(16),
+                margin: "1rem auto",
+              }}
+              onClick={() => setModalOpen(true)}
+            >
+              New Diary Entry
+            </Button>
+          </Stack>
+        )}
+      </Container>
 
-        <CreateLog
-          modalOpen={modalOpen}
-          setModalOpen={setModalOpen}
-          newLogDescription={newLogDescription}
-          setNewLogDescription={setNewLogDescription}
-          newLogRows={newLogRows}
-          setNewLogRows={setNewLogRows}
-          newLogImage={newLogImage}
-          setNewLogImage={setNewLogImage}
-          isAdding={isAdding}
-          setIsAdding={setIsAdding}
-          setLogs={setLogs}
-          user={user}
-          id={Number(id)}/>
+      <CreateLog
+        modalOpen={modalOpen}
+        setModalOpen={setModalOpen}
+        newLogDescription={newLogDescription}
+        setNewLogDescription={setNewLogDescription}
+        newLogRows={newLogRows}
+        setNewLogRows={setNewLogRows}
+        newLogImage={newLogImage}
+        setNewLogImage={setNewLogImage}
+        isAdding={isAdding}
+        setIsAdding={setIsAdding}
+        setLogs={setLogs}
+        user={user}
+        proj_id={Number(proj_id)}
+      />
 
         <ImageUpdateModal
           imageUpdateId={imageUpdateId}
