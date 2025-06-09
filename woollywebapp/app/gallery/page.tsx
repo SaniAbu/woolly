@@ -14,9 +14,9 @@ import {
   Card,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { ScallopBorder } from '../scallopBorder';
-import { Project } from '../page';
+import { ScallopBorder } from '../ScallopBorder';
 import { IconUpload, IconArrowRight } from '@tabler/icons-react';
+import {Project} from "@/app/types/types";
 
 export default function Gallery() {
   const router = useRouter();

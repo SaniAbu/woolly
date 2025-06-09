@@ -6,7 +6,8 @@ default:
   image: node:22
   cache:
     paths:
-      - $APP_DIR/node_modules/
+      - $APP_DIR/.npm
+      - $APP_DIR/node_modules/.cache
   before_script:
     - cd "$APP_DIR"
     - npm ci
@@ -26,6 +27,7 @@ build:
   stage: build
   script:
     - npm run build
+    - npm prune --production
   artifacts:
     paths:
       - $APP_DIR/.next
