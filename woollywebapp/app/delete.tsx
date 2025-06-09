@@ -1,40 +1,59 @@
 "use client";
-import { useState, Dispatch, SetStateAction } from 'react';
+import { useState, Dispatch, SetStateAction, useEffect } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { logEvent } from '@/utils/analytics';
 import { Box, Text, Group, Stack, Button, ActionIcon, Modal } from "@mantine/core";
 import { IconTrash, } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
-import { Project } from "@/app/types/types";
+import { Project, Section, Log } from "@/app/types/types";
+
+interface DeleteSection {
+	section: Section,
+	sections: Section[],
+	setSections: Dispatch<SetStateAction<Section[]>>
+}
+
+export interface DeleteProject {
+	project: Project,
+	projects: Project[],
+	setProjects: Dispatch<SetStateAction<Project[]>>
+}
+
+interface DeleteLog {
+	log: Log,
+	logs: Log[],
+	setLogs: Dispatch<SetStateAction<Log[]>>
+}
 
 const supabase = createClient();
 
 export const Delete = ({ 
-	// section, 
-	// sections, 
-	// setSections,
-	project,
-	projects,
-	setProjects,
-	userid,
-	isProject
+	deleteSection,
+	deleteProject,
+	deleteLog,
 }: {
-	// section: Section | null,
-	// sections: Section[] | null,
-	// setSections: Dispatch<SetStateAction<Section[]>> | null,
-	project: Project | null,
-	projects: Project[] | null,
-	setProjects: Dispatch<SetStateAction<Project[]>> | null,
-	userid: string,
-	isProject: boolean
+	deleteSection: DeleteSection | null,
+	deleteProject: DeleteProject | null,
+	deleteLog: DeleteLog | null,
 }) => {
   const [deleteId, setDeleteId] = useState<number | null>(null);
+	const [table, setTable] = useState<string>('')
 
-	// Helper function to get project name by ID
-  // const getProjectName = (id: number) => {
-  //   return projects.find(p => p.id === id)?.name || '';
-  // };
+	useEffect(() => {
+		if (isProject) { 
+			setTable('projects') 
+		} else if (isSection) {
+			setTable('sections')
+		} else {
+			setTable('logs')
+		}
+	}, []);
 
+	// Checking that null is mutually exclusive
+  if (!([deleteSection, deleteProject, deleteLog].filter((v) => v !== null).length === 1)) {throw Error}
+
+	const isSection = (deleteSection !== null)
+	const isProject = (deleteProject !== null)
+	
 	// Deletes sections of project
 	async function deleteSections() {
 		try {
@@ -54,16 +73,79 @@ export const Delete = ({
 		}
 	}
 
-  return (
-		<Box>
-			{/* Delete button */}
+	// Delete button component
+	const DeleteButton = () => {
+		const [id, setId] = useState<number>(0) 
+
+		useEffect(() => {
+			if (isProject) { 
+				setId(deleteProject!.project.id) 
+			} else if (isSection) {
+				setId(deleteSection!.section.id)
+			} else {
+				setId(deleteLog!.log.id)
+			}
+		}, []);
+
+		return (
 			<ActionIcon
 				variant="subtle"
 				color="red"
-				onClick={() => setDeleteId(project!.id)}
+
+				// ID should depend on which bool
+				onClick={() => setDeleteId(id)}
 			>
 				<IconTrash size={16} />
 			</ActionIcon>
+		)
+	}
+
+	async function deleteFromList () {
+		if (isProject) { 
+			deleteProject!.setProjects(deleteProject!.projects.filter(p => p.id !== deleteId));
+		} else if (isSection) {
+			deleteSection!.setSections(deleteSection!.sections.filter(p => p.id !== deleteId));
+		} else {
+			deleteLog!.setLogs(deleteLog!.logs.filter(p => p.id !== deleteId));
+		}		
+	}
+
+	async function deleteElem() {
+
+		// Only delete corresponding sections if isProject
+		if (isProject) {deleteSections()}
+		
+		try {
+			const { error } = await supabase
+				.from(table)
+				.delete()
+				.eq('id', deleteId);
+			
+			if (error) throw error;
+			
+			deleteFromList()
+			setDeleteId(null);
+			
+			notifications.show({
+				title: "Success",
+				message: "Deleted successfully",
+				color: "green",
+			});
+		} catch (error) {
+			console.error("Delete error:", error);
+			notifications.show({
+				title: "Error",
+				message: "Failed to delete",
+				color: "red",
+			});
+		}
+	}
+
+  return (
+		<Box>
+
+			{/* Delete button */}
+			<DeleteButton/>
 
 			{/* Delete Confirmation Modal */}
 			<Modal
@@ -72,6 +154,7 @@ export const Delete = ({
 				title="Confirm Delete"
 				centered
 			>
+
 				<Stack gap="md">
 					<Text>Are you sure you want to delete?</Text>
 					<Group justify="flex-end" gap="sm">
@@ -82,35 +165,7 @@ export const Delete = ({
 							color="#ef5d7e"
 							onClick={async () => {
 								if (!deleteId) return;
-
-								if (isProject) {deleteSections()}
-
-								try {
-									// delete project
-									const { error } = await supabase
-										.from('projects')
-										.delete()
-										.eq('id', deleteId);
-									
-									if (error) throw error;
-									
-									logEvent('project_deleted', userid, String(deleteId));
-									setProjects!(projects!.filter(p => p.id !== deleteId));
-									setDeleteId(null);
-									
-									notifications.show({
-										title: "Success",
-										message: "Deleted successfully",
-										color: "green",
-									});
-								} catch (error) {
-									console.error("Delete error:", error);
-									notifications.show({
-										title: "Error",
-										message: "Failed to delete",
-										color: "red",
-									});
-								}
+								deleteElem()
 							}}
 						>
 							Delete

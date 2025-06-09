@@ -9,10 +9,10 @@ import { Log } from "@/app/types/types";
 const supabase = createClient();
 
 export const Delete = ({
-                         log,
-                         logs,
-                         setLogs,
-                       }: {
+  log,
+  logs,
+  setLogs,
+}: {
   log: Log,
   logs: Log[],
   setLogs: Dispatch<SetStateAction<Log[]>>,

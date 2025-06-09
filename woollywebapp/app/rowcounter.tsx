@@ -1,14 +1,11 @@
 "use client";
 import { useState, useEffect, Dispatch, SetStateAction } from 'react';
-import { createClient } from '@/utils/supabase/client';
 import { EventType, logEvent } from '@/utils/analytics';
-import { Box, Text, Group, Stack, Button, TextInput, ActionIcon, Modal } from "@mantine/core";
-import { IconPlus, IconMinus, IconTrash, } from '@tabler/icons-react'; // For success icon
-import { notifications } from '@mantine/notifications'; // For error messages
+import { Box, Text, Group, TextInput, ActionIcon } from "@mantine/core";
+import { IconPlus, IconMinus } from '@tabler/icons-react'; // For success icon
 import { Project, Section } from "@/app/types/types";
+import { Delete } from './delete'
 import { changeCurrRow, calculateProgress } from "@/utils/projects/progress";
-
-const supabase = createClient();
 
 export const RowCounter = ({ 
 	section, 
@@ -27,7 +24,6 @@ export const RowCounter = ({
 }) => {
   const [editingRows, setEditingRows] = useState<number | null>(null);
   const [tempRows, setTempRows] = useState<number>(0);
-  const [deleteSection, setDeleteSection] = useState<number | null>(null);
 
 	// Increment button component
 	const Increment = ({ isPlus }: { isPlus: boolean }) => {
@@ -75,14 +71,16 @@ export const RowCounter = ({
 				{/* Row counter title */}
 				<Box>{section.name}</Box>
 
-				{/* Delete button */}
-				<ActionIcon
-					variant="subtle"
-					color="red"
-					onClick={() => setDeleteSection(section.id)}
-				>
-					<IconTrash size={12} />
-				</ActionIcon>
+				{/* Delete section button */}
+				<Delete 
+					deleteSection={{
+						section,
+						sections,
+						setSections
+					}}
+					deleteProject={null}
+					deleteLog={null}
+				/>
 
 				{/* Increment and edit rows bit */}
 				<Group gap="xs" ml="auto">
@@ -156,56 +154,6 @@ export const RowCounter = ({
 						)"
 				/>
 			</Box>
-
-		{/* Delete Section Confirmation Modal */}
-			<Modal
-				opened={deleteSection !== null}
-				onClose={() => setDeleteSection(null)}
-				title="Confirm Delete"
-				centered
-			>
-				<Stack gap="md">
-					<Text>Are you sure you want to delete this section?</Text>
-					<Group justify="flex-end" gap="sm">
-						<Button variant="outline" color="black" onClick={() => setDeleteSection(null)}>
-							Cancel
-						</Button>
-						<Button
-							color="#ef5d7e"
-							onClick={async () => {
-								if (!deleteSection) return;
-
-								try {
-									const { error } = await supabase
-										.from('sections')
-										.delete()
-										.eq('id', deleteSection);
-
-									if (error) throw error;
-
-									setSections(sections.filter(s => s.id !== deleteSection));
-									setDeleteSection(null);
-
-									notifications.show({
-										title: "Success",
-										message: "Section deleted successfully",
-										color: "green",
-									});
-								} catch (error) {
-									console.error("Delete error:", error);
-									notifications.show({
-										title: "Error",
-										message: "Failed to delete section",
-										color: "red",
-									});
-								}
-							}}
-						>
-							Delete
-						</Button>
-					</Group>
-				</Stack>
-			</Modal>
 		</Box>
 	)
 }

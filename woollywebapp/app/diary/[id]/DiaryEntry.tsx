@@ -2,7 +2,7 @@ import {Box, Group, Paper, Stack, Text} from "@mantine/core";
 import {IconUpload} from "@tabler/icons-react";
 import {Log} from "@/app/types/types";
 import {Dispatch, SetStateAction} from "react";
-import {Delete} from "@/app/diary/[id]/Delete";
+import { Delete } from "@/app/delete"
 
 export const DiaryEntry = ({
   log,
@@ -84,7 +84,16 @@ export const DiaryEntry = ({
           </Text>
         </Stack>
 
-        <Delete log={log} logs={logs} setLogs={setLogs}></Delete>
+        <Delete 
+          deleteSection={null}
+          deleteProject={null}
+          deleteLog={{
+            log,
+            logs,
+            setLogs
+          }}
+        />
+
       </Group>
     </Paper>
   )
