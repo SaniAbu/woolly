@@ -11,11 +11,11 @@ import {
   Stack,
   Text,
 } from "@mantine/core";
-import {ScallopBorder} from "@/app/ScallopBorder";
+import {ScallopBorder} from "@/app/components/ScallopBorder";
 import {Log, Project, User} from "@/app/types/types";
-import {CreateLog} from "@/app/diary/[id]/CreateLog";
-import {DiaryEntry} from "@/app/diary/[id]/DiaryEntry";
-import {ImageUpdateModal} from "@/app/diary/[id]/ImageUpdateModal";
+import {CreateLog} from "@/app/diary/[id]/components/CreateLog";
+import {DiaryEntry} from "@/app/diary/[id]/components/DiaryEntry";
+import {ImageUpdateModal} from "@/app/diary/[id]/components/ImageUpdateModal";
 
 const supabase = createClient();
 
