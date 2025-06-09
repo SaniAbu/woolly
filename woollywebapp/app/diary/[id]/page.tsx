@@ -36,7 +36,7 @@ export default function DiaryPage() {
   // New log states
   const [modalOpen, setModalOpen] = useState(false);
   const [newLogDescription, setNewLogDescription] = useState("");
-  const [newLogRows, setNewLogRows] = useState<number>(100);
+  const [newLogRows, setNewLogRows] = useState<[string, number][]>([]);
   const [newLogImage, setNewLogImage] = useState<File | null>(null);
 
   const getProjectName = (id: number) => {
@@ -83,14 +83,14 @@ export default function DiaryPage() {
       const supabase = await createClient();
       const {data, error} = await supabase
         .from('logs')
-        .select('*')
+        .select('id, created_at, image, description, rows')
         .eq('proj_id', proj_id)
         .order('created_at', {ascending: false});
 
       if (error) {
         console.error('Error:', error);
       } else {
-        setLogs(data || []);
+        setLogs(data as Log[]);
       }
       setLoading(false);
     };

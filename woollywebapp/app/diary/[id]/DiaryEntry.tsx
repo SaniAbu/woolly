@@ -65,12 +65,17 @@ export const DiaryEntry = ({
         </Text>
 
         <Stack>
-          <Text
-            fw={500}
-            style={{ fontFamily: "sans-serif", cursor: 'pointer', color: "grey" }}
-          >
-            Rows: {log.rows}
-          </Text>
+          <Stack>
+            { log.rows.map((section) => (
+              <Text
+                key={section[0]}
+                fw={500}
+                style={{ fontFamily: "sans-serif", cursor: 'pointer', color: "grey" }}
+              >
+                {section[0]}: {section[1]} rows
+              </Text>
+            ))}
+          </Stack>
           <Text
             fw={500}
             style={{ fontFamily: "sans-serif", cursor: 'pointer', color: "grey" }}

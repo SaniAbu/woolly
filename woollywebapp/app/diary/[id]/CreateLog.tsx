@@ -26,8 +26,8 @@ export const CreateLog = ({
   setModalOpen: Dispatch<SetStateAction<boolean>>,
   newLogDescription: string,
   setNewLogDescription: Dispatch<SetStateAction<string>>,
-  newLogRows: number,
-  setNewLogRows: Dispatch<SetStateAction<number>>,
+  newLogRows: [string, number][],
+  setNewLogRows: Dispatch<SetStateAction<[string, number][]>>,
   newLogImage: File | null,
   setNewLogImage: Dispatch<SetStateAction<File | null>>,
   isAdding: boolean,
@@ -40,27 +40,29 @@ export const CreateLog = ({
   const [sections, setSections] = useState<Section[]>([]);
   const [sectionRows, setSectionRows] = useState<number[]>([]);
 
-  useEffect(() => {
-    async function fetchSections() {
-      const { data, error } = await supabase
-        .from('sections')
-        .select('id, name, total_rows, curr_rows, created_at, pid')
-        .eq('pid', proj_id)
-        .order('created_at', { ascending: true });
+  async function fetchSections() {
+    const {data, error} = await supabase
+      .from('sections')
+      .select('id, name, total_rows, curr_rows, created_at, pid')
+      .eq('pid', proj_id)
+      .order('created_at', {ascending: true});
 
-      if (error) {
-        console.error('Error:', error);
-      } else {
-        setSections(data || []);
-        if (data) {
-          setSectionRows(data.map((s) => s.curr_rows));
-        }
+    if (error) {
+      console.error('Error:', error);
+    } else {
+      setSections(data || []);
+      if (data) {
+        setSectionRows(data.map((s) => s.curr_rows));
+        setNewLogRows(data.map(s => [s.name, s.curr_rows]));
       }
     }
+  }
 
-    fetchSections();
-  }, [proj_id]);
-
+  useEffect(() => {
+    if (modalOpen) {
+      fetchSections();
+    }
+  }, [modalOpen]);
 
   return (
     <Modal
@@ -68,7 +70,7 @@ export const CreateLog = ({
       onClose={() => {
         setModalOpen(false);
         setNewLogDescription("");
-        setNewLogRows(100);
+        setNewLogRows(sections.map(s => [s.name, s.curr_rows]));
         setNewLogImage(null);
       }}
       title="Create New Log"
@@ -96,14 +98,6 @@ export const CreateLog = ({
         <Stack gap={"md"}>
           {sections.map((section, idx) => (
             <NumberInput
-              // currently storing the sections for this project in sections
-              // for each section, enter how many rows have been done, with default and min being
-              // the current number of rows for that section
-              // instead of updating "newLogRows" this should update the rows of
-              // each section that has been retrieved AS WELL AS
-              // storing the updated rows in the log interface
-              // (search sections table for each section id and update rows in that table
-              // then in the diary entry, change to display the rows from the log
               key={section.id}
               label={section.name}
               placeholder="Enter rows done for this section"
@@ -115,8 +109,8 @@ export const CreateLog = ({
                   newRows[idx] = newValue;
                   return newRows;
                 });
-                setNewLogRows(newValue);
-
+                setNewLogRows(newLogRows.map((logRow) =>
+                  logRow[0] === section.name ? [section.name, newValue] : logRow));
               }}
               min={section.curr_rows}
               max={section.total_rows}
@@ -218,8 +212,10 @@ export const CreateLog = ({
 
               setModalOpen(false);
               setNewLogDescription("");
-              setNewLogRows(100);
+              setNewLogRows([]);
               setNewLogImage(null);
+
+              await fetchSections();
 
               notifications.show({
                 title: "Success",

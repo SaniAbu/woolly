@@ -26,6 +26,6 @@ export interface Log {
   proj_id: number;
   created_at: string;
   image: string | null;
-  rows: number;
+  rows: [string, number][];
   description: string;
 }
