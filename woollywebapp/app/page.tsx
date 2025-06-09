@@ -265,13 +265,13 @@ export default function HomePage() {
 
                           {/* Delete button */}
                           <Delete
-                            // section={section}
-                            // sections={sections}
-                            // setSections={setSections}
-                            project={project}
-                            projects={projects}
-                            setProjects={setProjects}
-                            userid={user!.id}
+                            deleteSection={null}
+                            deleteProject={{
+                              project,
+                              projects,
+                              setProjects
+                            }}
+                            deleteLog={null}
                           />
 
                         </Group>
