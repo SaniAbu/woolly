@@ -117,6 +117,16 @@ export default function HomePage() {
                 Gallery
               </Button>
             </Box>
+
+            {/* TEMPORARY */}
+            {/* Button to redirect to yarn stash */}
+            <Box px="md" py="xl">
+              <Button variant="outline" size="md" color="white" rightSection={<IconArrowRight size={14} />}
+                onClick ={() => router.push('/yarn-tracker') }>
+                Yarn Stash
+              </Button>
+            </Box>
+
           </Group>
         </Box>
 
