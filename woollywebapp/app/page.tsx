@@ -4,14 +4,14 @@ import { createClient } from '@/utils/supabase/client';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon } from "@mantine/core";
 import { IconPlus, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
-import { ScallopBorder } from './ScallopBorder';
+import { ScallopBorder } from './components/ScallopBorder';
 import { useRouter } from 'next/navigation'
 import { Project, Section, User } from "@/app/types/types";
-import { RowCounter } from './rowcounter';
-import { Delete } from './delete';
-import {ImageUpdateModal} from "@/app/ImageUpdateModal";
-import {NewSectionModal} from "@/app/NewSectionModal";
-import {NewProjectModal} from "@/app/NewProjectModal";
+import { RowCounter } from './components/RowCounter';
+import { Delete } from './components/Delete';
+import {ImageUpdateModal} from "@/app/components/ImageUpdateModal";
+import {NewSectionModal} from "@/app/components/NewSectionModal";
+import {NewProjectModal} from "@/app/components/NewProjectModal";
 
 const supabase = createClient();
 
