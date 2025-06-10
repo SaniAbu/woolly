@@ -4,7 +4,7 @@ import { EventType, logEvent } from '@/utils/analytics';
 import { Box, Text, Group, TextInput, ActionIcon } from "@mantine/core";
 import { IconPlus, IconMinus } from '@tabler/icons-react'; // For success icon
 import { Project, Section } from "@/app/types/types";
-import { Delete } from './delete'
+import { Delete } from './Delete'
 import { changeCurrRow, calculateProgress } from "@/utils/projects/progress";
 
 export const RowCounter = ({ 

@@ -2,7 +2,7 @@ import {Box, Group, Paper, Stack, Text} from "@mantine/core";
 import {IconUpload} from "@tabler/icons-react";
 import {Log} from "@/app/types/types";
 import {Dispatch, SetStateAction} from "react";
-import { Delete } from "@/app/delete"
+import { Delete } from "@/app/components/Delete"
 
 export const DiaryEntry = ({
   log,

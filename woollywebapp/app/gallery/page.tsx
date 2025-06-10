@@ -14,11 +14,11 @@ import {
   Card,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { ScallopBorder } from '../ScallopBorder';
+import { ScallopBorder } from '../components/ScallopBorder';
 import { IconUpload, IconArrowRight } from '@tabler/icons-react';
 import {Project} from "@/app/types/types";
-import { ImageUpdateModal } from '../ImageUpdateModal';
-import { Delete } from '../delete';
+import { ImageUpdateModal } from '@/app/components/ImageUpdateModal';
+import { Delete } from '@/app/components/Delete';
 
 export default function Gallery() {
   const router = useRouter();

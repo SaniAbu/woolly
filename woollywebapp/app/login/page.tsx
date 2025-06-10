@@ -15,7 +15,7 @@ import {
   Text
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { ScallopBorder } from '../ScallopBorder';
+import { ScallopBorder } from '../components/ScallopBorder';
 
 const supabase = createClient();
 
