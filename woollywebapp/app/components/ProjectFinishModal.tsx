@@ -2,7 +2,7 @@
 import { Modal, Group, Button } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Dispatch, SetStateAction } from "react";
-import { Section, Project } from "./types/types";
+import { Section, Project } from "@/app/types/types";
 import { createClient } from "@/utils/supabase/client";
 
 
