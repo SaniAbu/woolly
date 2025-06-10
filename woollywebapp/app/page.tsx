@@ -12,6 +12,7 @@ import { Delete } from './delete';
 import {ImageUpdateModal} from "@/app/ImageUpdateModal";
 import {NewSectionModal} from "@/app/NewSectionModal";
 import {NewProjectModal} from "@/app/NewProjectModal";
+import { ProjectFinishModal } from '@/app/ProjectFinishModal';
 
 const supabase = createClient();
 
@@ -38,6 +39,10 @@ export default function HomePage() {
   const [addSection, setAddSection] = useState<number | null>(null);
   const [newSectionName, setNewSectionName] = useState("");
   const [newSectionRows, setNewSectionRows] = useState<number>(100);
+
+  // Project finish modal state
+  const [finishModalOpen, setFinishModalOpen] = useState(false);
+  const [currentSection, setCurrentSection] = useState<Section | null>(null);
 
   async function fetchSections() {
 
@@ -288,6 +293,8 @@ export default function HomePage() {
                               projects={projects}
                               setProjects={setProjects}
                               userid={user!.id}
+                              setFinishModalOpen={setFinishModalOpen}
+                              setCurrentSection={setCurrentSection}
                             />
                           </Paper>
                         ))}
@@ -370,6 +377,13 @@ export default function HomePage() {
         projects={projects}
         setProjects={setProjects}
         isAdding={isAdding}/>
+
+      <ProjectFinishModal 
+        finishModalOpen={finishModalOpen}
+        setFinishModalOpen={setFinishModalOpen}
+        currentSection={currentSection}
+        setProjects={setProjects}
+      />
     </Box>
   );
 }
