@@ -18,6 +18,7 @@ import { ScallopBorder } from '../ScallopBorder';
 import { IconUpload, IconArrowRight } from '@tabler/icons-react';
 import {Project} from "@/app/types/types";
 import { ImageUpdateModal } from '../ImageUpdateModal';
+import { Delete } from '../delete';
 
 export default function Gallery() {
   const router = useRouter();
@@ -154,9 +155,22 @@ export default function Gallery() {
                     )}
                   </Box>
 
-                  <Text size="xs" c="dimmed" mt="sm">
-                    Created on {new Date(project.created_at).toLocaleDateString()}
-                  </Text>
+                  <Group justify="space-between">
+                    <Text size="xs" c="dimmed" mt="sm">
+                      Created on {new Date(project.created_at).toLocaleDateString()}
+                    </Text>
+
+                    {/* Delete button */}
+                    <Delete
+                      deleteSection={null}
+                      deleteProject={{
+                        project,
+                        projects,
+                        setProjects
+                      }}
+                      deleteLog={null}
+                    />
+                  </Group>
                 </Card>
               ))}
             </SimpleGrid>
