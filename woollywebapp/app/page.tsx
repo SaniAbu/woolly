@@ -39,13 +39,14 @@ export default function HomePage() {
   const [newSectionName, setNewSectionName] = useState("");
   const [newSectionRows, setNewSectionRows] = useState<number>(100);
 
-  async function fetchSections() {
+  async function fetchSections(usr: User) {
 
     const supabase = createClient();
 
     const { data, error } = await supabase
       .from('sections')
       .select('id, name, total_rows, curr_rows, created_at, pid')
+      .eq('uid', usr.id)
       .order('created_at', { ascending: true });
 
     if (error) {
@@ -56,11 +57,13 @@ export default function HomePage() {
     setLoading(false);
   }
 
-  async function fetchProjects() {
+  async function fetchProjects(usr: User) {
+    
     const supabase = createClient();
     const { data, error } = await supabase
       .from('projects')
       .select('id, name, created_at, image, uid, is_finished')
+      .eq('uid', usr.id)
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -71,16 +74,18 @@ export default function HomePage() {
     setLoading(false);
   }
 
-  // Fetch projects and sections when start!
-  useEffect(() => {
-    fetchProjects();
-    fetchSections();
-  }, []);
-
   // User session
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      const usr = session?.user
+      if (usr === null || usr === undefined) {
+        router.push('/login')
+      } else {
+        setUser(usr);
+
+        fetchProjects(usr);
+        fetchSections(usr);
+      }
     });
 
     return () => subscription.unsubscribe();
