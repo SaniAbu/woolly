@@ -17,11 +17,13 @@ import { notifications } from '@mantine/notifications';
 import { ScallopBorder } from '../ScallopBorder';
 import { IconUpload, IconArrowRight } from '@tabler/icons-react';
 import {Project} from "@/app/types/types";
+import { ImageUpdateModal } from '../ImageUpdateModal';
 
 export default function Gallery() {
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(false);
+  const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
 
   // Fetch finished projects from Supabase regularly
   useEffect(() => {
@@ -131,7 +133,9 @@ export default function Gallery() {
                       background: '#f8f8f8',
                       borderRadius: rem(8),
                       overflow: 'hidden',
+                      cursor: 'pointer',
                     }}
+                    onClick = {() => setImageUpdateId(project.id)}
                   >
                     {project.image ? (
                       <img
@@ -163,6 +167,14 @@ export default function Gallery() {
           )}
         </Container>
       </Box>
+
+      <ImageUpdateModal
+        imageUpdateId={imageUpdateId}
+        setImageUpdateId={setImageUpdateId}
+        projects={projects}
+        setProjects={setProjects}
+      />
+
     </>
   );
 }

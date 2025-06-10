@@ -29,7 +29,6 @@ export default function HomePage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
   const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
-  const [updatingImage, setUpdatingImage] = useState<File | null>(null);
 
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -372,8 +371,6 @@ export default function HomePage() {
       <ImageUpdateModal
         imageUpdateId={imageUpdateId}
         setImageUpdateId={setImageUpdateId}
-        updatingImage={updatingImage}
-        setUpdatingImage={setUpdatingImage}
         projects={projects}
         setProjects={setProjects}
         isAdding={isAdding}/>
