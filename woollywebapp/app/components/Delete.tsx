@@ -36,23 +36,20 @@ export const Delete = ({
 	deleteLog: DeleteLog | null,
 }) => {
   const [deleteId, setDeleteId] = useState<number | null>(null);
-	const [table, setTable] = useState<string>('')
-
-	useEffect(() => {
-		if (isProject) { 
-			setTable('projects') 
-		} else if (isSection) {
-			setTable('sections')
-		} else {
-			setTable('logs')
-		}
-	}, []);
 
 	// Checking that null is mutually exclusive
   if (!([deleteSection, deleteProject, deleteLog].filter((v) => v !== null).length === 1)) {throw Error}
 
-	const isSection = (deleteSection !== null)
-	const isProject = (deleteProject !== null)
+	const isSection = (deleteSection !== null);
+	const isProject = (deleteProject !== null);
+
+	const getTableName = () => {
+		if (isProject) return 'projects';
+		if (isSection) return 'sections';
+		return 'logs';
+	};
+
+	const table = getTableName();
 	
 	// Deletes sections of project
 	async function deleteSections() {
@@ -75,7 +72,7 @@ export const Delete = ({
 
 	// Delete button component
 	const DeleteButton = () => {
-		const [id, setId] = useState<number>(0) 
+		const [id, setId] = useState<number>(0)
 
 		useEffect(() => {
 			if (isProject) { 
@@ -113,7 +110,7 @@ export const Delete = ({
 	async function deleteElem() {
 
 		// Only delete corresponding sections if isProject
-		if (isProject) {deleteSections()}
+		if (isProject) {await deleteSections()}
 		
 		try {
 			const { error } = await supabase
