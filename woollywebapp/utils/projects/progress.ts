@@ -37,6 +37,8 @@ export async function changeCurrRow(
   setSections: Dispatch<SetStateAction<Section[]>>,
   projects: Project[],
   setProjects: Dispatch<SetStateAction<Project[]>>,
+  setFinishModalOpen: Dispatch<SetStateAction<boolean>>,
+  setCurrentSection: Dispatch<SetStateAction<Section | null>>
 ) {
   const supabase = createClient();
   try {
@@ -61,34 +63,10 @@ export async function changeCurrRow(
         spread: 70,
         origin: { y: 0.6 }
       });
-
-      notifications.show({
-        title: "Congratulations! 🎉",
-        message: `You've completed ${section.name}!`,
-        color: "green",
-      });
-
-      // Updates supabase to mark project as finished.
-      try {
-        const { error } = await supabase
-          .from('projects')
-          .update({ is_finished: true })
-          .eq('id', section.pid);
-
-        if (error) throw error;
-
-        setProjects(projects.map(p =>
-          p.id === section.pid ? { ...p, is_finished: true } : p
-        ));
-      } catch (error) {
-
-        console.error("Update error:", error);
-        notifications.show({
-          title: "Error",
-          message: "Failed to update finished status",
-          color: "red",
-        });
-      }
+      
+      // Ask user if they want to mark project as finished
+      setCurrentSection(section);
+      setFinishModalOpen(true);
 
     }
 

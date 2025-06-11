@@ -18,9 +18,11 @@ import {
   rem,
   Autocomplete
 } from "@mantine/core";
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight, IconUpload  } from "@tabler/icons-react";
+import Image from "next/image";
 import router from "next/router";
-import { ScallopBorder } from "../ScallopBorder";
+import { ScallopBorder } from "@/app/components/ScallopBorder";
+import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
 
 
 export default function Profile() {
@@ -29,8 +31,12 @@ export default function Profile() {
 
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
+  //const [profiles, setProfiles] = useState<Profile[]>([]);
+  //const [isSearching, setIsSearching] = useState<boolean>(false);
 
   const [editingField, setEditingField] = useState<'username' | 'bio' | null>(null);
+
+  const [imageUpdateId, setImageUpdateId] = useState<string | null>(null);
 
   // User session
   useEffect(() => {
@@ -57,6 +63,26 @@ export default function Profile() {
     fetchProfile();
     return () => subscription.unsubscribe();
   }, [supabase.auth, user?.id]);
+
+
+  /*useEffect(() => {
+    async function fetchProfiles() {
+      if (!user?.id) return
+
+      const supabase = createClient();
+      const {data, error} = await supabase
+        .from('profiles')
+        .select('id, updated_at, username, avatar_url, bio, knitter, crocheter')
+
+      if (error) {
+        console.error('Error:', error);
+      } else {
+        setProfiles(data);
+      }
+    }
+
+    fetchProfiles();
+  }, [isSearching, user?.id]);*/
 
   return (
     <>
@@ -103,7 +129,48 @@ export default function Profile() {
         <Grid.Col span={4}>
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Stack py="md">
-              <Title order={4}>Your Profile</Title>
+
+              <Group justify="space-between">
+                <Title order={4}>Profile</Title>
+
+                {/* Profile Icon */}
+                <Box
+                  w={100}
+                  h={100}
+                  bg="#ef5d7e"
+                  style={{
+                    borderRadius: "5%",
+                    overflow: "hidden",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer"
+                  }}
+                  onClick={() => {
+                    setImageUpdateId(profile?.id ?? null)
+                  }}
+                >
+                  {profile?.avatar_url ? (
+                    <Image
+                      src={profile.avatar_url}
+                      alt={profile.username || 'Profile Picture'}
+                      width={100}
+                      height={100}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover"
+                      }}
+                      unoptimized
+                    />
+                  ) : (
+                    <IconUpload size={20} style={{ opacity: 0.5 }} />
+                  )}
+
+
+
+                </Box>
+              </Group>
 
               {/* Username Inline Edit */}
               <Box>
@@ -196,15 +263,24 @@ export default function Profile() {
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Stack py="md">
               <Autocomplete
-                label="Your Friends"
+                label="Find Friends"
                 placeholder="Select to view a profile"
-                data={['Anna', 'Helen', 'Kai', 'Sani']}
+                data={
+                  []
+                }
               />
             </Stack>
           </Card>
         </Grid.Col>
       </Grid>
     </Box>
+
+    <ProfilePicUpdateModal
+      imageUpdateId={imageUpdateId}
+      setImageUpdateId={setImageUpdateId}
+      profile={profile}
+      setProfile={setProfile}
+    />
 
     </>
   )

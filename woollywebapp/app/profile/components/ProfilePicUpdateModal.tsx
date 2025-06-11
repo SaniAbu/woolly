@@ -1,29 +1,28 @@
-import {Button, FileInput, Group, Modal, Stack} from "@mantine/core";
-import {IconUpload} from "@tabler/icons-react";
-import {notifications} from "@mantine/notifications";
-import {uploadImage} from "@/utils/images/upload";
-import {createClient} from "@/utils/supabase/client";
-import {Dispatch, SetStateAction} from "react";
-import {Project} from "@/app/types/types";
+"use client";
+import { uploadImage } from "@/utils/images/upload";
+import { Modal, Stack, FileInput, Group, Button } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
+import { createClient } from "@/utils/supabase/client";
+import { IconUpload } from "@tabler/icons-react";
+import { Dispatch, SetStateAction, useState } from "react";
+import { Profile } from "@/app/types/types";
 
-export const ImageUpdateModal = ({
+export const ProfilePicUpdateModal = ({
   imageUpdateId,
   setImageUpdateId,
-  updatingImage,
-  setUpdatingImage,
-  projects,
-  setProjects,
+  profile,
+  setProfile,
   isAdding,
 } : {
-  imageUpdateId: number | null,
-  setImageUpdateId: Dispatch<SetStateAction<number | null>>,
-  updatingImage: File | null,
-  setUpdatingImage: Dispatch<SetStateAction<File | null>>,
-  projects: Project[],
-  setProjects: Dispatch<SetStateAction<Project[]>>,
-  isAdding: boolean,
+  imageUpdateId: string | null,
+  setImageUpdateId: Dispatch<SetStateAction<string | null>>,
+  profile: Profile | null,
+  setProfile: Dispatch<SetStateAction<Profile | null>>,
+  isAdding?: boolean,
 }) => {
   const supabase = createClient();
+
+  const [updatingImage, setUpdatingImage] = useState<File | null>(null);
 
   return (
     <Modal
@@ -32,7 +31,7 @@ export const ImageUpdateModal = ({
         setImageUpdateId(null);
         setUpdatingImage(null);
       }}
-      title="Update Project Image"
+      title="Update Profile Picture"
       centered
     >
       <Stack gap="md">
@@ -72,18 +71,16 @@ export const ImageUpdateModal = ({
               }
 
               try {
-                const imageUrl = await uploadImage(updatingImage, 'projects');
+                const imageUrl = await uploadImage(updatingImage, 'profiles');
 
                 const { error } = await supabase
-                  .from('projects')
-                  .update({ image: imageUrl })
+                  .from('profiles')
+                  .update({ avatar_url: imageUrl })
                   .eq('id', imageUpdateId);
 
                 if (error) throw error;
 
-                setProjects(projects.map((p) =>
-                  p.id === imageUpdateId ? { ...p, image: imageUrl } : p
-                ));
+                setProfile(profile ? { ...profile, avatar_url: imageUrl } : null);
 
                 setImageUpdateId(null);
                 setUpdatingImage(null);

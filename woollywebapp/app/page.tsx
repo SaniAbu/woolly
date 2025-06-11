@@ -4,14 +4,15 @@ import { createClient } from '@/utils/supabase/client';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon } from "@mantine/core";
 import { IconPlus, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
-import { ScallopBorder } from './ScallopBorder';
+import { ScallopBorder } from './components/ScallopBorder';
 import { useRouter } from 'next/navigation'
 import { Project, Section, User } from "@/app/types/types";
-import { RowCounter } from './rowcounter';
-import { Delete } from './delete';
-import {ImageUpdateModal} from "@/app/ImageUpdateModal";
-import {NewSectionModal} from "@/app/NewSectionModal";
-import {NewProjectModal} from "@/app/NewProjectModal";
+import { RowCounter } from './components/RowCounter';
+import { Delete } from './components/Delete';
+import {ImageUpdateModal} from "@/app/components/ImageUpdateModal";
+import {NewSectionModal} from "@/app/components/NewSectionModal";
+import {NewProjectModal} from "@/app/components/NewProjectModal";
+import { ProjectFinishModal } from '@/app/components/ProjectFinishModal';
 
 const supabase = createClient();
 
@@ -28,7 +29,6 @@ export default function HomePage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
   const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
-  const [updatingImage, setUpdatingImage] = useState<File | null>(null);
 
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -39,13 +39,18 @@ export default function HomePage() {
   const [newSectionName, setNewSectionName] = useState("");
   const [newSectionRows, setNewSectionRows] = useState<number>(100);
 
-  async function fetchSections() {
+  // Project finish modal state
+  const [finishModalOpen, setFinishModalOpen] = useState(false);
+  const [currentSection, setCurrentSection] = useState<Section | null>(null);
+
+  async function fetchSections(usr: User) {
 
     const supabase = createClient();
 
     const { data, error } = await supabase
       .from('sections')
       .select('id, name, total_rows, curr_rows, created_at, pid')
+      .eq('uid', usr.id)
       .order('created_at', { ascending: true });
 
     if (error) {
@@ -56,11 +61,13 @@ export default function HomePage() {
     setLoading(false);
   }
 
-  async function fetchProjects() {
+  async function fetchProjects(usr: User) {
+    
     const supabase = createClient();
     const { data, error } = await supabase
       .from('projects')
       .select('id, name, created_at, image, uid, is_finished')
+      .eq('uid', usr.id)
       .order('created_at', { ascending: false });
 
     if (error) {
@@ -71,16 +78,18 @@ export default function HomePage() {
     setLoading(false);
   }
 
-  // Fetch projects and sections when start!
-  useEffect(() => {
-    fetchProjects();
-    fetchSections();
-  }, []);
-
   // User session
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      const usr = session?.user
+      if (usr === null || usr === undefined) {
+        router.push('/login')
+      } else {
+        setUser(usr);
+
+        fetchProjects(usr);
+        fetchSections(usr);
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -117,6 +126,16 @@ export default function HomePage() {
                 Gallery
               </Button>
             </Box>
+
+            {/* TEMPORARY */}
+            {/* Button to redirect to yarn stash */}
+            <Box px="md" py="xl">
+              <Button variant="outline" size="md" color="white" rightSection={<IconArrowRight size={14} />}
+                onClick ={() => router.push('/yarn-tracker') }>
+                Yarn Stash
+              </Button>
+            </Box>
+
           </Group>
         </Box>
 
@@ -288,6 +307,8 @@ export default function HomePage() {
                               projects={projects}
                               setProjects={setProjects}
                               userid={user!.id}
+                              setFinishModalOpen={setFinishModalOpen}
+                              setCurrentSection={setCurrentSection}
                             />
                           </Paper>
                         ))}
@@ -365,11 +386,16 @@ export default function HomePage() {
       <ImageUpdateModal
         imageUpdateId={imageUpdateId}
         setImageUpdateId={setImageUpdateId}
-        updatingImage={updatingImage}
-        setUpdatingImage={setUpdatingImage}
         projects={projects}
         setProjects={setProjects}
         isAdding={isAdding}/>
+
+      <ProjectFinishModal 
+        finishModalOpen={finishModalOpen}
+        setFinishModalOpen={setFinishModalOpen}
+        currentSection={currentSection}
+        setProjects={setProjects}
+      />
     </Box>
   );
 }
