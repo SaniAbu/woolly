@@ -4,7 +4,7 @@ import {useEffect, useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 import type { Profile, User } from "@/app/types/types";
 import {Box, Group, Title, Button, Card, Grid, Select, Stack, Textarea, TextInput, Text, rem, Autocomplete} from "@mantine/core";
-import { notifications } from '@mantine/notifications';
+//import { notifications } from '@mantine/notifications';
 import { IconArrowRight, IconUpload } from "@tabler/icons-react";
 import Image from "next/image";
 import router from "next/router";
@@ -190,7 +190,7 @@ export default function Profile() {
                       if (!user || !profile) return;
 
                       // Check if username already exists
-                      const { data: existing, error } = await supabase
+                      /*const { data: existing, error } = await supabase
                         .from('profiles')
                         .select('id')
                         .eq('username', profile.username)
@@ -219,7 +219,7 @@ export default function Profile() {
                         return;
                       } else {
                         setEditingField(null);
-                      }
+                      }*/
 
                       await supabase.from('profiles').update({ username: profile.username }).eq('id', user.id);
                     }}
