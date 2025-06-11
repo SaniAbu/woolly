@@ -169,6 +169,7 @@ export default function Gallery() {
                         setProjects
                       }}
                       deleteLog={null}
+                      deleteYarn={null}
                     />
                   </Group>
                 </Card>
