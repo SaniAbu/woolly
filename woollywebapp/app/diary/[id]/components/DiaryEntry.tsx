@@ -92,6 +92,7 @@ export const DiaryEntry = ({
             logs,
             setLogs
           }}
+          deleteYarn={null}
         />
 
       </Group>

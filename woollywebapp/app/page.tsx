@@ -266,6 +266,7 @@ export default function HomePage() {
                               setProjects
                             }}
                             deleteLog={null}
+                            deleteYarn={null}
                           />
 
                         </Group>

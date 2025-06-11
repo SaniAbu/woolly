@@ -4,7 +4,7 @@ import { createClient } from '@/utils/supabase/client';
 import { Box, Text, Group, Stack, Button, ActionIcon, Modal } from "@mantine/core";
 import { IconTrash, } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
-import { Project, Section, Log } from "@/app/types/types";
+import { Project, Section, Log, Yarn } from "@/app/types/types";
 
 interface DeleteSection {
 	section: Section,
@@ -12,7 +12,7 @@ interface DeleteSection {
 	setSections: Dispatch<SetStateAction<Section[]>>
 }
 
-export interface DeleteProject {
+interface DeleteProject {
 	project: Project,
 	projects: Project[],
 	setProjects: Dispatch<SetStateAction<Project[]>>
@@ -24,35 +24,49 @@ interface DeleteLog {
 	setLogs: Dispatch<SetStateAction<Log[]>>
 }
 
+interface DeleteYarn {
+	yarn: Yarn,
+	yarns: Yarn[],
+	setYarns: Dispatch<SetStateAction<Yarn[]>>
+}
+
 const supabase = createClient();
 
 export const Delete = ({ 
 	deleteSection,
 	deleteProject,
 	deleteLog,
+	deleteYarn,
 }: {
 	deleteSection: DeleteSection | null,
 	deleteProject: DeleteProject | null,
 	deleteLog: DeleteLog | null,
+	deleteYarn: DeleteYarn | null,
 }) => {
   const [deleteId, setDeleteId] = useState<number | null>(null);
 	const [table, setTable] = useState<string>('')
+
+	// Checking that null is mutually exclusive
+  if (!([deleteSection, deleteProject, deleteLog, deleteYarn].filter((v) => v !== null).length === 1)) {throw Error}
+
+	const isSection = (deleteSection !== null)
+	const isProject = (deleteProject !== null)
+	const isLog = (deleteLog !== null)
+	const isYarn = (deleteYarn !== null)
 
 	useEffect(() => {
 		if (isProject) { 
 			setTable('projects') 
 		} else if (isSection) {
 			setTable('sections')
-		} else {
-			setTable('logs')
+		} else if (isLog) {
+      setTable('logs')
+    } else if (isYarn) {
+      setTable('yarn')
+    } else {
+      // Error?
 		}
 	}, []);
-
-	// Checking that null is mutually exclusive
-  if (!([deleteSection, deleteProject, deleteLog].filter((v) => v !== null).length === 1)) {throw Error}
-
-	const isSection = (deleteSection !== null)
-	const isProject = (deleteProject !== null)
 	
 	// Deletes sections of project
 	async function deleteSections() {
@@ -82,9 +96,13 @@ export const Delete = ({
 				setId(deleteProject!.project.id) 
 			} else if (isSection) {
 				setId(deleteSection!.section.id)
-			} else {
+			} else if (isLog) {
 				setId(deleteLog!.log.id)
-			}
+      } else if (isYarn) {
+				setId(deleteYarn!.yarn.id)
+      } else {
+        // Error?
+      }
 		}, []);
 
 		return (
@@ -105,8 +123,12 @@ export const Delete = ({
 			deleteProject!.setProjects(deleteProject!.projects.filter(p => p.id !== deleteId));
 		} else if (isSection) {
 			deleteSection!.setSections(deleteSection!.sections.filter(p => p.id !== deleteId));
-		} else {
+		} else if (isLog) {
 			deleteLog!.setLogs(deleteLog!.logs.filter(p => p.id !== deleteId));
+    } else if (isYarn) {
+			deleteYarn!.setYarns(deleteYarn!.yarns.filter(p => p.id !== deleteId));
+    } else {
+      // Error
 		}		
 	}
 
