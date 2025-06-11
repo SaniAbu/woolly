@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Box, Image, SimpleGrid, Text } from '@mantine/core';
+import { Box, SimpleGrid } from '@mantine/core';
 import { AddYarnButton } from '@/app/yarn-tracker/components/AddYarnButton';
 import { useRouter } from 'next/navigation';
 import { Yarn } from '../types/types';
+import { YarnCard } from './components/YarnCard';
 
 const supabase = createClient();
 
@@ -40,12 +41,7 @@ export default function YarnPage() {
     <Box p="md">
       <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="lg">
         {yarns.map((yarn) => (
-          <Box key={yarn.id} style={{ border: '1px solid #ccc', borderRadius: 12, padding: 8 }}>
-            {yarn.image && (
-              <Image src={yarn.image} alt={yarn.name} height={150} radius="md" />
-            )}
-            <Text fw={600} mt="sm">{yarn.name}</Text>
-          </Box>
+          <YarnCard key={yarn.id}  yarn={yarn} yarns={yarns} setYarns={setYarns}/>
         ))}
       </SimpleGrid>
 
