@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Box, Image, SimpleGrid, Text } from '@mantine/core';
 import { AddYarnButton } from '@/app/yarn-tracker/components/AddYarnButton';
+import { useRouter } from 'next/navigation';
 
 const supabase = createClient();
 
@@ -15,6 +16,7 @@ export interface Yarn {
 }
 
 export default function YarnPage() {
+  const router = useRouter();
   const [yarns, setYarns] = useState<Yarn[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -22,6 +24,10 @@ export default function YarnPage() {
     const fetchUserAndYarn = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       const uid = session?.user?.id ?? null;
+
+      // Redirect to login if not logged in
+      if (uid === null) {router.push('/login')}
+
       setUserId(uid);
 
       const { data, error } = await supabase
