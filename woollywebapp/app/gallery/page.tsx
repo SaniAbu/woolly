@@ -17,11 +17,14 @@ import { notifications } from '@mantine/notifications';
 import { ScallopBorder } from '../components/ScallopBorder';
 import { IconUpload, IconArrowRight } from '@tabler/icons-react';
 import {Project} from "@/app/types/types";
+import { ImageUpdateModal } from '@/app/components/ImageUpdateModal';
+import { Delete } from '@/app/components/Delete';
 
 export default function Gallery() {
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(false);
+  const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
 
   // Fetch finished projects from Supabase regularly
   useEffect(() => {
@@ -131,7 +134,9 @@ export default function Gallery() {
                       background: '#f8f8f8',
                       borderRadius: rem(8),
                       overflow: 'hidden',
+                      cursor: 'pointer',
                     }}
+                    onClick = {() => setImageUpdateId(project.id)}
                   >
                     {project.image ? (
                       <img
@@ -150,9 +155,22 @@ export default function Gallery() {
                     )}
                   </Box>
 
-                  <Text size="xs" c="dimmed" mt="sm">
-                    Created on {new Date(project.created_at).toLocaleDateString()}
-                  </Text>
+                  <Group justify="space-between">
+                    <Text size="xs" c="dimmed" mt="sm">
+                      Created on {new Date(project.created_at).toLocaleDateString()}
+                    </Text>
+
+                    {/* Delete button */}
+                    <Delete
+                      deleteSection={null}
+                      deleteProject={{
+                        project,
+                        projects,
+                        setProjects
+                      }}
+                      deleteLog={null}
+                    />
+                  </Group>
                 </Card>
               ))}
             </SimpleGrid>
@@ -163,6 +181,14 @@ export default function Gallery() {
           )}
         </Container>
       </Box>
+
+      <ImageUpdateModal
+        imageUpdateId={imageUpdateId}
+        setImageUpdateId={setImageUpdateId}
+        projects={projects}
+        setProjects={setProjects}
+      />
+
     </>
   );
 }

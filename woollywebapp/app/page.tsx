@@ -12,6 +12,7 @@ import { Delete } from './components/Delete';
 import {ImageUpdateModal} from "@/app/components/ImageUpdateModal";
 import {NewSectionModal} from "@/app/components/NewSectionModal";
 import {NewProjectModal} from "@/app/components/NewProjectModal";
+import { ProjectFinishModal } from '@/app/components/ProjectFinishModal';
 
 const supabase = createClient();
 
@@ -28,7 +29,6 @@ export default function HomePage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
   const [imageUpdateId, setImageUpdateId] = useState<number | null>(null);
-  const [updatingImage, setUpdatingImage] = useState<File | null>(null);
 
   // New project modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -38,6 +38,10 @@ export default function HomePage() {
   const [addSection, setAddSection] = useState<number | null>(null);
   const [newSectionName, setNewSectionName] = useState("");
   const [newSectionRows, setNewSectionRows] = useState<number>(100);
+
+  // Project finish modal state
+  const [finishModalOpen, setFinishModalOpen] = useState(false);
+  const [currentSection, setCurrentSection] = useState<Section | null>(null);
 
   async function fetchSections(usr: User) {
 
@@ -303,6 +307,8 @@ export default function HomePage() {
                               projects={projects}
                               setProjects={setProjects}
                               userid={user!.id}
+                              setFinishModalOpen={setFinishModalOpen}
+                              setCurrentSection={setCurrentSection}
                             />
                           </Paper>
                         ))}
@@ -380,11 +386,16 @@ export default function HomePage() {
       <ImageUpdateModal
         imageUpdateId={imageUpdateId}
         setImageUpdateId={setImageUpdateId}
-        updatingImage={updatingImage}
-        setUpdatingImage={setUpdatingImage}
         projects={projects}
         setProjects={setProjects}
         isAdding={isAdding}/>
+
+      <ProjectFinishModal 
+        finishModalOpen={finishModalOpen}
+        setFinishModalOpen={setFinishModalOpen}
+        currentSection={currentSection}
+        setProjects={setProjects}
+      />
     </Box>
   );
 }
