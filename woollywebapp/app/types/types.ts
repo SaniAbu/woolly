@@ -29,3 +29,13 @@ export interface Log {
   rows: [string, number][];
   description: string;
 }
+
+export interface Profile {
+  id: string;
+  updated_at: string;
+  username: string;
+  avatar_url: string | null;
+  bio: string;
+  knitter: boolean;
+  crocheter: boolean;
+}
