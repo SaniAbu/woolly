@@ -4,16 +4,9 @@ import { createClient } from '@/utils/supabase/client';
 import { Box, Image, SimpleGrid, Text } from '@mantine/core';
 import { AddYarnButton } from '@/app/yarn-tracker/components/AddYarnButton';
 import { useRouter } from 'next/navigation';
+import { Yarn } from '../types/types';
 
 const supabase = createClient();
-
-export interface Yarn {
-  id: number;
-  name: string;
-  image: string | null;
-  created_at: string;
-  uid: string;
-}
 
 export default function YarnPage() {
   const router = useRouter();

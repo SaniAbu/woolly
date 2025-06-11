@@ -1,11 +1,11 @@
 'use client';
 import { useState, Dispatch, SetStateAction} from "react";
 import { createClient } from '@/utils/supabase/client';
-import { Box, Button, Modal, Stack, TextInput, FileInput } from '@mantine/core';
+import { Box, Button, Modal, Stack, TextInput, FileInput, Select, NumberInput } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { uploadImage } from '@/utils/images/upload';
-import { Yarn } from '@/app/yarn-tracker/page';
+import { Yarn, Colour, Material } from '@/app/types/types';
 
 const supabase = createClient();
 
@@ -21,11 +21,24 @@ export const AddYarnButton = ({
   const [modalOpen, setModalOpen] = useState(false);
   const [newYarnName, setNewYarnName] = useState('');
   const [newYarnImage, setNewYarnImage] = useState<File | null>(null);
+  const [newWeight, setNewWeight] = useState<number | null>(null);
+  const [newColour, setNewColour] = useState<string | null>(null);
+  const [newMaterial, setNewMaterial] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+
+  const colourOptions = Object.values(Colour).map(colour => ({
+    value: colour,
+    label: colour
+  }));
+
+  const materialOptions = Object.values(Material).map(material => ({
+    value: material,
+    label: material
+  }));
   
   const handleAddYarn = async () => {
-      if (!newYarnName.trim()) {
-        notifications.show({ title: 'Error', message: 'Yarn name required', color: 'red' });
+      if (!newYarnName.trim() || !newWeight || !newColour || !newMaterial) {
+        notifications.show({ title: 'Error', message: 'Must enter all fields', color: 'red' });
         return;
       }
   
@@ -47,6 +60,9 @@ export const AddYarnButton = ({
           .insert({
             name: newYarnName.trim(),
             image: imageUrl,
+            weight: newWeight,
+            colour: newColour,
+            material: newMaterial,
             uid: userId,
           })
           .select()
@@ -58,6 +74,9 @@ export const AddYarnButton = ({
         setModalOpen(false);
         setNewYarnName('');
         setNewYarnImage(null);
+        setNewWeight(null);
+        setNewColour(null);
+        setNewMaterial(null);
   
         notifications.show({ title: 'Success', message: 'Yarn added!', color: 'green' });
       } catch (error) {
@@ -98,6 +117,9 @@ export const AddYarnButton = ({
       setModalOpen(false);
       setNewYarnName('');
       setNewYarnImage(null);
+      setNewWeight(null);
+      setNewColour(null);
+      setNewMaterial(null);
     }}
     title="Add New Yarn"
     centered
@@ -118,14 +140,27 @@ export const AddYarnButton = ({
         styles={{ input: { borderColor: '#000000' } }}
       />
 
-      {/* <TextInput
-        label="Yarn Weight"
-        placeholder="e.g. 4"
-        value={newYarnName}
-        onChange={(e) => setNewYarnName(e.currentTarget.value)}
-        data-autofocus
-        styles={{ input: { borderColor: '#000000' } }}
-      /> */}
+      <NumberInput
+        label="Weight"
+        placeholder="Enter yarn weight"
+        min={1}
+        max={7}
+        onChange={(weight)=>setNewWeight(typeof weight === 'number' ? weight : null)}
+      />
+
+      <Select
+        label="Colour"
+        placeholder="Pick one"
+        data={colourOptions}
+        onChange={(colour)=>setNewColour(colour)}
+      />
+
+      <Select
+        label="Material"
+        placeholder="Pick one"
+        data={materialOptions}
+        onChange={(material)=>setNewMaterial(material)}
+      />
 
       <FileInput
         label="Yarn Image"
@@ -158,5 +193,3 @@ export const AddYarnButton = ({
     </Box>
   )
 }
-
-// const supabase = createClient();
