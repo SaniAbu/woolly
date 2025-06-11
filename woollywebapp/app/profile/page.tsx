@@ -4,9 +4,11 @@ import {useEffect, useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 import type { Profile, User } from "@/app/types/types";
 import {Box, Group, Title, Button, Card, Grid, Select, Stack, Textarea, TextInput, Text, rem} from "@mantine/core";
-import { IconArrowRight } from "@tabler/icons-react";
+import { IconArrowRight, IconUpload } from "@tabler/icons-react";
+import Image from "next/image";
 import router from "next/router";
-import { ScallopBorder } from "../ScallopBorder";
+import { ScallopBorder } from "@/app/components/ScallopBorder";
+import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
 
 
 export default function Profile() {
@@ -17,6 +19,8 @@ export default function Profile() {
   const [profile, setProfile] = useState<Profile | null>(null);
 
   const [editingField, setEditingField] = useState<'username' | 'bio' | null>(null);
+
+  const [imageUpdateId, setImageUpdateId] = useState<string | null>(null);
 
   // User session
   useEffect(() => {
@@ -89,7 +93,48 @@ export default function Profile() {
         <Grid.Col span={4}>
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Stack py="md">
-              <Title order={4}>Your Profile</Title>
+
+              <Group justify="space-between">
+                <Title order={4}>Profile</Title>
+                
+                {/* Profile Icon */}
+                <Box
+                  w={100}
+                  h={100}
+                  bg="#ef5d7e"
+                  style={{
+                    borderRadius: "5%",
+                    overflow: "hidden",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer"
+                  }}
+                  onClick={() => {
+                    setImageUpdateId(profile?.id ?? null)
+                  }}
+                >
+                  {profile?.avatar_url ? (
+                    <Image
+                      src={profile.avatar_url}
+                      alt={profile.username || 'Profile Picture'}
+                      width={100}
+                      height={100}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover"
+                      }}
+                      unoptimized
+                    />
+                  ) : (
+                    <IconUpload size={20} style={{ opacity: 0.5 }} />
+                  )}
+
+
+                  
+                </Box>
+              </Group>
 
               {/* Username Inline Edit */}
               <Box>
@@ -179,6 +224,13 @@ export default function Profile() {
         </Grid.Col>
       </Grid>
     </Box>
+
+    <ProfilePicUpdateModal
+      imageUpdateId={imageUpdateId}
+      setImageUpdateId={setImageUpdateId}
+      profile={profile}
+      setProfile={setProfile}
+    />
 
     </>
   )
