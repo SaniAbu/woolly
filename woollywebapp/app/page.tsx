@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon } from "@mantine/core";
-import { IconPlus, IconUpload, IconArrowRight } from '@tabler/icons-react'; // For success icon
+import { IconPlus, IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { ScallopBorder } from './components/ScallopBorder';
 import { useRouter } from 'next/navigation'
