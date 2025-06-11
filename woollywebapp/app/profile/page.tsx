@@ -3,7 +3,21 @@
 import {useEffect, useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 import type { Profile, User } from "@/app/types/types";
-import {Box, Group, Title, Button, Card, Grid, Select, Stack, Textarea, TextInput, Text, rem} from "@mantine/core";
+import {
+  Box,
+  Group,
+  Title,
+  Button,
+  Card,
+  Grid,
+  Select,
+  Stack,
+  Textarea,
+  TextInput,
+  Text,
+  rem,
+  Autocomplete
+} from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
 import router from "next/router";
 import { ScallopBorder } from "../ScallopBorder";
@@ -84,8 +98,8 @@ export default function Profile() {
         paddingTop: rem(20),
       }}
     >
-      {/* Profile card */}
       <Grid px="xl" >
+        {/* Profile card */}
         <Grid.Col span={4}>
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Stack py="md">
@@ -174,6 +188,18 @@ export default function Profile() {
                   />
                 </Stack>
               </Card>
+            </Stack>
+          </Card>
+        </Grid.Col>
+        {/* Friend List card */}
+        <Grid.Col span={8}>
+          <Card shadow="sm" padding="lg" radius="md" withBorder>
+            <Stack py="md">
+              <Autocomplete
+                label="Your Friends"
+                placeholder="Select to view a profile"
+                data={['Anna', 'Helen', 'Kai', 'Sani']}
+              />
             </Stack>
           </Card>
         </Grid.Col>
