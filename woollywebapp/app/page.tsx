@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, ActionIcon } from "@mantine/core";
-import { IconPlus, IconUpload } from '@tabler/icons-react'; // For success icon
+import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput } from "@mantine/core";
+import { IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { ScallopBorder } from './components/ScallopBorder';
 import { useRouter } from 'next/navigation'
@@ -34,10 +34,6 @@ export default function HomePage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
   const [newProjectImage, setNewProjectImage] = useState<File | null>(null);
-
-  const [addSection, setAddSection] = useState<number | null>(null);
-  const [newSectionName, setNewSectionName] = useState("");
-  const [newSectionRows, setNewSectionRows] = useState<number>(100);
 
   async function fetchSections(usr: User) {
 
@@ -292,20 +288,13 @@ export default function HomePage() {
                       </Stack>
 
                       {/* Add section button */}
-                      <Box mt="sm">
-                        <Group align="center" gap="xs">
+                      <NewSectionModal
+                        project={project}
+                        sections={sections}
+                        setSections={setSections}
+                        user={user}
+                      />
 
-                          <ActionIcon
-                            color="pink"
-                            onClick={() => setAddSection(project.id)}
-                          >
-                            <IconPlus size={32} />
-                          </ActionIcon>
-
-                          <Text fw={500} size="sm">Add new section</Text>
-
-                        </Group>
-                      </Box>
                     </Box>
                   </Group>
                 </Paper>
@@ -343,19 +332,6 @@ export default function HomePage() {
         setNewProjectImage={setNewProjectImage}
         projects={projects}
         setProjects={setProjects}
-        isAdding={isAdding}
-        setIsAdding={setIsAdding}
-        user={user}/>
-
-      <NewSectionModal
-        addSection={addSection}
-        setAddSection={setAddSection}
-        newSectionName={newSectionName}
-        setNewSectionName={setNewSectionName}
-        newSectionRows={newSectionRows}
-        setNewSectionRows={setNewSectionRows}
-        sections={sections}
-        setSections={setSections}
         isAdding={isAdding}
         setIsAdding={setIsAdding}
         user={user}/>
