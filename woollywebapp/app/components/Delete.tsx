@@ -44,7 +44,7 @@ export const Delete = ({
 	deleteYarn: DeleteYarn | null,
 }) => {
   const [deleteId, setDeleteId] = useState<number | null>(null);
-	const [table, setTable] = useState<string>('')
+const [table, setTable] = useState<string>('')
 
 	// Checking that null is mutually exclusive
   if (!([deleteSection, deleteProject, deleteLog, deleteYarn].filter((v) => v !== null).length === 1)) {throw Error}
@@ -89,7 +89,7 @@ export const Delete = ({
 
 	// Delete button component
 	const DeleteButton = () => {
-		const [id, setId] = useState<number>(0) 
+		const [id, setId] = useState<number>(0)
 
 		useEffect(() => {
 			if (isProject) { 
@@ -135,7 +135,7 @@ export const Delete = ({
 	async function deleteElem() {
 
 		// Only delete corresponding sections if isProject
-		if (isProject) {deleteSections()}
+		if (isProject) {await deleteSections()}
 		
 		try {
 			const { error } = await supabase

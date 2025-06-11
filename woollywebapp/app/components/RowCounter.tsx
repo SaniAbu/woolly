@@ -13,14 +13,18 @@ export const RowCounter = ({
 	setSections,
 	projects,
 	setProjects,
-	userid 
+	userid,
+	setFinishModalOpen,
+	setCurrentSection 
 }: {
 	section: Section,
 	sections: Section[],
 	setSections: Dispatch<SetStateAction<Section[]>>,
 	projects: Project[],
 	setProjects: Dispatch<SetStateAction<Project[]>>,
-	userid: string
+	userid: string,
+	setFinishModalOpen: Dispatch<SetStateAction<boolean>>,
+	setCurrentSection: Dispatch<SetStateAction<Section | null>>
 }) => {
   const [editingRows, setEditingRows] = useState<number | null>(null);
   const [tempRows, setTempRows] = useState<number>(0);
@@ -46,7 +50,7 @@ export const RowCounter = ({
 				variant="outline"
 				color="pink"
 				onClick={async () => {
-					await changeCurrRow(section, newCount, sections, setSections, projects, setProjects);
+					await changeCurrRow(section, newCount, sections, setSections, projects, setProjects, setFinishModalOpen, setCurrentSection);
 					logEvent(log, userid, section.pid.toString());
 				}}
 			>
@@ -99,7 +103,7 @@ export const RowCounter = ({
 								setTempRows(Math.min(Math.max(0, val), section.total_rows));
 							}}
 							onBlur={async () => {
-								await changeCurrRow(section, tempRows, sections, setSections, projects, setProjects);
+								await changeCurrRow(section, tempRows, sections, setSections, projects, setProjects, setFinishModalOpen, setCurrentSection);
 								logEvent('project_row_edited', userid, section.pid.toString());
 								setEditingRows(null);
 							}}

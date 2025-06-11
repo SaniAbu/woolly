@@ -3,27 +3,25 @@ import {IconUpload} from "@tabler/icons-react";
 import {notifications} from "@mantine/notifications";
 import {uploadImage} from "@/utils/images/upload";
 import {createClient} from "@/utils/supabase/client";
-import {Dispatch, SetStateAction} from "react";
+import {Dispatch, SetStateAction, useState} from "react";
 import {Project} from "@/app/types/types";
 
 export const ImageUpdateModal = ({
   imageUpdateId,
   setImageUpdateId,
-  updatingImage,
-  setUpdatingImage,
   projects,
   setProjects,
   isAdding,
 } : {
   imageUpdateId: number | null,
   setImageUpdateId: Dispatch<SetStateAction<number | null>>,
-  updatingImage: File | null,
-  setUpdatingImage: Dispatch<SetStateAction<File | null>>,
   projects: Project[],
   setProjects: Dispatch<SetStateAction<Project[]>>,
-  isAdding: boolean,
+  isAdding?: boolean,
 }) => {
   const supabase = createClient();
+
+  const [updatingImage, setUpdatingImage] = useState<File | null>(null);
 
   return (
     <Modal
