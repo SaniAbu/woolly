@@ -3,22 +3,9 @@
 import {useEffect, useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 import type { Profile, User } from "@/app/types/types";
-import {
-  Box,
-  Group,
-  Title,
-  Button,
-  Card,
-  Grid,
-  Select,
-  Stack,
-  Textarea,
-  TextInput,
-  Text,
-  rem,
-  Autocomplete
-} from "@mantine/core";
-import { IconArrowRight, IconUpload  } from "@tabler/icons-react";
+import {Box, Group, Title, Button, Card, Grid, Select, Stack, Textarea, TextInput, Text, rem, Autocomplete} from "@mantine/core";
+import { notifications } from '@mantine/notifications';
+import { IconArrowRight, IconUpload } from "@tabler/icons-react";
 import Image from "next/image";
 import router from "next/router";
 import { ScallopBorder } from "@/app/components/ScallopBorder";
@@ -200,8 +187,40 @@ export default function Profile() {
                       setProfile((prev) => prev ? { ...prev, username: value } : prev);
                     }}
                     onBlur={async () => {
-                      setEditingField(null);
                       if (!user || !profile) return;
+
+                      // Check if username already exists
+                      const { data: existing, error } = await supabase
+                        .from('profiles')
+                        .select('id')
+                        .eq('username', profile.username)
+                        .neq('id', user.id)
+                        .single();
+
+                      if (error) {
+                        console.error('Error checking username:', error);
+                        notifications.show({
+                          title: "Error",
+                          message: "Failed to check username availability.",
+                          color: "red"
+                        });
+                        return;
+                      }
+
+                      if (existing) {
+                        notifications.show({
+                          title: "Username Taken",
+                          message: "This username is already taken. Please choose another.",
+                          color: "red",
+                          styles: () => ({
+                            root: { top: 20, left: 20, right: 'auto', bottom: 'auto', position: 'fixed' }
+                          })
+                        });
+                        return;
+                      } else {
+                        setEditingField(null);
+                      }
+
                       await supabase.from('profiles').update({ username: profile.username }).eq('id', user.id);
                     }}
                   />
