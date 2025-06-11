@@ -31,8 +31,9 @@ export default function Profile() {
 
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  //const [profiles, setProfiles] = useState<Profile[]>([]);
-  //const [isSearching, setIsSearching] = useState<boolean>(false);
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [usernames, setUsernames] = useState<string[]>([]);
+  //const [friends, setFriends] = useState<Profile[]>([]);
 
   const [editingField, setEditingField] = useState<'username' | 'bio' | null>(null);
 
@@ -65,7 +66,7 @@ export default function Profile() {
   }, [supabase.auth, user?.id]);
 
 
-  /*useEffect(() => {
+  useEffect(() => {
     async function fetchProfiles() {
       if (!user?.id) return
 
@@ -82,7 +83,22 @@ export default function Profile() {
     }
 
     fetchProfiles();
-  }, [isSearching, user?.id]);*/
+
+    setUsernames(profiles.map((profile) => profile.username ).filter((friend) => friend != null && profile?.username != friend));
+
+  }, [profile?.username, profiles, user?.id]);
+
+  async function newFriend(friend_id: string) {
+    if (!user?.id) return
+
+    const supabase = createClient();
+    const {} = await supabase
+      .from('friends')
+      .insert({
+        src_id: profile?.username,
+        dst_it: friend_id,
+      })
+  }
 
   return (
     <>
@@ -265,9 +281,8 @@ export default function Profile() {
               <Autocomplete
                 label="Find Friends"
                 placeholder="Select to view a profile"
-                data={
-                  []
-                }
+                data={usernames}
+                onOptionSubmit={(friend) => newFriend(friend)}
               />
             </Stack>
           </Card>
