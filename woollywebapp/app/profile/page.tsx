@@ -18,9 +18,8 @@ export default function Profile() {
 
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [profiles, setProfiles] = useState<Profile[]>([]);
   const [usernames, setUsernames] = useState<string[]>([]);
-  //const [friends, setFriends] = useState<Profile[]>([]);
+  const [friends, setFriends] = useState<Profile[]>([]);
 
   const [editingField, setEditingField] = useState<'username' | 'bio' | null>(null);
 
@@ -54,38 +53,70 @@ export default function Profile() {
 
 
   useEffect(() => {
-    async function fetchProfiles() {
+    async function fetchUsernames() {
       if (!user?.id) return
 
       const supabase = createClient();
       const {data, error} = await supabase
         .from('profiles')
-        .select('id, updated_at, username, avatar_url, bio, knitter, crocheter')
+        .select('username');
 
       if (error) {
         console.error('Error:', error);
       } else {
-        setProfiles(data);
+        setUsernames(
+          data?.map((user) => user.username)
+          .filter((friend) => friend != null && profile?.username != friend));
       }
     }
 
-    fetchProfiles();
+    fetchUsernames();
 
-    setUsernames(profiles.map((profile) => profile.username ).filter((friend) => friend != null && profile?.username != friend));
+  }, [profile?.username, user?.id]);
 
-  }, [profile?.username, profiles, user?.id]);
-
-  async function newFriend(friend_id: string) {
+  async function newFriend(friend_username: string) {
     if (!user?.id) return
+
+    console.log(user?.id);
+    console.log(await getIDFromUsername(friend_username));
+    const dst_id = await getIDFromUsername(friend_username);
+    if (!dst_id) return
 
     const supabase = createClient();
     const {} = await supabase
       .from('friends')
       .insert({
-        src_id: profile?.username,
-        dst_it: friend_id,
-      })
+        src_id: user?.id,
+        dst_id: dst_id.id,
+      });
   }
+
+  async function getIDFromUsername(username: string) {
+    const supabase = createClient();
+    const {data} = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('username', username)
+      .single();
+
+    return data;
+  }
+
+  useEffect(() => {
+    async function fetchFriends() {
+      if (!user?.id) return
+
+      const supabase = await createClient();
+      const {data, error} = await supabase.rpc(
+        'get_friends', {src_id: user?.id})
+
+      if (error) throw error;
+
+      setFriends(data);
+    }
+
+    fetchFriends();
+  }, [user?.id]);
 
   return (
     <>
@@ -298,11 +329,34 @@ export default function Profile() {
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Stack py="md">
               <Autocomplete
-                label="Find Friends"
+                label="Find Friends:"
                 placeholder="Select to view a profile"
                 data={usernames}
-                onOptionSubmit={(friend) => newFriend(friend)}
+                limit={5}
+                onOptionSubmit={
+                (friend) => newFriend(friend)
+                }
               />
+              <Text
+                fw={500}
+                style={{ fontFamily: "sans-serif" }}>
+                My Friends:
+              </Text>
+              {friends
+                .map((friend) => (
+                  <Card
+                    key={friend.id}
+                    shadow="sm"
+                    padding="lg"
+                    radius="md"
+                    withBorder>
+                    <Text
+                      fw={500}
+                      style={{ fontFamily: "sans-serif" }}
+                    >{friend.username}</Text>
+                  </Card>
+                ))
+              }
             </Stack>
           </Card>
         </Grid.Col>
