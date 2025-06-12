@@ -108,11 +108,13 @@ export default function Profile() {
 
       const supabase = await createClient();
       const {data, error} = await supabase.rpc(
-        'get_friends', {src_id: user?.id})
+        'get_friends', {input_id: user?.id})
 
-      if (error) throw error;
-
-      setFriends(data);
+      if (error) {
+        console.error('Error fetching friends:', error);
+      } else {
+        setFriends(data);
+      }
     }
 
     fetchFriends();
@@ -345,15 +347,39 @@ export default function Profile() {
               {friends
                 .map((friend) => (
                   <Card
-                    key={friend.id}
+                    key={friend.username}
                     shadow="sm"
                     padding="lg"
                     radius="md"
                     withBorder>
-                    <Text
-                      fw={500}
-                      style={{ fontFamily: "sans-serif" }}
-                    >{friend.username}</Text>
+                    <Group>
+                      {friend.avatar_url ? (
+                        <Image
+                          src={friend.avatar_url}
+                          alt={friend.username || 'Profile Picture'}
+                          width={100}
+                          height={100}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover"
+                          }}
+                          unoptimized
+                        />
+                      ) : (
+                        <IconUpload size={20} style={{ opacity: 0.5 }} />
+                      )}
+                      <Stack>
+                        <Text
+                          fw={500}
+                          style={{ fontFamily: "sans-serif" }}
+                        >{friend.username}</Text>
+                        <Text
+                          fw={500}
+                          style={{ fontFamily: "sans-serif" }}
+                        >{friend.bio}</Text>
+                      </Stack>
+                    </Group>
                   </Card>
                 ))
               }
