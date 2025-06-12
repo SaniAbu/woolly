@@ -4,11 +4,21 @@ import { createClient } from '@/utils/supabase/client';
 import { Box, SimpleGrid, Group, Text, rem } from '@mantine/core';
 import { AddYarnButton } from '@/app/yarn-tracker/components/AddYarnButton';
 import { useRouter } from 'next/navigation';
-import { Yarn } from '../types/types';
+import { Yarn, Colour, Material } from '../types/types';
 import { YarnCard } from './components/YarnCard';
 import { ScallopBorder } from '../components/ScallopBorder';
 
 const supabase = createClient();
+
+export const colourOptions = Object.values(Colour).map(colour => ({
+  value: colour,
+  label: colour
+}));
+
+export const materialOptions = Object.values(Material).map(material => ({
+  value: material,
+  label: material
+}));
 
 export default function YarnPage() {
   const router = useRouter();
