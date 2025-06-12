@@ -5,8 +5,7 @@ import { Box, Button, Modal, Stack, TextInput, FileInput, Select, NumberInput } 
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { uploadImage } from '@/utils/images/upload';
-import { Yarn } from '@/app/types/types';
-import { colourOptions, materialOptions } from "../page";
+import { Yarn, Colour, Material } from '@/app/types/types';
 
 const supabase = createClient();
 
@@ -27,15 +26,15 @@ export const AddYarnButton = ({
   const [newMaterial, setNewMaterial] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
 
-  // const colourOptions = Object.values(Colour).map(colour => ({
-  //   value: colour,
-  //   label: colour
-  // }));
+  const colourOptions = Object.values(Colour).map(colour => ({
+    value: colour,
+    label: colour
+  }));
 
-  // const materialOptions = Object.values(Material).map(material => ({
-  //   value: material,
-  //   label: material
-  // }));
+  const materialOptions = Object.values(Material).map(material => ({
+    value: material,
+    label: material
+  }));
   
   const handleAddYarn = async () => {
       if (!newYarnName.trim() || !newWeight || !newColour || !newMaterial) {

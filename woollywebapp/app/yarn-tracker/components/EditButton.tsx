@@ -6,9 +6,18 @@ import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { uploadImage } from '@/utils/images/upload';
 import { Yarn, Colour, Material } from '@/app/types/types';
-import { colourOptions, materialOptions } from "../page";
 
 const supabase = createClient();
+
+const colourOptions = Object.values(Colour).map(colour => ({
+  value: colour,
+  label: colour
+}));
+
+const materialOptions = Object.values(Material).map(material => ({
+  value: material,
+  label: material
+}));
 
 export const EditButton = ({
   yarn,
