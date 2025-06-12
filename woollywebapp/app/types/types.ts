@@ -30,6 +30,38 @@ export interface Log {
   description: string;
 }
 
+// For yarn-tracker
+export interface Yarn {
+  id: number;
+  name: string;
+  image: string | null;
+  weight: number;
+  colour: Colour;
+  material: Material;
+  created_at: string;
+  uid: string;
+}
+
+export enum Colour {
+  Red = 'Red',
+  Orange = 'Orange',
+  Yellow = 'Yellow',
+  Green = 'Green',
+  Blue = 'Blue',
+  Purple = 'Purple',
+  White = 'White',
+  Black = 'Black',
+  Grey = 'Grey',
+  Pink = 'Pink',
+  Brown = 'Brown'
+}
+
+export enum Material {
+  Acrylic = 'Acrylic',
+  Cotton = 'Cotton',
+  Wool = 'Wool'
+}
+
 export interface Profile {
   id: string;
   updated_at: string;

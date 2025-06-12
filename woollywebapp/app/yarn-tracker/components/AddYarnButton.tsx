@@ -1,0 +1,195 @@
+'use client';
+import { useState, Dispatch, SetStateAction} from "react";
+import { createClient } from '@/utils/supabase/client';
+import { Box, Button, Modal, Stack, TextInput, FileInput, Select, NumberInput } from '@mantine/core';
+import { IconUpload } from '@tabler/icons-react';
+import { notifications } from '@mantine/notifications';
+import { uploadImage } from '@/utils/images/upload';
+import { Yarn, Colour, Material } from '@/app/types/types';
+
+const supabase = createClient();
+
+export const AddYarnButton = ({
+  yarns,
+  setYarns,
+  userId
+}: {
+  yarns: Yarn[],
+  setYarns: Dispatch<SetStateAction<Yarn[]>>,
+  userId: string
+}) => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [newYarnName, setNewYarnName] = useState('');
+  const [newYarnImage, setNewYarnImage] = useState<File | null>(null);
+  const [newWeight, setNewWeight] = useState<number | null>(null);
+  const [newColour, setNewColour] = useState<string | null>(null);
+  const [newMaterial, setNewMaterial] = useState<string | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
+
+  const colourOptions = Object.values(Colour).map(colour => ({
+    value: colour,
+    label: colour
+  }));
+
+  const materialOptions = Object.values(Material).map(material => ({
+    value: material,
+    label: material
+  }));
+  
+  const handleAddYarn = async () => {
+      if (!newYarnName.trim() || !newWeight || !newColour || !newMaterial) {
+        notifications.show({ title: 'Error', message: 'Must enter all fields', color: 'red' });
+        return;
+      }
+  
+      if (!userId) {
+        notifications.show({ title: 'Error', message: 'You must be logged in', color: 'red' });
+        return;
+      }
+  
+      setIsAdding(true);
+  
+      try {
+        let imageUrl = null;
+        if (newYarnImage) {
+          imageUrl = await uploadImage(newYarnImage, 'yarn');
+        }
+  
+        const { data: newYarn, error } = await supabase
+          .from('yarn')
+          .insert({
+            name: newYarnName.trim(),
+            image: imageUrl,
+            weight: newWeight,
+            colour: newColour,
+            material: newMaterial,
+            uid: userId,
+          })
+          .select()
+          .single();
+  
+        if (error) throw error;
+        if (newYarn) setYarns([newYarn, ...yarns]);
+  
+        setModalOpen(false);
+        setNewYarnName('');
+        setNewYarnImage(null);
+        setNewWeight(null);
+        setNewColour(null);
+        setNewMaterial(null);
+  
+        notifications.show({ title: 'Success', message: 'Yarn added!', color: 'green' });
+      } catch (error) {
+        console.error(error);
+        notifications.show({ title: 'Error', message: 'Could not add yarn', color: 'red' });
+      } finally {
+        setIsAdding(false);
+      }
+    };
+  
+  return (
+    <Box>
+
+    {/* Add Yarn Floating Button */}
+    <Button
+      size="xl"
+      radius="xl"
+      style={{
+        position: 'fixed',
+        bottom: '20px',
+        right: '20px',
+        width: '100px',
+        height: '100px',
+        backgroundColor: '#ef5d7e',
+        border: '2px solid black',
+        fontSize: '48px',
+        zIndex: 999,
+      }}
+      onClick={() => setModalOpen(true)}
+    >
+    +
+    </Button>
+
+    {/* Add Yarn Modal */}
+    <Modal
+    opened={modalOpen}
+    onClose={() => {
+      setModalOpen(false);
+      setNewYarnName('');
+      setNewYarnImage(null);
+      setNewWeight(null);
+      setNewColour(null);
+      setNewMaterial(null);
+    }}
+    title="Add New Yarn"
+    centered
+    styles={{
+      content: {
+        border: '1px solid black',
+        borderRadius: '12px',
+      },
+    }}
+    >
+    <Stack gap="md">
+      <TextInput
+        label="Yarn Name"
+        placeholder="e.g. Cotton Candy Pink"
+        value={newYarnName}
+        onChange={(e) => setNewYarnName(e.currentTarget.value)}
+        data-autofocus
+        styles={{ input: { borderColor: '#000000' } }}
+      />
+
+      <NumberInput
+        label="Weight"
+        placeholder="Enter yarn weight"
+        min={1}
+        max={7}
+        onChange={(weight)=>setNewWeight(typeof weight === 'number' ? weight : null)}
+      />
+
+      <Select
+        label="Colour"
+        placeholder="Pick one"
+        data={colourOptions}
+        onChange={(colour)=>setNewColour(colour)}
+      />
+
+      <Select
+        label="Material"
+        placeholder="Pick one"
+        data={materialOptions}
+        onChange={(material)=>setNewMaterial(material)}
+      />
+
+      <FileInput
+        label="Yarn Image"
+        placeholder="Upload an image"
+        accept="image/*"
+        value={newYarnImage}
+        onChange={setNewYarnImage}
+        leftSection={<IconUpload size={16} />}
+        styles={{
+          input: {
+            borderColor: '#ef5d7e',
+            borderStyle: 'dashed',
+          },
+        }}
+      />
+      
+      <Button
+        fullWidth
+        onClick={handleAddYarn}
+        loading={isAdding}
+        style={{
+          backgroundColor: '#ef5d7e',
+          border: '1px solid black',
+        }}
+      >
+        Add Yarn
+      </Button>
+    </Stack>
+    </Modal>
+    </Box>
+  )
+}

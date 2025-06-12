@@ -84,6 +84,7 @@ export const RowCounter = ({
 					}}
 					deleteProject={null}
 					deleteLog={null}
+					deleteYarn={null}
 				/>
 
 				{/* Increment and edit rows bit */}
