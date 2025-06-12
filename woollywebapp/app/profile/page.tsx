@@ -66,13 +66,16 @@ export default function Profile() {
       } else {
         setUsernames(
           data?.map((user) => user.username)
-          .filter((friend) => friend != null && profile?.username != friend));
+          .filter((friend) =>
+            friend != null
+            && profile?.username != friend
+            && !friends.map((f) => f.username).includes(friend)));
       }
     }
 
     fetchUsernames();
 
-  }, [profile?.username, user?.id]);
+  }, [friends, profile?.username, user?.id]);
 
   async function newFriend(friend_username: string) {
     if (!user?.id) return
