@@ -269,7 +269,6 @@ const [currentSection, setCurrentSection] = useState<Section | null>(null);
                               setProjects
                             }}
                             deleteLog={null}
-                            deleteYarn={null}
                           />
 
                         </Group>
