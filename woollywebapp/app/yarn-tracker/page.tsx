@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Box, SimpleGrid, Group, Text, rem } from '@mantine/core';
+import { Box, SimpleGrid } from '@mantine/core';
 import { AddYarnButton } from '@/app/yarn-tracker/components/AddYarnButton';
 import { useRouter } from 'next/navigation';
 import { Yarn, Colour, Material } from '../types/types';
 import { YarnCard } from './components/YarnCard';
-import { ScallopBorder } from '../components/ScallopBorder';
+import { MyYarnHeader } from './components/MyYarnHeader';
 
 const supabase = createClient();
 
@@ -23,6 +23,7 @@ export const materialOptions = Object.values(Material).map(material => ({
 export default function YarnPage() {
   const router = useRouter();
   const [yarns, setYarns] = useState<Yarn[]>([]);
+  // const [filteredYarns, setFilteredYarns] = useState<Yarn[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -43,7 +44,10 @@ export default function YarnPage() {
         .order('created_at', { ascending: false });
 
       if (error) console.error('Fetch error:', error);
-      else setYarns(data ?? []);
+      else {
+        setYarns(data ?? [])
+        // setFilteredYarns(data ?? [])
+      };
     };
 
     fetchUserAndYarn();
@@ -61,24 +65,7 @@ export default function YarnPage() {
         flexDirection: "column"
       }}
     >
-
-      {/* Pink Scalloped Header */}
-      <Box bg="#ef5d7e" style={{ position: "relative" }}>
-
-        <Box style={{paddingBottom: rem(30)}}> {/* Adds padding to the bottom of the header */}
-          <Group justify="space-between" align="center" px="md" py="xl">
-            {/* Header Content */}
-            <Box px="md" py="xl">
-              <Text fw={700} size="xl" style={{ fontFamily: "sans-serif"}}>
-                My Yarn
-              </Text>
-            </Box>
-
-          </Group>
-        </Box>
-
-        <ScallopBorder color="#f5f2eb" flip />
-      </Box>
+      <MyYarnHeader/>
 
       {/* Yarn cards */}
       <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="lg" p='xl'>

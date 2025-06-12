@@ -1,6 +1,5 @@
 'use client';
-import { Box } from '@mantine/core';
-import { IconUpload } from '@tabler/icons-react';
+import { Box, Image } from '@mantine/core';
 import { Yarn } from '@/app/types/types';
 
 
@@ -12,35 +11,9 @@ export const YarnIcon = ({
   
   return (
     <Box>
-      
-      {/* Yarn Icon! */}
-      <Box
-        w={100}
-        h={100}
-        bg="#ef5d7e"
-        style={{
-          borderRadius: "5%",
-          overflow: "hidden",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        {yarn.image ? (
-          <img
-            src={yarn.image}
-            alt={yarn.name}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover"
-            }}
-          />
-        ) : (
-          <IconUpload size={20} style={{ opacity: 0.5 }} />
-        )}
-      </Box>
-
+      {yarn.image && (
+        <Image src={yarn.image} alt={yarn.name} height={150} radius="md" />
+      )}
     </Box>
   )
 }
