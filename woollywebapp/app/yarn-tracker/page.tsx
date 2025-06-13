@@ -1,18 +1,21 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Box, SimpleGrid } from '@mantine/core';
 import { AddYarnButton } from '@/app/yarn-tracker/components/AddYarnButton';
 import { useRouter } from 'next/navigation';
 import { Yarn } from '../types/types';
 import { YarnCard } from './components/YarnCard';
+import { MyYarnHeader } from './components/MyYarnHeader';
 
 const supabase = createClient();
 
 export default function YarnPage() {
   const router = useRouter();
   const [yarns, setYarns] = useState<Yarn[]>([]);
+  // const [filteredYarns, setFilteredYarns] = useState<Yarn[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchUserAndYarn = async () => {
@@ -31,20 +34,36 @@ export default function YarnPage() {
         .order('created_at', { ascending: false });
 
       if (error) console.error('Fetch error:', error);
-      else setYarns(data ?? []);
+      else {
+        setYarns(data ?? [])
+        // setFilteredYarns(data ?? [])
+      };
     };
 
     fetchUserAndYarn();
   }, []);
 
   return (
-    <Box p="md">
-      <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="lg">
+    <Box
+      bg="#f5f2eb"
+      pos="relative"
+      ref={containerRef}
+      style={{
+        minHeight: "100vh",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column"
+      }}
+    >
+      <MyYarnHeader/>
+
+      {/* Yarn cards */}
+      <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="lg" p='xl'>
         {yarns.map((yarn) => (
-          <YarnCard key={yarn.id}  yarn={yarn} yarns={yarns} setYarns={setYarns}/>
+          <YarnCard key={yarn.id} yarn={yarn} yarns={yarns} setYarns={setYarns}/>
         ))}
       </SimpleGrid>
-
+      
       <AddYarnButton
         yarns={yarns}
         setYarns={setYarns}

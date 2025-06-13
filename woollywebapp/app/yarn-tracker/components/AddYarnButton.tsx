@@ -52,7 +52,16 @@ export const AddYarnButton = ({
       try {
         let imageUrl = null;
         if (newYarnImage) {
-          imageUrl = await uploadImage(newYarnImage, 'yarn');
+          try {
+            imageUrl = await uploadImage(newYarnImage, 'yarn');
+          } catch (uploadError) {
+            console.error("Image upload error:", uploadError);
+            notifications.show({
+              title: "Error",
+              message: "Failed to upload image. Creating log without image.",
+              color: "red",
+            });
+          }
         }
   
         const { data: newYarn, error } = await supabase
@@ -143,7 +152,7 @@ export const AddYarnButton = ({
       <NumberInput
         label="Weight"
         placeholder="Enter yarn weight"
-        min={1}
+        min={0}
         max={7}
         onChange={(weight)=>setNewWeight(typeof weight === 'number' ? weight : null)}
       />
