@@ -388,32 +388,44 @@ export default function Profile() {
                     radius="md"
                     withBorder>
                     <Group>
-                      {friend.avatar_url ? (
-                        <Image
-                          src={friend.avatar_url}
-                          alt={friend.username || 'Profile Picture'}
-                          width={50}
-                          height={50}
-                          style={{
-                            objectFit: "cover"
-                          }}
-                        />
-                      ) : (
-                        <IconUpload size={20} style={{ opacity: 0.5 }} />
-                      )}
+                      <Box
+                        w={100}
+                        h={100}
+                        bg="#ef5d7e"
+                        style={{
+                          borderRadius: "5%",
+                          overflow: "hidden",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}>
+                        {friend.avatar_url ? (
+                          <Image
+                            src={friend.avatar_url}
+                            alt={friend.username || 'Profile Picture'}
+                            width={50}
+                            height={50}
+                            style={{
+                              objectFit: "cover",
+                            }}
+                          />
+                        ) : (
+                          <IconUpload size={20} style={{ opacity: 0.5 }} />
+                        )}
+                      </Box>
+                      <Text
+                        fw={500}
+                        style={{ fontFamily: "sans-serif" }}
+                      >
+                        {friend.username}
+                      </Text>
+                      <Text
+                        fw={500}
+                        style={{ fontFamily: "sans-serif" }}
+                      >
+                        {friend.bio}
+                      </Text>
                       <Stack>
-                        <Text
-                          fw={500}
-                          style={{ fontFamily: "sans-serif" }}
-                        >
-                          {friend.username}
-                        </Text>
-                        <Text
-                          fw={500}
-                          style={{ fontFamily: "sans-serif" }}
-                        >
-                          {friend.bio}
-                        </Text>
                         {/* Yarn stash */}
                         <Group>
                           <Text>
