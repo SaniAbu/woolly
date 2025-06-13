@@ -2,7 +2,7 @@
 
 import {useEffect, useState} from "react";
 import {createClient} from "@/utils/supabase/client";
-import type {Profile, User, Yarn} from "@/app/types/types";
+import type {Profile, Project, User, Yarn} from "@/app/types/types";
 import {Box, Group, Title, Button, Card, Grid, Select, Stack, Textarea, TextInput, Text, rem, Autocomplete, Image} from "@mantine/core";
 //import { notifications } from '@mantine/notifications';
 import { IconArrowRight, IconUpload } from "@tabler/icons-react";
@@ -20,6 +20,7 @@ export default function Profile() {
   const [usernames, setUsernames] = useState<string[]>([]);
   const [friends, setFriends] = useState<Profile[]>([]);
   const [yarns, setYarns] = useState<Yarn[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
 
   const [editingField, setEditingField] = useState<'username' | 'bio' | null>(null);
 
@@ -119,6 +120,20 @@ export default function Profile() {
     }
   }
 
+  async function fetchProjects() {
+    const supabase = await createClient();
+    const {data, error} = await supabase
+      .from('projects')
+      .select('id, name, created_at, image, uid, is_finished')
+      .eq('is_finished', true);
+
+    if (error) {
+      console.error('Error fetching yarn:', error);
+    } else {
+      setProjects(data);
+    }
+  }
+
   async function fetchFriends() {
     if (!user?.id) return
 
@@ -133,6 +148,7 @@ export default function Profile() {
     }
 
     await fetchYarn();
+    await fetchProjects();
   }
 
   useEffect(() => {
@@ -398,13 +414,22 @@ export default function Profile() {
                         >
                           {friend.bio}
                         </Text>
+                        {/* Yarn stash */}
                         <Group>
-                          {/* Yarn stash */}
                           <Text>
                             Yarn Stash:
                           </Text>
                           {yarns.filter((y) => y.uid == friend.id).map((yarn) =>(
-                            <Card key={yarn.id}>
+                            <Card
+                              key={yarn.id}
+                              shadow="sm"
+                              padding="lg"
+                              radius="md"
+                              withBorder
+                              style={{
+                                borderRadius: rem(12),
+                                backgroundColor: '#fff',
+                              }}>
                               <Group>
                                 <Stack>
                                   <Text>{yarn.name}</Text>
@@ -425,9 +450,60 @@ export default function Profile() {
                                       maxHeight: "150px"
                                     }}
                                   />
-
                                 )}
                               </Group>
+                            </Card>
+                          ))}
+                        </Group>
+                        {/* Gallery */}
+                        <Group>
+                          <Text>
+                            Gallery:
+                          </Text>
+                          {projects.filter((p) => p.uid == friend.id).map((project) =>(
+                            <Card
+                              key={project.id}
+                              shadow="sm"
+                              padding="lg"
+                              radius="md"
+                              withBorder
+                              style={{
+                                borderRadius: rem(12),
+                                backgroundColor: '#fff',
+                              }}
+                            >
+                              <Text fw={600} size="md" mb="sm">
+                                {project.name}
+                              </Text>
+                              <Box
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'center',
+                                  alignItems: 'center',
+                                  height: 150,
+                                  marginBottom: rem(12),
+                                  background: '#f8f8f8',
+                                  borderRadius: rem(8),
+                                  overflow: 'hidden',
+                                }}
+                              >
+                                {project.image ? (
+                                  <Image
+                                    src={project.image}
+                                    alt={project.name}
+                                    radius="md"
+                                    width={150}
+                                    height={150}
+                                    style={{
+                                      objectFit: "cover",
+                                      maxWidth: "150px",
+                                      maxHeight: "150px"
+                                    }}
+                                  />
+                                ) : (
+                                  <IconUpload size={48} style={{ opacity: 0.5 }} />
+                                )}
+                              </Box>
                             </Card>
                           ))}
                         </Group>
