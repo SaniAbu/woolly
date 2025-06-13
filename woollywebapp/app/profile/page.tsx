@@ -51,30 +51,28 @@ export default function Profile() {
     return () => subscription.unsubscribe();
   }, [supabase.auth, user?.id]);
 
+  async function fetchUsernames() {
+    if (!user?.id) return
 
-  useEffect(() => {
-    async function fetchUsernames() {
-      if (!user?.id) return
+    const supabase = createClient();
+    const {data, error} = await supabase
+      .from('profiles')
+      .select('username');
 
-      const supabase = createClient();
-      const {data, error} = await supabase
-        .from('profiles')
-        .select('username');
-
-      if (error) {
-        console.error('Error:', error);
-      } else {
-        setUsernames(
-          data?.map((user) => user.username)
+    if (error) {
+      console.error('Error:', error);
+    } else {
+      setUsernames(
+        data?.map((user) => user.username)
           .filter((friend) =>
             friend != null
             && profile?.username != friend
             && !friends.map((f) => f.username).includes(friend)));
-      }
     }
+  }
 
+  useEffect(() => {
     fetchUsernames();
-
   }, [friends, profile?.username, user?.id]);
 
   async function newFriend(friend_username: string) {
@@ -92,6 +90,9 @@ export default function Profile() {
         src_id: user?.id,
         dst_id: dst_id.id,
       });
+
+    await fetchUsernames();
+    await fetchFriends();
   }
 
   async function getIDFromUsername(username: string) {
@@ -105,21 +106,21 @@ export default function Profile() {
     return data;
   }
 
-  useEffect(() => {
-    async function fetchFriends() {
-      if (!user?.id) return
+  async function fetchFriends() {
+    if (!user?.id) return
 
-      const supabase = await createClient();
-      const {data, error} = await supabase.rpc(
-        'get_friends', {input_id: user?.id})
+    const supabase = await createClient();
+    const {data, error} = await supabase.rpc(
+      'get_friends', {input_id: user?.id})
 
-      if (error) {
-        console.error('Error fetching friends:', error);
-      } else {
-        setFriends(data);
-      }
+    if (error) {
+      console.error('Error fetching friends:', error);
+    } else {
+      setFriends(data);
     }
+  }
 
+  useEffect(() => {
     fetchFriends();
   }, [user?.id]);
 
