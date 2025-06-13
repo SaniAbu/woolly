@@ -3,7 +3,23 @@
 import {useEffect, useState} from "react";
 import {createClient} from "@/utils/supabase/client";
 import type {Profile, Project, User, Yarn} from "@/app/types/types";
-import {Box, Group, Title, Button, Card, Grid, Select, Stack, Textarea, TextInput, Text, rem, Autocomplete, Image} from "@mantine/core";
+import {
+  Box,
+  Group,
+  Title,
+  Button,
+  Card,
+  Grid,
+  Select,
+  Stack,
+  Textarea,
+  TextInput,
+  Text,
+  rem,
+  Autocomplete,
+  Image,
+  Badge
+} from "@mantine/core";
 //import { notifications } from '@mantine/notifications';
 import { IconArrowRight, IconUpload } from "@tabler/icons-react";
 import router from "next/router";
@@ -425,6 +441,22 @@ export default function Profile() {
                       >
                         {friend.bio}
                       </Text>
+                      {friend.knitter ? (friend.crocheter ? (
+                        <Badge
+                          color={"grape"}>
+                          Knitter + Crocheter
+                        </Badge>
+                      ) : (
+                        <Badge
+                          color={"indigo"}>
+                          Knitter
+                        </Badge>
+                      )) : (
+                        <Badge
+                          color={"red"}>
+                          Crocheter
+                        </Badge>
+                      )}
                       <Stack>
                         {/* Yarn stash */}
                         <Group>
