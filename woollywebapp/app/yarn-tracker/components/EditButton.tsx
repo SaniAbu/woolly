@@ -137,7 +137,7 @@ export const EditButton = ({
             value={weight}
             min={0}
             max={7}
-            onChange={(weight)=>setWeight(typeof weight === 'number' ? weight : null)}
+            onChange={(weight)=>setWeight(typeof weight === 'number' ? weight : 0)}
           />
 
           <Select
@@ -145,7 +145,7 @@ export const EditButton = ({
             placeholder="Pick one"
             value={colour}
             data={colourOptions}
-            onChange={(colour)=>setColour(colour)}
+            onChange={(colour)=>setColour(typeof colour === 'string' ? colour as Colour : Colour.Red)}
           />
 
           <Select
@@ -153,7 +153,7 @@ export const EditButton = ({
             placeholder="Pick one"
             value={material}
             data={materialOptions}
-            onChange={(material)=>setMaterial(material)}
+            onChange={(material)=>setMaterial(typeof material === 'string' ? material as Material : Material.Acrylic)}
           />
 
           <FileInput
