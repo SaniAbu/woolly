@@ -2,11 +2,10 @@
 
 import {useEffect, useState} from "react";
 import {createClient} from "@/utils/supabase/client";
-import type { Profile, User } from "@/app/types/types";
-import {Box, Group, Title, Button, Card, Grid, Select, Stack, Textarea, TextInput, Text, rem, Autocomplete} from "@mantine/core";
+import type {Profile, User, Yarn} from "@/app/types/types";
+import {Box, Group, Title, Button, Card, Grid, Select, Stack, Textarea, TextInput, Text, rem, Autocomplete, Image} from "@mantine/core";
 //import { notifications } from '@mantine/notifications';
 import { IconArrowRight, IconUpload } from "@tabler/icons-react";
-import Image from "next/image";
 import router from "next/router";
 import { ScallopBorder } from "@/app/components/ScallopBorder";
 import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
@@ -20,6 +19,7 @@ export default function Profile() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [usernames, setUsernames] = useState<string[]>([]);
   const [friends, setFriends] = useState<Profile[]>([]);
+  const [yarns, setYarns] = useState<Yarn[]>([]);
 
   const [editingField, setEditingField] = useState<'username' | 'bio' | null>(null);
 
@@ -106,18 +106,33 @@ export default function Profile() {
     return data;
   }
 
+  async function fetchYarn() {
+    const supabase = await createClient();
+    const {data, error} = await supabase
+      .from('yarn')
+      .select('id, created_at, name, image, uid, weight, colour, material')
+
+    if (error) {
+      console.error('Error fetching yarn:', error);
+    } else {
+      setYarns(data);
+    }
+  }
+
   async function fetchFriends() {
     if (!user?.id) return
 
     const supabase = await createClient();
     const {data, error} = await supabase.rpc(
-      'get_friends', {input_id: user?.id})
+      'get_friends', {input_id: user?.id});
 
     if (error) {
       console.error('Error fetching friends:', error);
     } else {
       setFriends(data);
     }
+
+    await fetchYarn();
   }
 
   useEffect(() => {
@@ -201,7 +216,6 @@ export default function Profile() {
                         height: "100%",
                         objectFit: "cover"
                       }}
-                      unoptimized
                     />
                   ) : (
                     <IconUpload size={20} style={{ opacity: 0.5 }} />
@@ -367,7 +381,6 @@ export default function Profile() {
                           style={{
                             objectFit: "cover"
                           }}
-                          unoptimized
                         />
                       ) : (
                         <IconUpload size={20} style={{ opacity: 0.5 }} />
@@ -376,11 +389,48 @@ export default function Profile() {
                         <Text
                           fw={500}
                           style={{ fontFamily: "sans-serif" }}
-                        >{friend.username}</Text>
+                        >
+                          {friend.username}
+                        </Text>
                         <Text
                           fw={500}
                           style={{ fontFamily: "sans-serif" }}
-                        >{friend.bio}</Text>
+                        >
+                          {friend.bio}
+                        </Text>
+                        <Group>
+                          {/* Yarn stash */}
+                          <Text>
+                            Yarn Stash:
+                          </Text>
+                          {yarns.filter((y) => y.uid == friend.id).map((yarn) =>(
+                            <Card key={yarn.id}>
+                              <Group>
+                                <Stack>
+                                  <Text>{yarn.name}</Text>
+                                  <Text>{yarn.weight}</Text>
+                                  <Text>{yarn.colour}</Text>
+                                  <Text>{yarn.material}</Text>
+                                </Stack>
+                                {yarn.image && (
+                                  <Image
+                                    src={yarn.image}
+                                    alt={yarn.name}
+                                    radius="md"
+                                    width={150}
+                                    height={150}
+                                    style={{
+                                      objectFit: "cover",
+                                      maxWidth: "150px",
+                                      maxHeight: "150px"
+                                    }}
+                                  />
+
+                                )}
+                              </Group>
+                            </Card>
+                          ))}
+                        </Group>
                       </Stack>
                     </Group>
                   </Card>
