@@ -1,13 +1,19 @@
 'use client';
 import { useState, Dispatch, SetStateAction} from "react";
 import { createClient } from '@/utils/supabase/client';
-import { Box, Button, Modal, Stack, TextInput, FileInput, Select, NumberInput } from '@mantine/core';
+import { Box, Button, Modal, Stack, Autocomplete, FileInput, Select, NumberInput } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { uploadImage } from '@/utils/images/upload';
 import { Yarn, Colour, Material } from '@/app/types/types';
 
 const supabase = createClient();
+
+async function loadImageAsFile(path: string, fileName: string) {
+  const response = await fetch(path);
+  const blob = await response.blob();
+  return new File([blob], fileName, { type: blob.type });
+}
 
 export const AddYarnButton = ({
   yarns,
@@ -25,6 +31,8 @@ export const AddYarnButton = ({
   const [newColour, setNewColour] = useState<string | null>(null);
   const [newMaterial, setNewMaterial] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+
+  const suggestedYarnNames = ['Bobbing Pine Green Yarn']
 
   const colourOptions = Object.values(Colour).map(colour => ({
     value: colour,
@@ -140,13 +148,26 @@ export const AddYarnButton = ({
     }}
     >
     <Stack gap="md">
-      <TextInput
+
+      <Autocomplete
         label="Yarn Name"
         placeholder="e.g. Cotton Candy Pink"
         value={newYarnName}
-        onChange={(e) => setNewYarnName(e.currentTarget.value)}
-        data-autofocus
-        styles={{ input: { borderColor: '#000000' } }}
+        onChange={(value) => {
+          setNewYarnName(value);
+
+          const match = suggestedYarnNames.find(y => y.toLowerCase() === value.toLowerCase());
+          if (match) {
+            setNewWeight(3);
+            setNewColour(Colour.Green);
+            setNewMaterial(Material.Acrylic);
+
+            loadImageAsFile('/bobbingYarn.png', 'bobbingYarn.png').then(file => {
+              setNewYarnImage(file);
+            });
+          }
+        }}
+        data={suggestedYarnNames}
       />
 
       <NumberInput
@@ -154,6 +175,7 @@ export const AddYarnButton = ({
         placeholder="Enter yarn weight"
         min={0}
         max={7}
+        value={newWeight ?? undefined}
         onChange={(weight)=>setNewWeight(typeof weight === 'number' ? weight : null)}
       />
 
@@ -161,14 +183,16 @@ export const AddYarnButton = ({
         label="Colour"
         placeholder="Pick one"
         data={colourOptions}
-        onChange={(colour)=>setNewColour(colour)}
+        value={newColour}
+        onChange={setNewColour}
       />
 
       <Select
         label="Material"
         placeholder="Pick one"
         data={materialOptions}
-        onChange={(material)=>setNewMaterial(material)}
+        value={newMaterial}
+        onChange={setNewMaterial}
       />
 
       <FileInput
