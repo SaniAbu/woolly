@@ -339,8 +339,9 @@ export default function Profile() {
                 placeholder="Select to view a profile"
                 data={usernames}
                 limit={5}
+                clearable
                 onOptionSubmit={
-                (friend) => newFriend(friend)
+                (friend) => { newFriend(friend); }
                 }
               />
               <Text
