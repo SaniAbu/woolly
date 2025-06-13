@@ -39,6 +39,7 @@ export const TopBar= () => {
 					</Box>
 					<PageButton onClick={() => router.push('/gallery')}>Gallery</PageButton>
 					<PageButton onClick={() => router.push('/yarn-tracker')}>Yarn Stash</PageButton>
+					<PageButton onClick={() => router.push('/profile')}>Profile</PageButton>
 				</Flex>
 
 				{/* Center title */}

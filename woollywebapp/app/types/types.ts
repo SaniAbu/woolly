@@ -43,16 +43,16 @@ export interface Yarn {
 }
 
 export enum Colour {
-  Red = 'Red', 
-  Orange = 'Orange', 
-  Yellow = 'Yellow', 
-  Green = 'Green', 
-  Blue = 'Blue', 
-  Purple = 'Purple', 
-  White = 'White', 
-  Black = 'Black', 
-  Grey = 'Grey', 
-  Pink = 'Pink', 
+  Red = 'Red',
+  Orange = 'Orange',
+  Yellow = 'Yellow',
+  Green = 'Green',
+  Blue = 'Blue',
+  Purple = 'Purple',
+  White = 'White',
+  Black = 'Black',
+  Grey = 'Grey',
+  Pink = 'Pink',
   Brown = 'Brown'
 }
 
@@ -60,4 +60,14 @@ export enum Material {
   Acrylic = 'Acrylic',
   Cotton = 'Cotton',
   Wool = 'Wool'
+}
+
+export interface Profile {
+  id: string;
+  updated_at: string;
+  username: string;
+  avatar_url: string | null;
+  bio: string;
+  knitter: boolean;
+  crocheter: boolean;
 }
