@@ -18,10 +18,10 @@ import {
   rem,
   Autocomplete,
   Image,
-  Badge
+  Badge, ActionIcon
 } from "@mantine/core";
 //import { notifications } from '@mantine/notifications';
-import { IconArrowRight, IconUpload } from "@tabler/icons-react";
+import {IconArrowRight, IconTrash, IconUpload} from "@tabler/icons-react";
 import router from "next/router";
 import { ScallopBorder } from "@/app/components/ScallopBorder";
 import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
@@ -553,6 +553,23 @@ export default function Profile() {
                         </Group>
                       </Stack>
                     </Group>
+                    <Box
+                      style={{
+                        position: 'absolute',
+                        bottom: '12px',    // Adjust these values as needed
+                        right: '12px',     // Adjust these values as needed
+                      }}
+                    >
+                      <ActionIcon
+                        variant="subtle"
+                        color="red"
+
+                        // ID should depend on which bool
+                        onClick={() => console.log("deleting..")}
+                      >
+                        <IconTrash size={16} />
+                      </ActionIcon>
+                    </Box>
                   </Card>
                 ))
               }
