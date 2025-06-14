@@ -1,19 +1,13 @@
 'use client';
 import { useState, Dispatch, SetStateAction} from "react";
 import { createClient } from '@/utils/supabase/client';
-import { Box, Button, Modal, Stack, Group, TextInput, FileInput, Select, NumberInput, Popover } from '@mantine/core';
+import { Box, Button, Modal, Stack, Group, TextInput, FileInput, Select, NumberInput, Popover, Text } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { uploadImage } from '@/utils/images/upload';
 import { Yarn, Colour, Material } from '@/app/types/types';
 
 const supabase = createClient();
-
-async function loadImageAsFile(path: string, fileName: string) {
-  const response = await fetch(path);
-  const blob = await response.blob();
-  return new File([blob], fileName, { type: blob.type });
-}
 
 export const AddYarnButton = ({
   yarns,
@@ -32,9 +26,11 @@ export const AddYarnButton = ({
   const [newMaterial, setNewMaterial] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
 	
+	const [match, setMatch] = useState<Yarn | null>(null);
 	const [matchPopoverOpen, setMatchPopoverOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
 
-  const suggestedYarnNames = ['Bobbing Pine Green Yarn']
+  // const suggestedYarnNames = ['Bobbing Pine Green Yarn']
 
   const colourOptions = Object.values(Colour).map(colour => ({
     value: colour,
@@ -60,10 +56,11 @@ export const AddYarnButton = ({
       setIsAdding(true);
   
       try {
-        let imageUrl = null;
-        if (newYarnImage) {
+        // let imageUrl = null;
+        if (newYarnImage && !imageUrl) {
           try {
-            imageUrl = await uploadImage(newYarnImage, 'yarn');
+            setImageUrl(await uploadImage(newYarnImage, 'yarn'))
+            // imageUrl = await uploadImage(newYarnImage, 'yarn');
           } catch (uploadError) {
             console.error("Image upload error:", uploadError);
             notifications.show({
@@ -158,14 +155,33 @@ export const AddYarnButton = ({
             label="Yarn Name"
             placeholder="e.g. Cotton Candy Pink"
             value={newYarnName}
-            onChange={(e) => {
+            onChange={async (e) => {
               const value = e.target.value
               setNewYarnName(value);
 
-              const match = suggestedYarnNames.find(y => y.toLowerCase() === value.toLowerCase());
-              if (match) {
-                setMatchPopoverOpen(true);
-              }
+              // const match = 
+              try {
+  
+                const { data: data, error } = await supabase
+                  .from('yarn')
+                  .select('*')
+                  .ilike('name', value)
+                  .limit(1);
+          
+                if (error) throw error;
+
+                if (data.length > 0) {
+                  setMatchPopoverOpen(true)
+                  setMatch(data[0])
+                };
+              } catch (error) {
+                console.error(error);
+              } 
+              
+              // const match = suggestedYarnNames.find(y => y.toLowerCase() === value());
+              // if (match) {
+              //   setMatchPopoverOpen(true);
+              // }
             }}
           />
         </Popover.Target>
@@ -181,12 +197,10 @@ export const AddYarnButton = ({
             <Button
               color="pink"
               onClick={() => {
-                setNewWeight(3);
-                setNewColour(Colour.Green);
-                setNewMaterial(Material.Acrylic);
-                loadImageAsFile('/bobbingYarn.png', 'bobbingYarn.png').then((file) => {
-                  setNewYarnImage(file);
-                });
+                setNewWeight(match!.weight);
+                setNewColour(match!.colour);
+                setNewMaterial(match!.material);
+                setImageUrl(match!.image);
                 setMatchPopoverOpen(false);
               }}
             >
@@ -235,6 +249,12 @@ export const AddYarnButton = ({
           },
         }}
       />
+  
+      {imageUrl && !newYarnImage && (
+        <Text size="sm" c="dimmed">
+          Image uploaded!
+        </Text>
+      )}
       
       <Button
         fullWidth
