@@ -30,8 +30,6 @@ export const AddYarnButton = ({
 	const [matchPopoverOpen, setMatchPopoverOpen] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
 
-  // const suggestedYarnNames = ['Bobbing Pine Green Yarn']
-
   const colourOptions = Object.values(Colour).map(colour => ({
     value: colour,
     label: colour
@@ -56,11 +54,9 @@ export const AddYarnButton = ({
       setIsAdding(true);
   
       try {
-        // let imageUrl = null;
         if (newYarnImage && !imageUrl) {
           try {
             setImageUrl(await uploadImage(newYarnImage, 'yarn'))
-            // imageUrl = await uploadImage(newYarnImage, 'yarn');
           } catch (uploadError) {
             console.error("Image upload error:", uploadError);
             notifications.show({
@@ -159,7 +155,6 @@ export const AddYarnButton = ({
               const value = e.target.value
               setNewYarnName(value);
 
-              // const match = 
               try {
   
                 const { data: data, error } = await supabase
@@ -177,36 +172,58 @@ export const AddYarnButton = ({
               } catch (error) {
                 console.error(error);
               } 
-              
-              // const match = suggestedYarnNames.find(y => y.toLowerCase() === value());
-              // if (match) {
-              //   setMatchPopoverOpen(true);
-              // }
             }}
           />
         </Popover.Target>
 
         <Popover.Dropdown>
-          <Group mt="md" justify="flex-end">
-            <Button
-              variant="outline"
-              onClick={() => setMatchPopoverOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              color="pink"
-              onClick={() => {
-                setNewWeight(match!.weight);
-                setNewColour(match!.colour);
-                setNewMaterial(match!.material);
-                setImageUrl(match!.image);
-                setMatchPopoverOpen(false);
-              }}
-            >
-              Yes, Autofill
-            </Button>
-          </Group>
+          <Stack mt="md" gap="sm" align="start">
+            <Text>Did you mean this yarn?</Text>
+
+            <Text size="sm"><strong>Name:</strong> {match?.name}</Text>
+            <Text size="sm"><strong>Weight:</strong> {match?.weight}</Text>
+            <Text size="sm"><strong>Colour:</strong> {match?.colour}</Text>
+            <Text size="sm"><strong>Material:</strong> {match?.material}</Text>
+
+            {/* Yarn image! */}
+              {match?.image ? (
+                <Box w={70} h={70}>
+                  <img
+                    src={match.image}
+                    alt="no image"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover"
+                    }}
+                  />
+                </Box>  
+              ) : null
+              }
+
+            <Group justify="flex-end" w="100%">
+              <Button
+                variant="outline"
+                onClick={() => {setMatchPopoverOpen(false)}}
+                size="xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                color="pink"
+                onClick={() => {
+                  setNewWeight(match!.weight);
+                  setNewColour(match!.colour);
+                  setNewMaterial(match!.material);
+                  setImageUrl(match!.image);
+                  setMatchPopoverOpen(false);
+                }}
+                size="xs"
+              >
+                Yes, Autofill
+              </Button>
+            </Group>
+          </Stack>
         </Popover.Dropdown>
       </Popover>
 
