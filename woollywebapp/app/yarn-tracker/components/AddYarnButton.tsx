@@ -1,7 +1,7 @@
 'use client';
 import { useState, Dispatch, SetStateAction} from "react";
 import { createClient } from '@/utils/supabase/client';
-import { Box, Button, Modal, Stack, Autocomplete, FileInput, Select, NumberInput } from '@mantine/core';
+import { Box, Button, Modal, Stack, Group, TextInput, FileInput, Select, NumberInput, Popover } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { uploadImage } from '@/utils/images/upload';
@@ -31,6 +31,8 @@ export const AddYarnButton = ({
   const [newColour, setNewColour] = useState<string | null>(null);
   const [newMaterial, setNewMaterial] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+	
+	const [matchPopoverOpen, setMatchPopoverOpen] = useState(false);
 
   const suggestedYarnNames = ['Bobbing Pine Green Yarn']
 
@@ -149,26 +151,50 @@ export const AddYarnButton = ({
     >
     <Stack gap="md">
 
-      <Autocomplete
-        label="Yarn Name"
-        placeholder="e.g. Cotton Candy Pink"
-        value={newYarnName}
-        onChange={(value) => {
-          setNewYarnName(value);
+      {/* Fill in name field */}
+      <Popover opened={matchPopoverOpen} onChange={setMatchPopoverOpen} position="right">
+        <Popover.Target>
+          <TextInput
+            label="Yarn Name"
+            placeholder="e.g. Cotton Candy Pink"
+            value={newYarnName}
+            onChange={(e) => {
+              const value = e.target.value
+              setNewYarnName(value);
 
-          const match = suggestedYarnNames.find(y => y.toLowerCase() === value.toLowerCase());
-          if (match) {
-            setNewWeight(3);
-            setNewColour(Colour.Green);
-            setNewMaterial(Material.Acrylic);
+              const match = suggestedYarnNames.find(y => y.toLowerCase() === value.toLowerCase());
+              if (match) {
+                setMatchPopoverOpen(true);
+              }
+            }}
+          />
+        </Popover.Target>
 
-            loadImageAsFile('/bobbingYarn.png', 'bobbingYarn.png').then(file => {
-              setNewYarnImage(file);
-            });
-          }
-        }}
-        data={suggestedYarnNames}
-      />
+        <Popover.Dropdown>
+          <Group mt="md" justify="flex-end">
+            <Button
+              variant="outline"
+              onClick={() => setMatchPopoverOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              color="pink"
+              onClick={() => {
+                setNewWeight(3);
+                setNewColour(Colour.Green);
+                setNewMaterial(Material.Acrylic);
+                loadImageAsFile('/bobbingYarn.png', 'bobbingYarn.png').then((file) => {
+                  setNewYarnImage(file);
+                });
+                setMatchPopoverOpen(false);
+              }}
+            >
+              Yes, Autofill
+            </Button>
+          </Group>
+        </Popover.Dropdown>
+      </Popover>
 
       <NumberInput
         label="Weight"
