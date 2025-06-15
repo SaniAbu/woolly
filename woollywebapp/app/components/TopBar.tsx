@@ -1,6 +1,6 @@
 "use client";
 import { ReactNode } from 'react';
-import { Box, Image, Flex, Button, Title } from "@mantine/core";
+import { Box, Image, Flex, Button, Title, HoverCard } from "@mantine/core";
 import { useRouter } from 'next/navigation'
 
 export const TopBar= () => {
@@ -37,8 +37,26 @@ export const TopBar= () => {
 							onClick={() => router.push('/')}
 						/>
 					</Box>
-					<PageButton onClick={() => router.push('/gallery')}>Gallery</PageButton>
-					<PageButton onClick={() => router.push('/yarn-tracker')}>Yarn Stash</PageButton>
+					<HoverCard width={260} shadow="md">
+						<HoverCard.Target>
+							<div>
+								<PageButton onClick={() => router.push('/gallery')}>Gallery</PageButton>
+							</div>
+						</HoverCard.Target>
+						<HoverCard.Dropdown>
+							A gallery of all of your finished projects!
+						</HoverCard.Dropdown>
+					</HoverCard>
+					<HoverCard width={260} shadow="md">
+						<HoverCard.Target>
+							<div>
+								<PageButton onClick={() => router.push('/yarn-tracker')}>Yarn Stash</PageButton>	
+							</div>
+						</HoverCard.Target>
+						<HoverCard.Dropdown>
+							A place to track your yarn stash, including weight, colour, and material.
+						</HoverCard.Dropdown>
+					</HoverCard>
 				</Flex>
 				{/* Center title */}
 				<Box 
@@ -54,21 +72,31 @@ export const TopBar= () => {
 				<Box style={{ flex: 1 }}>
 					<Flex justify="flex-end">
 						{/* Use ActionIcon for icon-only button */}
-						<Button
-							variant="subtle"
-							color="dark"
-							p={0}
-							style={{ borderRadius: '50%', width: 48, height: 48, minWidth: 40, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-							onClick={() => router.push('/profile')}
-						>
-							<Box style={{ width: 48, height: 48 }}>
-								<Image
-									src="/profile.svg"
-									alt="Profile"
-									style={{ objectFit: 'contain', borderRadius: '50%' }}
-								/>
-							</Box>
-						</Button>
+						<HoverCard width={260} shadow="md">
+						<HoverCard.Target>
+							<div>
+								<Button
+									variant="subtle"
+									color="dark"
+									p={0}
+									style={{ borderRadius: '50%', width: 48, height: 48, minWidth: 40, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+									onClick={() => router.push('/profile')}
+								>
+									<Box style={{ width: 48, height: 48 }}>
+										<Image
+											src="/profile.svg"
+											alt="Profile"
+											style={{ objectFit: 'contain', borderRadius: '50%' }}
+										/>
+									</Box>
+								</Button>
+							</div>
+						</HoverCard.Target>
+						<HoverCard.Dropdown>
+							Check out your profile, and see what your friends are up to!
+						</HoverCard.Dropdown>
+					</HoverCard>
+						
 					</Flex>
 				</Box>
 				

@@ -10,7 +10,6 @@ import {
   Group,
   rem,
   Stack,
-  Text,
   Title,
 } from "@mantine/core";
 import {ScallopBorder} from "@/app/components/ScallopBorder";
