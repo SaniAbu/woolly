@@ -1,6 +1,6 @@
 "use client";
 import { ReactNode } from 'react';
-import { Box, Image, Text, Flex, Button } from "@mantine/core";
+import { Box, Image, Text, Flex, Button, Title } from "@mantine/core";
 import { useRouter } from 'next/navigation'
 
 export const TopBar= () => {
@@ -10,7 +10,7 @@ export const TopBar= () => {
 		{onClick, children}: {onClick: () => void, children: ReactNode}
 	) => {
 		return (
-			<Button variant="subtle" size="sm" color='black' onClick={onClick}>
+			<Button variant="light" size="md" color='black' onClick={onClick}>
 				{children}
 			</Button>)
 	}
@@ -29,7 +29,7 @@ export const TopBar= () => {
 
 				{/* Left side */}
 				<Flex align="center" gap="sm" style={{ flex: 1 }}>
-					<Box style={{ width: 32, height: 32 }}>
+					<Box style={{ width: 48, height: 48 }}>
 						<Image
 							src="/logo.svg"
 							alt="Logo"
@@ -39,16 +39,36 @@ export const TopBar= () => {
 					</Box>
 					<PageButton onClick={() => router.push('/gallery')}>Gallery</PageButton>
 					<PageButton onClick={() => router.push('/yarn-tracker')}>Yarn Stash</PageButton>
-					<PageButton onClick={() => router.push('/profile')}>Profile</PageButton>
 				</Flex>
 
 				{/* Center title */}
-				<Box style={{ flex: 1, textAlign: 'center' }}>
-					<Text fw={700}>Woolly Web App</Text>
+				<Box 
+					style={{ flex: 1, textAlign: 'center', cursor: 'pointer' }}
+					onClick={() => router.push('/')} >
+					<Title size="h2" fw={700}>woolly</Title>
 				</Box>
 
-				{/* Right side (empty for now, but keeps center title truly centered) */}
-				<Box style={{ flex: 1 }} />
+				{/* Right side */}
+				<Box style={{ flex: 1 }}>
+					<Flex justify="flex-end">
+						{/* Use ActionIcon for icon-only button */}
+						<Button
+							variant="subtle"
+							color="dark"
+							p={0}
+							style={{ borderRadius: '50%', width: 48, height: 48, minWidth: 40, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+							onClick={() => router.push('/profile')}
+						>
+							<Box style={{ width: 48, height: 48 }}>
+								<Image
+									src="/profile.svg"
+									alt="Profile"
+									style={{ objectFit: 'contain', borderRadius: '50%' }}
+								/>
+							</Box>
+						</Button>
+					</Flex>
+				</Box>
 				
 			</Flex>
 		</Box>
