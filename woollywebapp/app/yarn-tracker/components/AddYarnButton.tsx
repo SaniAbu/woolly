@@ -1,19 +1,13 @@
 'use client';
 import { useState, Dispatch, SetStateAction} from "react";
 import { createClient } from '@/utils/supabase/client';
-import { Box, Button, Modal, Stack, Autocomplete, FileInput, Select, NumberInput } from '@mantine/core';
+import { Box, Button, Modal, Stack, Group, TextInput, FileInput, Select, NumberInput, Popover, Text } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { uploadImage } from '@/utils/images/upload';
 import { Yarn, Colour, Material } from '@/app/types/types';
 
 const supabase = createClient();
-
-async function loadImageAsFile(path: string, fileName: string) {
-  const response = await fetch(path);
-  const blob = await response.blob();
-  return new File([blob], fileName, { type: blob.type });
-}
 
 export const AddYarnButton = ({
   yarns,
@@ -31,8 +25,10 @@ export const AddYarnButton = ({
   const [newColour, setNewColour] = useState<string | null>(null);
   const [newMaterial, setNewMaterial] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
-
-  const suggestedYarnNames = ['Bobbing Pine Green Yarn']
+	
+	const [match, setMatch] = useState<Yarn | null>(null);
+	const [matchPopoverOpen, setMatchPopoverOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
 
   const colourOptions = Object.values(Colour).map(colour => ({
     value: colour,
@@ -58,10 +54,9 @@ export const AddYarnButton = ({
       setIsAdding(true);
   
       try {
-        let imageUrl = null;
-        if (newYarnImage) {
+        if (newYarnImage && !imageUrl) {
           try {
-            imageUrl = await uploadImage(newYarnImage, 'yarn');
+            setImageUrl(await uploadImage(newYarnImage, 'yarn'))
           } catch (uploadError) {
             console.error("Image upload error:", uploadError);
             notifications.show({
@@ -149,26 +144,88 @@ export const AddYarnButton = ({
     >
     <Stack gap="md">
 
-      <Autocomplete
-        label="Yarn Name"
-        placeholder="e.g. Cotton Candy Pink"
-        value={newYarnName}
-        onChange={(value) => {
-          setNewYarnName(value);
+      {/* Fill in name field */}
+      <Popover opened={matchPopoverOpen} onChange={setMatchPopoverOpen} position="right">
+        <Popover.Target>
+          <TextInput
+            label="Yarn Name"
+            placeholder="e.g. Cotton Candy Pink"
+            value={newYarnName}
+            onChange={async (e) => {
+              const value = e.target.value
+              setNewYarnName(value);
 
-          const match = suggestedYarnNames.find(y => y.toLowerCase() === value.toLowerCase());
-          if (match) {
-            setNewWeight(3);
-            setNewColour(Colour.Green);
-            setNewMaterial(Material.Acrylic);
+              try {
+  
+                const { data: data, error } = await supabase
+                  .from('yarn')
+                  .select('*')
+                  .ilike('name', value)
+                  .limit(1);
+          
+                if (error) throw error;
 
-            loadImageAsFile('/bobbingYarn.png', 'bobbingYarn.png').then(file => {
-              setNewYarnImage(file);
-            });
-          }
-        }}
-        data={suggestedYarnNames}
-      />
+                if (data.length > 0) {
+                  setMatchPopoverOpen(true)
+                  setMatch(data[0])
+                };
+              } catch (error) {
+                console.error(error);
+              } 
+            }}
+          />
+        </Popover.Target>
+
+        <Popover.Dropdown>
+          <Stack mt="md" gap="sm" align="start">
+            <Text>Did you mean this yarn?</Text>
+
+            <Text size="sm"><strong>Name:</strong> {match?.name}</Text>
+            <Text size="sm"><strong>Weight:</strong> {match?.weight}</Text>
+            <Text size="sm"><strong>Colour:</strong> {match?.colour}</Text>
+            <Text size="sm"><strong>Material:</strong> {match?.material}</Text>
+
+            {/* Yarn image! */}
+              {match?.image ? (
+                <Box w={70} h={70}>
+                  <img
+                    src={match.image}
+                    alt="no image"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover"
+                    }}
+                  />
+                </Box>  
+              ) : null
+              }
+
+            <Group justify="flex-end" w="100%">
+              <Button
+                variant="outline"
+                onClick={() => {setMatchPopoverOpen(false)}}
+                size="xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                color="pink"
+                onClick={() => {
+                  setNewWeight(match!.weight);
+                  setNewColour(match!.colour);
+                  setNewMaterial(match!.material);
+                  setImageUrl(match!.image);
+                  setMatchPopoverOpen(false);
+                }}
+                size="xs"
+              >
+                Yes, Autofill
+              </Button>
+            </Group>
+          </Stack>
+        </Popover.Dropdown>
+      </Popover>
 
       <NumberInput
         label="Weight"
@@ -209,6 +266,12 @@ export const AddYarnButton = ({
           },
         }}
       />
+  
+      {imageUrl && !newYarnImage && (
+        <Text size="sm" c="dimmed">
+          Image uploaded!
+        </Text>
+      )}
       
       <Button
         fullWidth
