@@ -6,11 +6,18 @@ import { Notifications } from '@mantine/notifications';
 import { TopBar } from "./components/TopBar";
 
 
+import localFont from 'next/font/local';
+  
 import {
   ColorSchemeScript,
   MantineProvider,
   mantineHtmlProps,
 } from '@mantine/core';
+const melancholySerif = localFont({
+  src: '../public/fonts/MelancholySerif-zoGL.otf',
+  variable: '--font-melancholy-serif',
+  display: 'swap',
+});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,7 +45,7 @@ export default function RootLayout({
         <ColorSchemeScript />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${melancholySerif.variable} antialiased`}
         style={{ position: 'relative' }}
       >
         <MantineProvider

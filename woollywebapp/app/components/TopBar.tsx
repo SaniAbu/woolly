@@ -40,12 +40,14 @@ export const TopBar= () => {
 					<PageButton onClick={() => router.push('/gallery')}>Gallery</PageButton>
 					<PageButton onClick={() => router.push('/yarn-tracker')}>Yarn Stash</PageButton>
 				</Flex>
-
 				{/* Center title */}
 				<Box 
 					style={{ flex: 1, textAlign: 'center', cursor: 'pointer' }}
 					onClick={() => router.push('/')} >
-					<Title size="h2" fw={700}>woolly</Title>
+					<Title size="h1" fw={700} style={{ fontFamily: '"Melancholy Serif", serif' }}>
+						woolly
+					</Title>
+				
 				</Box>
 
 				{/* Right side */}

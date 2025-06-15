@@ -7,7 +7,6 @@ import {
   Box,
   Group,
   Title,
-  Button,
   Card,
   Grid,
   Select,
@@ -21,8 +20,7 @@ import {
   Badge, ActionIcon
 } from "@mantine/core";
 //import { notifications } from '@mantine/notifications';
-import {IconArrowRight, IconTrash, IconUpload} from "@tabler/icons-react";
-import router from "next/router";
+import { IconTrash, IconUpload } from "@tabler/icons-react";
 import { ScallopBorder } from "@/app/components/ScallopBorder";
 import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
 
@@ -176,27 +174,21 @@ export default function Profile() {
     {/* Pink Header with Scalloped Bottom */}
     <Box bg="#ef5d7e" style={{ position: "relative" }}>
 
-      <Group justify="space-between" px="md">
-        {/* Header Content */}
-        <Box px="md" py="xl">
-          <Title ta="center" c="black" mb = "md" mt={20}>
-            Social Circle
-          </Title>
-        </Box>
-        {/* Button to redirect to home */}
-          <Box px="md" py="xl">
-            <Button variant="outline" size="md" color="white" rightSection={<IconArrowRight size={14} />}
-              onClick ={() => router.push('/') }>
-              Home
-            </Button>
-          </Box>
-      </Group>
+      <Box style={{paddingBottom: rem(30)}}> {/* Adds padding to the bottom of the header */}
+          <Group justify="space-between" align="center" px="md" py="xl">
+            {/* Header Content */}
+            <Box px="md" py="xl">
+              <Title fw={700} size="h2" style={{ fontFamily: '"Melancholy Serif", serif' }}>
+                My Profile
+              </Title>
+            </Box>
+          </Group>
+      </Box>
       
         
       {/* Replaced scallop code with component */}
       <Box style={{
         position: "relative",
-        height: 40,
         background: "#ef5d7e"
       }}>
         <ScallopBorder color="#f5f2eb" flip />

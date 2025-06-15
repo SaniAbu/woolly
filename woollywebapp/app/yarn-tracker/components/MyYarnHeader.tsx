@@ -1,5 +1,5 @@
 'use client';
-import { Box, Group, Text, rem } from '@mantine/core';
+import { Box, Group, Title, rem } from '@mantine/core';
 import { ScallopBorder } from '@/app/components/ScallopBorder';
 
 
@@ -11,9 +11,9 @@ export const MyYarnHeader = () => {
           <Group justify="space-between" align="center" px="md" py="xl">
             {/* Header Content */}
             <Box px="md" py="xl">
-              <Text fw={700} size="xl" style={{ fontFamily: "sans-serif"}}>
-              My Yarn
-              </Text>
+              <Title fw={700} size="h2" style={{ fontFamily: '"Melancholy Serif", serif' }}>
+                My Yarn
+              </Title>
             </Box>
 
           </Group>
