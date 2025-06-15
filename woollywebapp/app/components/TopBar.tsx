@@ -1,6 +1,6 @@
 "use client";
 import { ReactNode } from 'react';
-import { Box, Image, Text, Flex, Button, Title } from "@mantine/core";
+import { Box, Image, Flex, Button, Title } from "@mantine/core";
 import { useRouter } from 'next/navigation'
 
 export const TopBar= () => {
