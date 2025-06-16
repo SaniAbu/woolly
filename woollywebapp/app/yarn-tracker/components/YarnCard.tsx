@@ -28,7 +28,7 @@ export const YarnCard = ({
   };
   
   return (
-    <Box key={yarn.id} style={{ border: '1px solid #ccc', borderRadius: 12, padding: 8 }}>
+    <Box key={yarn.id} bg="white" style={{ border: '1px solid #ccc', borderRadius: 12, padding: 8 }}>
       {/* Yarn Icon centered */}
       <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
       <YarnIcon yarn={yarn} />

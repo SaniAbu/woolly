@@ -15,6 +15,7 @@ export const YarnIcon = ({
     <Box
       w={300}
       h={300}
+      bg="#f8f8f8"
       style={{
         display: 'flex',
         alignItems: 'center',
