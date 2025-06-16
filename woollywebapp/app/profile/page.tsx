@@ -25,7 +25,6 @@ import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
 import { HoverCard } from "@mantine/core";
 import { Modal } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { useRef } from "react";
 
 
 export default function Profile() {
