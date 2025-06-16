@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput } from "@mantine/core";
+import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, Title, Image } from "@mantine/core";
 import { IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { ScallopBorder } from './components/ScallopBorder';
@@ -109,9 +109,9 @@ const [currentSection, setCurrentSection] = useState<Section | null>(null);
           <Group justify="space-between" align="center" px="md" py="xl">
             {/* Header Content */}
             <Box px="md" py="xl">
-              <Text fw={700} size="xl" style={{ fontFamily: "sans-serif"}}>
+              <Title fw={700} size="h1" style={{ fontFamily: 'Bree Serif, serif' }}>
                 My Projects
-              </Text>
+              </Title>
             </Box>
 
           </Group>
@@ -153,8 +153,8 @@ const [currentSection, setCurrentSection] = useState<Section | null>(null);
                     <Stack gap="sm">
                       {/* Project Icon! */}
                       <Box
-                        w={50}
-                        h={50}
+                        w={100}
+                        h={100}
                         bg="#ef5d7e"
                         style={{
                           borderRadius: "50%",
@@ -167,9 +167,11 @@ const [currentSection, setCurrentSection] = useState<Section | null>(null);
                         onClick={() => setImageUpdateId(project.id)}
                       >
                         {project.image ? (
-                          <img
+                          <Image
                             src={project.image}
                             alt={project.name}
+                            width={100}
+                            height={100}
                             style={{
                               width: "100%",
                               height: "100%",
@@ -249,11 +251,11 @@ const [currentSection, setCurrentSection] = useState<Section | null>(null);
                             />
                           ) : (
                             <Text
-                              fw={500}
-                              style={{ fontFamily: "sans-serif", cursor: 'pointer' }}
+                              fw={700}
+                              style={{ fontFamily: "sans-serif", cursor: 'pointer', fontWeight: 'bold' }}
                               onClick={() => {
-                                setEditingId(project.id);
-                                setEditingName(project.name);
+                              setEditingId(project.id);
+                              setEditingName(project.name);
                               }}
                             >
                               {project.name}

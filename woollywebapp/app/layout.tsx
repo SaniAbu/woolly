@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Bree_Serif } from "next/font/google";
 import "./globals.css";
 import '@mantine/core/styles.css';
 import { Notifications } from '@mantine/notifications';
 import { TopBar } from "./components/TopBar";
-
-
+  
 import {
   ColorSchemeScript,
   MantineProvider,
@@ -20,6 +19,12 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const breeSerif = Bree_Serif({
+  variable: "--font-bree-serif",
+  subsets: ["latin"],
+  weight: "400"
 });
 
 export const metadata: Metadata = {
@@ -38,7 +43,7 @@ export default function RootLayout({
         <ColorSchemeScript />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${breeSerif.variable} antialiased`}
         style={{ position: 'relative' }}
       >
         <MantineProvider

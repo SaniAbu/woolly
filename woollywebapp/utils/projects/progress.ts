@@ -65,7 +65,11 @@ export async function changeCurrRow(
       });
       
       // Ask user if they want to mark project as finished
-      setCurrentSection(section);
+      const project = projects.find(p => p.id === section.pid);
+      setCurrentSection({
+        ...section,
+        name: project ? project.name : section.name
+      });
       setFinishModalOpen(true);
 
     }

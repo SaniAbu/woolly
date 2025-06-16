@@ -7,9 +7,10 @@ import {
   Box,
   Button,
   Container,
+  Group,
   rem,
   Stack,
-  Text,
+  Title,
 } from "@mantine/core";
 import {ScallopBorder} from "@/app/components/ScallopBorder";
 import {Log, Project, User} from "@/app/types/types";
@@ -112,11 +113,16 @@ export default function DiaryPage() {
     >
       {/* Pink Header with Scalloped Bottom */}
       <Box bg="#ef5d7e" style={{position: "relative"}}>
-        {/* Header Content */}
-        <Box px="md" py="xl">
-          <Text fw={700} size="xl" style={{fontFamily: "sans-serif", paddingBottom: rem(30)}}>
-            Project &#34;{getProjectName(Number(proj_id))}&#34; Diary
-          </Text>
+        <Box style={{paddingBottom: rem(30)}}> {/* Adds padding to the bottom of the header */}
+          <Group justify="space-between" align="center" px="md" py="xl">
+            {/* Header Content */}
+            <Box px="md" py="xl">
+              <Title fw={700} size="h1" style={{ fontFamily: 'Bree Serif, serif' }}>
+                Project &#34;{getProjectName(Number(proj_id))}&#34; Diary
+              </Title>
+            </Box>
+
+          </Group>
         </Box>
 
         {/* Replaced scallop code with component */}
