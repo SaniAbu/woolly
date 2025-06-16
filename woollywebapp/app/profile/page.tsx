@@ -297,9 +297,9 @@ export default function Profile() {
                   <Text style={{ minWidth: 90 }}>
                   <strong>Username:</strong>
                   </Text>
-                {editingField === 'username' ? (
+                  {editingField === 'username' ? (
                   <>
-                  <TextInput
+                    <TextInput
                     autoFocus
                     value={profile?.username ?? ''}
                     disabled={!profile}
@@ -337,7 +337,7 @@ export default function Profile() {
                   <>
                     <Text style={{ flex: 1 }}>
                     {profile?.username || 'Click to add'}
-                  </Text>
+                    </Text>
                     <ActionIcon
                     color="blue"
                     variant="light"
@@ -348,68 +348,104 @@ export default function Profile() {
                     <Text size="sm" fw={500} style={{ padding: "0 16px" }}>Change</Text>
                     </ActionIcon>
                   </>
-                )}
-              </Box>
+                  )}
+                </Box>
 
-              {/* Bio Inline Edit */}
-              <Box>
-                {editingField === 'bio' ? (
-                  <Textarea
-                    autoFocus
-                    value={profile?.bio || ''}
-                    onChange={(e) => {
-                      const value = e.currentTarget.value;
-                      setProfile((prev) =>
-                        prev ? { ...prev, bio: value } : prev
-                      )
-                    }}
-                    onBlur={async () => {
-                      setEditingField(null);
-                      if (!user || !profile) return;
-                      await supabase.from('profiles').update({ bio: profile.bio }).eq('id', user.id);
-                    }}
-                    autosize
-                    minRows={2}
-                  />
-                ) : (
-                  <Text onClick={() => setEditingField('bio')} style={{ cursor: 'pointer' }}>
-                    <strong>Bio:</strong> {profile?.bio || 'Click to add bio'}
-                  </Text>
-                )}
-              </Box>
-
-              {/* Knitter / Crocheter Selector */}
-              <Card withBorder radius="md" padding="md">
-                <Stack py="xs">
+                <Text style={{ minWidth: 90 }}>
+                  <strong>Biography:</strong>
+                </Text>
+                <Box
+                  style={{
+                  borderRadius: rem(16),
+                  background: "#f8f8f8",
+                  minHeight: 150,
+                  height: 150,
+                  padding: rem(16),
+                  display: "flex",
+                  alignItems: "flex-start",
+                  justifyContent: "flex-start",
+                  boxSizing: "border-box",
+                  width: "100%",
+                  overflow: "hidden",
+                  }}
+                >
+                  <div
+                  contentEditable
+                  suppressContentEditableWarning
+                  onBlur={async (e) => {
+                    const newBio = e.currentTarget.innerText.slice(0, 1200);
+                    setProfile((prev) =>
+                    prev ? { ...prev, bio: newBio } : prev
+                    );
+                    if (!user || !profile) return;
+                    await supabase.from('profiles').update({ bio: newBio }).eq('id', user.id);
+                  }}
+                  onInput={(e) => {
+                    const el = e.currentTarget;
+                    if (el.innerText.length > 1200) {
+                    el.innerText = el.innerText.slice(0, 1200);
+                    // Move cursor to end
+                    const range = document.createRange();
+                    const sel = window.getSelection();
+                    range.selectNodeContents(el);
+                    range.collapse(false);
+                    sel?.removeAllRanges();
+                    sel?.addRange(range);
+                    }
+                  }}
+                  style={{
+                    outline: 'none',
+                    cursor: 'text',
+                    width: "100%",
+                    minHeight: 150,
+                    fontSize: rem(16),
+                    whiteSpace: "pre-wrap",
+                    wordBreak: "break-word",
+                  }}
+                  >
+                  {profile?.bio || 'Click to add bio'}
+                  </div>
+                </Box>
+                <Text
+                  size="xs"
+                  c={profile?.bio && profile.bio.length >= 1200 ? "red" : "dimmed"}
+                  ta="right"
+                >
+                  {profile?.bio?.length || 0}/{1200}
+                </Text>
+                
+                {/* Knitter / Crocheter Selector */}
+                <Card withBorder radius="md" padding="md">
+                  <Stack py="xs">
                   <Text size="sm" fw={500}>Craft Preference</Text>
                   <Select
                     value={
-                      profile?.knitter && profile?.crocheter
-                        ? "both"
-                        : profile?.knitter
-                          ? "knitter"
-                          : profile?.crocheter
-                            ? "crocheter"
-                            : null
+                    profile?.knitter && profile?.crocheter
+                      ? "both"
+                      : profile?.knitter
+                      ? "knitter"
+                      : profile?.crocheter
+                        ? "crocheter"
+                        : null
                     }
                     onChange={async (value) => {
-                      const updated = {
-                        knitter: value === "knitter" || value === "both",
-                        crocheter: value === "crocheter" || value === "both",
-                      };
-                      setProfile((prev) => prev ? { ...prev, ...updated } : prev);
-                      if (!user) return;
-                      await supabase.from('profiles').update(updated).eq('id', user.id);
+                    const updated = {
+                      knitter: value === "knitter" || value === "both",
+                      crocheter: value === "crocheter" || value === "both",
+                    };
+                    setProfile((prev) => prev ? { ...prev, ...updated } : prev);
+                    if (!user) return;
+                    await supabase.from('profiles').update(updated).eq('id', user.id);
                     }}
                     data={[
-                      { value: "knitter", label: "Knitter" },
-                      { value: "crocheter", label: "Crocheter" },
-                      { value: "both", label: "Knitter + Crocheter" },
+                    { value: "knitter", label: "Knitter" },
+                    { value: "crocheter", label: "Crocheter" },
+                    { value: "both", label: "Knitter + Crocheter" },
                     ]}
                     placeholder="Select craft"
                   />
-                </Stack>
-              </Card>
+                  </Stack>
+                </Card>
             </Stack>
           </Card>
         </Grid.Col>
