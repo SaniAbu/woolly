@@ -22,6 +22,7 @@ import { notifications } from '@mantine/notifications';
 import { IconTrash, IconUpload } from "@tabler/icons-react";
 import { ScallopBorder } from "@/app/components/ScallopBorder";
 import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
+import { HoverCard } from "@mantine/core";
 
 
 export default function Profile() {
@@ -672,15 +673,42 @@ export default function Profile() {
                         right: '12px',     // Adjust these values as needed
                       }}
                     >
-                      <ActionIcon
-                        variant="subtle"
-                        color="red"
-
-                        // ID should depend on which bool
-                        onClick={() => console.log("deleting..")}
-                      >
-                        <IconTrash size={16} />
-                      </ActionIcon>
+                        <HoverCard width={140} shadow="md" openDelay={200}>
+                          <HoverCard.Target>
+                            <ActionIcon
+                              variant="subtle"
+                              color="red"
+                              aria-label="Remove Friend"
+                              onClick={async () => {
+                                if (!user?.id || !friend.id) return;
+                                const supabase = createClient();
+                                const { error } = await supabase
+                                  .from('friends')
+                                  .delete()
+                                  .or(`and(src_id.eq.${user.id},dst_id.eq.${friend.id}),and(src_id.eq.${friend.id},dst_id.eq.${user.id})`);
+                                if (error) {
+                                  notifications.show({
+                                    title: "Error",
+                                    message: "Failed to remove friend.",
+                                    color: "red",
+                                  });
+                                } else {
+                                  await fetchFriends();
+                                  notifications.show({
+                                    title: "Friend Removed",
+                                    message: `${friend.username} has been removed from your friends.`,
+                                    color: "green",
+                                  });
+                                }
+                              }}
+                            >
+                              <IconTrash size={16} />
+                            </ActionIcon>
+                          </HoverCard.Target>
+                          <HoverCard.Dropdown>
+                            <Text size="sm">Remove Friend</Text>
+                          </HoverCard.Dropdown>
+                        </HoverCard>
                     </Box>
                   </Card>
                 ))
