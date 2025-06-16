@@ -19,7 +19,7 @@ import {
   Image,
   Badge, ActionIcon
 } from "@mantine/core";
-//import { notifications } from '@mantine/notifications';
+import { notifications } from '@mantine/notifications';
 import { IconTrash, IconUpload } from "@tabler/icons-react";
 import { ScallopBorder } from "@/app/components/ScallopBorder";
 import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
@@ -169,6 +169,43 @@ export default function Profile() {
     fetchFriends();
   }, [user?.id]);
 
+  async function handleUsernameSubmit() {
+    if (!user || !profile) return;
+    const newUsername = profile.username?.trim();
+    if (!newUsername) return;
+
+    // Check for duplicate username
+    const { data: existing, error: checkError } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('username', newUsername)
+      .neq('id', user.id)
+      .maybeSingle();
+
+    if (checkError) {
+      console.error("Error checking username:", checkError);
+      return;
+    }
+    if (existing) {
+      notifications.show({
+        title: "Username Taken",
+        message: "This username is already taken. Please choose another.",
+        color: "red",
+      });
+      return;
+    }
+
+    try {
+      await supabase
+        .from('profiles')
+        .update({ username: newUsername })
+        .eq('id', user.id);
+      setEditingField(null);
+      await fetchUsernames();
+    } catch (error) {
+      console.error("Error updating username:", error);
+    }
+  }
   return (
     <>
     {/* Pink Header with Scalloped Bottom */}
@@ -213,7 +250,6 @@ export default function Profile() {
                   w={200}
                   h={200}
                   mx="auto"
-                  mb="md"
                   bg="#f5f5f5" // Light grey background
                   style={{
                     borderRadius: rem(16), // Rounded square
@@ -247,9 +283,22 @@ export default function Profile() {
                   )}
                 </Box>
 
-              {/* Username Inline Edit */}
-              <Box>
+                {/* Username Title and Inline Edit */}
+                {editingField !== 'username' && (
+                  <Title
+                  size="h2"
+                  ta="center"
+                  style={{ width: "100%", fontFamily: '"Melancholy Serif", serif' }}
+                  >
+                  @{profile?.username || ''}
+                  </Title>
+                )}
+                <Box style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: rem(8) }}>
+                  <Text style={{ minWidth: 90 }}>
+                  <strong>Username:</strong>
+                  </Text>
                 {editingField === 'username' ? (
+                  <>
                   <TextInput
                     autoFocus
                     value={profile?.username ?? ''}
@@ -258,48 +307,47 @@ export default function Profile() {
                       const value = e.currentTarget.value;
                       setProfile((prev) => prev ? { ...prev, username: value } : prev);
                     }}
-                    onBlur={async () => {
-                      if (!user || !profile) return;
-
-                      // Check if username already exists
-                      /*const { data: existing, error } = await supabase
-                        .from('profiles')
-                        .select('id')
-                        .eq('username', profile.username)
-                        .neq('id', user.id)
-                        .single();
-
-                      if (error) {
-                        console.error('Error checking username:', error);
-                        notifications.show({
-                          title: "Error",
-                          message: "Failed to check username availability.",
-                          color: "red"
-                        });
-                        return;
+                    onKeyDown={async (e) => {
+                      if (e.key === "Enter") {
+                      await handleUsernameSubmit();
                       }
-
-                      if (existing) {
-                        notifications.show({
-                          title: "Username Taken",
-                          message: "This username is already taken. Please choose another.",
-                          color: "red",
-                          styles: () => ({
-                            root: { top: 20, left: 20, right: 'auto', bottom: 'auto', position: 'fixed' }
-                          })
-                        });
-                        return;
-                      } else {
-                        setEditingField(null);
-                      }*/
-
-                      await supabase.from('profiles').update({ username: profile.username }).eq('id', user.id);
                     }}
-                  />
-                ) : (
-                  <Text onClick={() => setEditingField('username')} style={{ cursor: 'pointer' }}>
-                    <strong>Username:</strong> {profile?.username || 'Click to add'}
+                    style={{ minWidth: 120, flex: 1 }}
+                    />
+                    <ActionIcon
+                    color="blue"
+                    variant="filled"
+                    onClick={handleUsernameSubmit}
+                    aria-label="Submit username"
+                    style={{ minWidth: 80, height: 36, justifyContent: "center" }}
+                    >
+                    <Text size="sm" fw={500} style={{ color: "#fff", padding: "0 16px" }}>Submit</Text>
+                    </ActionIcon>
+                    <ActionIcon
+                    color="blue"
+                    variant="light"
+                    onClick={() => setEditingField(null)}
+                    aria-label="Cancel username edit"
+                    style={{ minWidth: 80, height: 36, justifyContent: "center" }}
+                    >
+                    <Text size="sm" fw={500} style={{ padding: "0 16px" }}>Cancel</Text>
+                    </ActionIcon>
+                  </>
+                  ) : (
+                  <>
+                    <Text style={{ flex: 1 }}>
+                    {profile?.username || 'Click to add'}
                   </Text>
+                    <ActionIcon
+                    color="blue"
+                    variant="light"
+                    onClick={() => setEditingField('username')}
+                    aria-label="Change username"
+                    style={{ minWidth: 90, justifyContent: "center" }}
+                    >
+                    <Text size="sm" fw={500} style={{ padding: "0 16px" }}>Change</Text>
+                    </ActionIcon>
+                  </>
                 )}
               </Box>
 
