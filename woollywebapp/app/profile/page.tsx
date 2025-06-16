@@ -16,7 +16,8 @@ import {
   rem,
   Autocomplete,
   Image,
-  Badge, ActionIcon
+  Badge, ActionIcon,
+  Tabs
 } from "@mantine/core";
 import { notifications } from '@mantine/notifications';
 import { IconTrash, IconUpload } from "@tabler/icons-react";
@@ -490,11 +491,6 @@ export default function Profile() {
                 (friend) => { newFriend(friend); }
                 }
               />
-              <Text
-                fw={500}
-                style={{ fontFamily: 'Bree Serif, serif', textDecoration: "underline" }}>
-                My Friends:
-              </Text>
               {friends
                 .map((friend) => (
                   <Card
@@ -668,41 +664,27 @@ export default function Profile() {
     />
 
     <FriendGalleryModal
-  opened={galleryOpen}
-  onClose={() => { closeGallery(); setGalleryFriend(null); }}
-  friend={galleryFriend}
-  yarns={yarns}
-  projects={projects}
-/>
+      opened={galleryOpen}
+      onClose={() => { closeGallery(); setGalleryFriend(null); }}
+      friend={galleryFriend}
+      yarns={yarns}
+      projects={projects}
+    />
 
     </>
   )
 }
-function FriendGalleryModal({
-  opened,
-  onClose,
-  friend,
+
+function FriendYarnStash({
   yarns,
-  projects,
+  friend,
 }: {
-  opened: boolean;
-  onClose: () => void;
-  friend: Profile | null;
   yarns: Yarn[];
-  projects: Project[];
+  friend: Profile;
 }) {
-  if (!friend) return null;
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={`${friend.username}'s Profile`}
-      size="lg"
-      centered
-      style={{ fontFamily: 'Bree Serif, serif' }}
-    >
-      <Stack>
-        {/* Yarn stash */}
+    <>
+      {/* Yarn stash */}
         <Text fw={600} mb="xs">Yarn Stash:</Text>
         <Group>
           {yarns.filter((y) => y.uid == friend.id).length === 0 && (
@@ -776,7 +758,20 @@ function FriendGalleryModal({
               </Card>
               ))}
         </Group>
-        {/* Gallery */}
+    </>
+  );
+}
+
+function FriendProjectGallery({
+  projects,
+  friend,
+}: {
+  projects: Project[];
+  friend: Profile;
+}) {
+  return (
+    <>
+      {/* Gallery */}
         <Text fw={600} mt="md" mb="xs">Gallery:</Text>
         <Group>
           {projects.filter((p) => p.uid == friend.id).length === 0 && (
@@ -810,7 +805,7 @@ function FriendGalleryModal({
                 }}
               >
                 <Image
-                  src={project.image || "/blank project.png"}
+                  src={project.image || "/yarn ball.png"}
                   alt={project.name}
                   radius="md"
                   width={150}
@@ -822,9 +817,86 @@ function FriendGalleryModal({
                   }}
                 />
               </Box>
+
+              <Text size="sm" c="dimmed" mb="md">
+                Created on: {new Date(project.created_at).toLocaleDateString()}
+              </Text>
             </Card>
           ))}
         </Group>
+      </>
+  );
+}
+
+function FriendGalleryModal({
+  opened,
+  onClose,
+  friend,
+  yarns,
+  projects,
+}: {
+  opened: boolean;
+  onClose: () => void;
+  friend: Profile | null;
+  yarns: Yarn[];
+  projects: Project[];
+}) {
+  if (!friend) return null;
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={`${friend.username}'s Profile`}
+      size="lg"
+      centered
+      style={{ fontFamily: 'Bree Serif, serif' }}
+    >
+      <Stack>
+        {/* Biography */}
+        <Text style={{ minWidth: 90 }}>
+          <strong>Biography:</strong>
+        </Text>
+        <Box
+          style={{
+            borderRadius: rem(16),
+            background: "#f8f8f8",
+            minHeight: 100,
+            height: 100,
+            padding: rem(16),
+            display: "flex",
+            alignItems: "flex-start",
+            justifyContent: "flex-start",
+            boxSizing: "border-box",
+            width: "100%",
+            overflow: "hidden",
+          }}
+        >
+          <Text
+            style={{
+              width: "100%",
+              minHeight: 100,
+              fontSize: rem(16),
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+              margin: 0,
+            }}
+          >
+            {friend.bio || 'No biography provided.'}
+          </Text>
+        </Box>
+
+        <Tabs defaultValue="yarn">
+          <Tabs.List>
+            <Tabs.Tab value="yarn">Yarn Stash</Tabs.Tab>
+            <Tabs.Tab value="gallery">Gallery</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="yarn" pt="xs">
+            <FriendYarnStash yarns={yarns} friend={friend} />
+          </Tabs.Panel>
+          <Tabs.Panel value="gallery" pt="xs">
+            <FriendProjectGallery projects={projects} friend={friend} />
+          </Tabs.Panel> 
+        </Tabs>
       </Stack>
     </Modal>
   );
