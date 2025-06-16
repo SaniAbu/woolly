@@ -29,9 +29,10 @@ export const YarnCard = ({
   
   return (
     <Box key={yarn.id} style={{ border: '1px solid #ccc', borderRadius: 12, padding: 8 }}>
-
-      {/* Yarn Icon! */}
+      {/* Yarn Icon centered */}
+      <Box style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
       <YarnIcon yarn={yarn} />
+      </Box>
     
       <Text fw={600} mt="sm">{yarn.name}</Text>
       <Text fw={600} mt="sm">Weight: {yarn.weight}</Text>
@@ -39,16 +40,16 @@ export const YarnCard = ({
       <Text fw={600} mt="sm">Material: {yarn.material}</Text>
 
       <Text color="dimmed" mt="xs" size="sm" my ="sm">
-        Recommended hook size: {weightHookMap[yarn.weight] || "Unknown"}
+      Recommended hook size: {weightHookMap[yarn.weight] || "Unknown"}
       </Text>
 
       <EditButton key={yarn.id} yarn={yarn} setYarns={setYarns}/>
 
       <Delete
-        deleteLog={null}
-        deleteProject={null}
-        deleteSection={null}
-        deleteYarn={{yarn, yarns, setYarns}}
+      deleteLog={null}
+      deleteProject={null}
+      deleteSection={null}
+      deleteYarn={{yarn, yarns, setYarns}}
       />
     </Box>
   )
