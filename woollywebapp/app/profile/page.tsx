@@ -23,6 +23,9 @@ import { IconTrash, IconUpload } from "@tabler/icons-react";
 import { ScallopBorder } from "@/app/components/ScallopBorder";
 import { ProfilePicUpdateModal } from "./components/ProfilePicUpdateModal";
 import { HoverCard } from "@mantine/core";
+import { Modal } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import { useRef } from "react";
 
 
 export default function Profile() {
@@ -39,6 +42,9 @@ export default function Profile() {
   const [editingField, setEditingField] = useState<'username' | 'bio' | null>(null);
 
   const [imageUpdateId, setImageUpdateId] = useState<string | null>(null);
+
+  const [galleryFriend, setGalleryFriend] = useState<Profile | null>(null);
+  const [galleryOpen, { open: openGallery, close: closeGallery }] = useDisclosure(false);
 
   // User session
   useEffect(() => {
@@ -478,7 +484,9 @@ export default function Profile() {
                     shadow="sm"
                     padding="lg"
                     radius="md"
-                    withBorder>
+                    withBorder
+                    onClick={() => { setGalleryFriend(friend); openGallery(); } }
+                    style = {{cursor: "pointer"}}>
                     <Group>
                       <Group align="center" style={{ width: "100%", flexWrap: "nowrap" }}>
                         {/* Profile picture */}
@@ -570,101 +578,6 @@ export default function Profile() {
                           </Text>
                         </Stack>
                       </Group>
-                      <Stack>
-                        {/* Yarn stash */}
-                        <Group>
-                          <Text>
-                            Yarn Stash:
-                          </Text>
-                          {yarns.filter((y) => y.uid == friend.id).map((yarn) =>(
-                            <Card
-                              key={yarn.id}
-                              shadow="sm"
-                              padding="lg"
-                              radius="md"
-                              withBorder
-                              style={{
-                                borderRadius: rem(12),
-                                backgroundColor: '#fff',
-                              }}>
-                              <Group>
-                                <Stack>
-                                  <Text>{yarn.name}</Text>
-                                  <Text>{yarn.weight}</Text>
-                                  <Text>{yarn.colour}</Text>
-                                  <Text>{yarn.material}</Text>
-                                </Stack>
-                                {yarn.image && (
-                                  <Image
-                                    src={yarn.image}
-                                    alt={yarn.name}
-                                    radius="md"
-                                    width={150}
-                                    height={150}
-                                    style={{
-                                      objectFit: "cover",
-                                      maxWidth: "150px",
-                                      maxHeight: "150px"
-                                    }}
-                                  />
-                                )}
-                              </Group>
-                            </Card>
-                          ))}
-                        </Group>
-                        {/* Gallery */}
-                        <Group>
-                          <Text>
-                            Gallery:
-                          </Text>
-                          {projects.filter((p) => p.uid == friend.id).map((project) =>(
-                            <Card
-                              key={project.id}
-                              shadow="sm"
-                              padding="lg"
-                              radius="md"
-                              withBorder
-                              style={{
-                                borderRadius: rem(12),
-                                backgroundColor: '#fff',
-                              }}
-                            >
-                              <Text fw={600} size="md" mb="sm">
-                                {project.name}
-                              </Text>
-                              <Box
-                                style={{
-                                  display: 'flex',
-                                  justifyContent: 'center',
-                                  alignItems: 'center',
-                                  height: 150,
-                                  marginBottom: rem(12),
-                                  background: '#f8f8f8',
-                                  borderRadius: rem(8),
-                                  overflow: 'hidden',
-                                }}
-                              >
-                                {project.image ? (
-                                  <Image
-                                    src={project.image}
-                                    alt={project.name}
-                                    radius="md"
-                                    width={150}
-                                    height={150}
-                                    style={{
-                                      objectFit: "cover",
-                                      maxWidth: "150px",
-                                      maxHeight: "150px"
-                                    }}
-                                  />
-                                ) : (
-                                  <IconUpload size={48} style={{ opacity: 0.5 }} />
-                                )}
-                              </Box>
-                            </Card>
-                          ))}
-                        </Group>
-                      </Stack>
                     </Group>
                     <Box
                       style={{
@@ -726,6 +639,135 @@ export default function Profile() {
       setProfile={setProfile}
     />
 
+    <FriendGalleryModal
+  opened={galleryOpen}
+  onClose={() => { closeGallery(); setGalleryFriend(null); }}
+  friend={galleryFriend}
+  yarns={yarns}
+  projects={projects}
+/>
+
     </>
   )
+}
+function FriendGalleryModal({
+  opened,
+  onClose,
+  friend,
+  yarns,
+  projects,
+}: {
+  opened: boolean;
+  onClose: () => void;
+  friend: Profile | null;
+  yarns: Yarn[];
+  projects: Project[];
+}) {
+  if (!friend) return null;
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={`${friend.username}'s Profile`}
+      size="lg"
+      centered
+      style={{ fontFamily: '"Melancholy Serif", serif' }}
+    >
+      <Stack>
+        {/* Yarn stash */}
+        <Text fw={600} mb="xs">Yarn Stash:</Text>
+        <Group>
+          {yarns.filter((y) => y.uid == friend.id).length === 0 && (
+            <Text size="sm" c="dimmed">No yarns found.</Text>
+          )}
+          {yarns.filter((y) => y.uid == friend.id).map((yarn) => (
+            <Card
+              key={yarn.id}
+              shadow="sm"
+              padding="lg"
+              radius="md"
+              withBorder
+              style={{
+                borderRadius: rem(12),
+                backgroundColor: '#fff',
+              }}>
+              <Group>
+                <Stack>
+                  <Text>{yarn.name}</Text>
+                  <Text>{yarn.weight}</Text>
+                  <Text>{yarn.colour}</Text>
+                  <Text>{yarn.material}</Text>
+                </Stack>
+                {yarn.image && (
+                  <Image
+                    src={yarn.image}
+                    alt={yarn.name}
+                    radius="md"
+                    width={150}
+                    height={150}
+                    style={{
+                      objectFit: "cover",
+                      maxWidth: "150px",
+                      maxHeight: "150px"
+                    }} />
+                )}
+              </Group>
+            </Card>
+          ))}
+        </Group>
+        {/* Gallery */}
+        <Text fw={600} mt="md" mb="xs">Gallery:</Text>
+        <Group>
+          {projects.filter((p) => p.uid == friend.id).length === 0 && (
+            <Text size="sm" c="dimmed">No projects found.</Text>
+          )}
+          {projects.filter((p) => p.uid == friend.id).map((project) => (
+            <Card
+              key={project.id}
+              shadow="sm"
+              padding="lg"
+              radius="md"
+              withBorder
+              style={{
+                borderRadius: rem(12),
+                backgroundColor: '#fff',
+              }}
+            >
+              <Text fw={600} size="md" mb="sm">
+                {project.name}
+              </Text>
+              <Box
+                style={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  height: 150,
+                  marginBottom: rem(12),
+                  background: '#f8f8f8',
+                  borderRadius: rem(8),
+                  overflow: 'hidden',
+                }}
+              >
+                {project.image ? (
+                  <Image
+                    src={project.image}
+                    alt={project.name}
+                    radius="md"
+                    width={150}
+                    height={150}
+                    style={{
+                      objectFit: "cover",
+                      maxWidth: "150px",
+                      maxHeight: "150px"
+                    }} />
+                ) : (
+                  <IconUpload size={48} style={{ opacity: 0.5 }} />
+                )}
+              </Box>
+            </Card>
+          ))}
+        </Group>
+      </Stack>
+    </Modal>
+  );
 }
