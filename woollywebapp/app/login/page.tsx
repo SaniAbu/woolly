@@ -56,11 +56,11 @@ export default function Login() {
 
           <Box px="md" py="xl">
        
-            <Title ta="center" c="black" mt={20}>
+            <Title ta="center" c="black" mt={20} style={{ fontFamily: "Bree Serif, serif" }}>
               Welcome Back
             </Title>
-            <Text size="sm" ta="center" mt={5} c="black">
-              Login to your account
+            <Text size="md" ta="center" mt={5} c="black">
+              Log in to your account!
             </Text>
 
           </Box>

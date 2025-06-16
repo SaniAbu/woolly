@@ -45,24 +45,25 @@ export default function Profile() {
   const [galleryFriend, setGalleryFriend] = useState<Profile | null>(null);
   const [galleryOpen, { open: openGallery, close: closeGallery }] = useDisclosure(false);
 
+  // Move fetchProfile to component scope so it can be called elsewhere
+  async function fetchProfile() {
+    if (!user?.id) return
+
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, updated_at, username, avatar_url, bio, knitter, crocheter')
+      .eq('id', user?.id);
+
+    if (error) {
+      console.error('Error:', error);
+    } else {
+      setProfile(data[0] || null);
+    }
+  }
+
   // User session
   useEffect(() => {
-    async function fetchProfile() {
-      if (!user?.id) return
-
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, updated_at, username, avatar_url, bio, knitter, crocheter')
-        .eq('id', user?.id);
-
-      if (error) {
-        console.error('Error:', error);
-      } else {
-        setProfile(data[0] || null);
-      }
-    }
-
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
@@ -220,7 +221,7 @@ export default function Profile() {
           <Group justify="space-between" align="center" px="md" py="xl">
             {/* Header Content */}
             <Box px="md" py="xl">
-              <Title fw={700} size="h2" style={{ fontFamily: 'Bree Serif, serif' }}>
+              <Title fw={700} size="h1" style={{ fontFamily: 'Bree Serif, serif' }}>
                 My Profile
               </Title>
             </Box>
@@ -247,7 +248,7 @@ export default function Profile() {
     >
       <Grid px="xl" >
         {/* Profile card */}
-        <Grid.Col span={4}>
+        <Grid.Col span={4.5}>
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Stack py="md">
 
@@ -300,61 +301,79 @@ export default function Profile() {
                 )}
                 <Box style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: rem(8) }}>
                   <Text style={{ minWidth: 90 }}>
-                  <strong>Username:</strong>
+                    <strong>Username:</strong>
                   </Text>
                   {editingField === 'username' ? (
-                  <>
-                    <TextInput
-                    autoFocus
-                    value={profile?.username ?? ''}
-                    disabled={!profile}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                      const value = e.currentTarget.value;
-                      setProfile((prev) => prev ? { ...prev, username: value } : prev);
-                    }}
-                    onKeyDown={async (e) => {
-                      if (e.key === "Enter") {
-                      await handleUsernameSubmit();
-                      }
-                    }}
-                    style={{ minWidth: 120, flex: 1 }}
-                    />
-                    <ActionIcon
-                    color="blue"
-                    variant="filled"
-                    onClick={handleUsernameSubmit}
-                    aria-label="Submit username"
-                    style={{ minWidth: 80, height: 36, justifyContent: "center" }}
-                    >
-                    <Text size="sm" fw={500} style={{ color: "#fff", padding: "0 16px" }}>Submit</Text>
-                    </ActionIcon>
-                    <ActionIcon
-                    color="blue"
-                    variant="light"
-                    onClick={() => setEditingField(null)}
-                    aria-label="Cancel username edit"
-                    style={{ minWidth: 80, height: 36, justifyContent: "center" }}
-                    >
-                    <Text size="sm" fw={500} style={{ padding: "0 16px" }}>Cancel</Text>
-                    </ActionIcon>
-                  </>
+                    <>
+                      <Box style={{ flex: 1 }}>
+                        <TextInput
+                          autoFocus
+                          value={profile?.username ?? ''}
+                          disabled={!profile}
+                          maxLength={20}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            const value = e.currentTarget.value.slice(0, 20);
+                            setProfile((prev) => prev ? { ...prev, username: value } : prev);
+                          }}
+                          onKeyDown={async (e) => {
+                            if (e.key === "Enter") {
+                              await handleUsernameSubmit();
+                            }
+                          }}
+                          style={{ minWidth: 120, width: "100%" }}
+                        />
+                      </Box>
+                      <ActionIcon
+                        color="blue"
+                        variant="filled"
+                        onClick={handleUsernameSubmit}
+                        aria-label="Submit username"
+                        style={{ minWidth: 80, height: 36, justifyContent: "center" }}
+                      >
+                        <Text size="sm" fw={500} style={{ color: "#fff", padding: "0 16px" }}>Submit</Text>
+                      </ActionIcon>
+                      <ActionIcon
+                        color="blue"
+                        variant="light"
+                        onClick={() => {
+                          setProfile((prev) => prev && user ? { ...prev, username: prev.username } : prev);
+                          
+                          setEditingField(null);
+                          fetchProfile();
+                        }}
+                        aria-label="Cancel username edit"
+                        style={{ minWidth: 80, height: 36, justifyContent: "center" }}
+                      >
+                        <Text size="sm" fw={500} style={{ padding: "0 16px" }}>Cancel</Text>
+                      </ActionIcon>
+                    </>
                   ) : (
-                  <>
-                    <Text style={{ flex: 1 }}>
-                    {profile?.username || 'Click to add'}
-                    </Text>
-                    <ActionIcon
-                    color="blue"
-                    variant="light"
-                    onClick={() => setEditingField('username')}
-                    aria-label="Change username"
-                    style={{ minWidth: 90, justifyContent: "center" }}
-                    >
-                    <Text size="sm" fw={500} style={{ padding: "0 16px" }}>Change</Text>
-                    </ActionIcon>
-                  </>
+                    <>
+                      <Text style={{ flex: 1 }}>
+                        {profile?.username || 'Click to add'}
+                      </Text>
+                      <ActionIcon
+                        color="blue"
+                        variant="light"
+                        onClick={() => setEditingField('username')}
+                        aria-label="Change username"
+                        style={{ minWidth: 90, justifyContent: "center" }}
+                      >
+                        <Text size="sm" fw={500} style={{ padding: "0 16px" }}>Change</Text>
+                      </ActionIcon>
+                    </>
                   )}
                 </Box>
+                {editingField === 'username' && (
+                  <Text
+                    size="xs"
+                    c={profile?.username && profile.username.length >= 20 ? "red" : "dimmed"}
+                    ta="right"
+                    mt={2}
+                  >
+                    {profile?.username?.length || 0}/20
+                  </Text>
+                )}
 
                 <Text style={{ minWidth: 90 }}>
                   <strong>Biography:</strong>
@@ -455,7 +474,7 @@ export default function Profile() {
           </Card>
         </Grid.Col>
         {/* Friend List card */}
-        <Grid.Col span={8}>
+        <Grid.Col span={7.5}>
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Title size="h2" style={{ fontFamily: 'Bree Serif, serif' }}>
               Friends
@@ -490,9 +509,9 @@ export default function Profile() {
                       <Group align="center" style={{ width: "100%", flexWrap: "nowrap" }}>
                         {/* Profile picture */}
                         <Box
-                          w={140}
-                          h={140}
-                          bg="#ef5d7e"
+                          w={135}
+                          h={135}
+                          bg="#f5f5f5"
                           style={{
                             borderRadius: "5%",
                             overflow: "hidden",
@@ -516,8 +535,18 @@ export default function Profile() {
                               }}
                             />
                           ) : (
-                            <IconUpload size={60} style={{ opacity: 0.5 }} />
-                          )}
+                            <Image
+                              src="/profile.svg"
+                              alt="Default Avatar"
+                              width={130}
+                              height={130}
+                              style={{
+                                objectFit: "cover",
+                                width: 130,
+                                height: 130,
+                              }}
+                              />                          
+                            )}
                         </Box>
                         <Stack
                           gap={4}
@@ -533,7 +562,7 @@ export default function Profile() {
                             <Text
                               fw={500}
                               style={{
-                                fontFamily: "Melancholy Serif, serif",
+                                fontFamily: "Bree Serif, serif",
                                 whiteSpace: "nowrap",
                                 marginRight: rem(8),
                                 flexShrink: 0,

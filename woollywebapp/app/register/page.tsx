@@ -58,7 +58,7 @@ export default function Register() {
 
       <Box px="md" py="xl">
 
-      <Title ta="center" mt={20} c="black">
+      <Title ta="center" mt={20} c="black" style={{ fontFamily: "Bree Serif, serif" }}>
         Create an Account
         </Title>
         <Text size="sm" ta="center" mt={5} c="black">

@@ -11,7 +11,7 @@ export const MyYarnHeader = () => {
           <Group justify="space-between" align="center" px="md" py="xl">
             {/* Header Content */}
             <Box px="md" py="xl">
-              <Title fw={700} size="h2" style={{ fontFamily: 'Bree Serif, serif' }}>
+              <Title fw={700} size="h1" style={{ fontFamily: 'Bree Serif, serif' }}>
                 My Yarn
               </Title>
             </Box>
