@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import { EventType, logEvent } from '@/utils/analytics';
-import { Box, Text, Group, TextInput, ActionIcon } from "@mantine/core";
+import { Box, Text, Group, TextInput, ActionIcon, HoverCard } from "@mantine/core";
 import { IconPlus, IconMinus } from '@tabler/icons-react'; // For success icon
 import { Project, Section } from "@/app/types/types";
 import { Delete } from './Delete'
@@ -94,39 +94,50 @@ export const RowCounter = ({
 					<Increment isPlus={false}/>
 
 					{/* Current rows and total rows */}
-					{editingRows === section.id ? (
-						<TextInput
-							size="xs"
-							value={tempRows}
-							onChange={(e) => {
-								const val = parseInt(e.currentTarget.value) || 0;
-								setTempRows(Math.min(Math.max(0, val), section.total_rows));
-							}}
-							onBlur={async () => {
-								await changeCurrRow(section, tempRows, sections, setSections, projects, setProjects, setFinishModalOpen, setCurrentSection);
-								logEvent('project_row_edited', userid, section.pid.toString());
-								setEditingRows(null);
-							}}
-							onKeyDown={(e) => {
-								if (e.key === 'Enter') {
-									e.currentTarget.blur();
-								}
-							}}
-							style={{ width: '60px' }}
-						/>
-					) : (
-						<Text
-							size="sm"
-							fw={500}
-							onClick={() => {
-								setEditingRows(section.id);
-								setTempRows(section.curr_rows);
-							}}
-							style={{ cursor: 'pointer' }}
-						>
-							{section.curr_rows} / {section.total_rows}
-						</Text>
-					)}
+					{/* Mantine HoverCard for row counter */}
+
+					<HoverCard width="auto" shadow="md" position="top" withArrow>
+						<HoverCard.Target>
+							<Box style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+								{editingRows === section.id ? (
+									<TextInput
+										size="xs"
+										value={tempRows}
+										onChange={(e) => {
+											const val = parseInt(e.currentTarget.value) || 0;
+											setTempRows(Math.min(Math.max(0, val), section.total_rows));
+										}}
+										onBlur={async () => {
+											await changeCurrRow(section, tempRows, sections, setSections, projects, setProjects, setFinishModalOpen, setCurrentSection);
+											logEvent('project_row_edited', userid, section.pid.toString());
+											setEditingRows(null);
+										}}
+										onKeyDown={(e) => {
+											if (e.key === 'Enter') {
+												e.currentTarget.blur();
+											}
+										}}
+										style={{ width: '60px' }}
+									/>
+								) : (
+									<Text
+										size="sm"
+										fw={500}
+										onClick={() => {
+											setEditingRows(section.id);
+											setTempRows(section.curr_rows);
+										}}
+										style={{ cursor: 'pointer' }}
+									>
+										{section.curr_rows} / {section.total_rows}
+									</Text>
+								)}
+							</Box>
+						</HoverCard.Target>
+						<HoverCard.Dropdown>
+							<Text size="xs" fw={500}>Row counter</Text>
+						</HoverCard.Dropdown>
+					</HoverCard>
 					
 					{/* Plus button */}
 					<Increment isPlus={true}/>

@@ -29,14 +29,21 @@ export const TopBar= () => {
 
 				{/* Left side */}
 				<Flex align="center" gap="sm" style={{ flex: 1 }}>
-					<Box style={{ width: 48, height: 48 }}>
-						<Image
-							src="/logo.svg"
-							alt="Logo"
-							style={{ objectFit: 'contain', cursor: 'pointer' }}
-							onClick={() => router.push('/')}
-						/>
-					</Box>
+					<HoverCard width={200} shadow="md">
+						<HoverCard.Target>
+							<Box style={{ width: 48, height: 48 }}>
+								<Image
+									src="/logo.svg"
+									alt="Logo"
+									style={{ objectFit: 'contain', cursor: 'pointer' }}
+									onClick={() => router.push('/')}
+								/>
+							</Box>
+						</HoverCard.Target>
+						<HoverCard.Dropdown>
+							Back to projects page!
+						</HoverCard.Dropdown>
+					</HoverCard>
 					<HoverCard width={260} shadow="md">
 						<HoverCard.Target>
 							<div>

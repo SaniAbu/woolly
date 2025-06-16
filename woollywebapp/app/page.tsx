@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, Title } from "@mantine/core";
+import { Box, Text, Container, Paper, Group, Stack, rem, Button, TextInput, Title, HoverCard, Image } from "@mantine/core";
 import { IconUpload } from '@tabler/icons-react'; // For success icon
 import { notifications } from '@mantine/notifications'; // For error messages
 import { ScallopBorder } from './components/ScallopBorder';
@@ -13,6 +13,7 @@ import {ImageUpdateModal} from "@/app/components/ImageUpdateModal";
 import {NewSectionModal} from "@/app/components/NewSectionModal";
 import {NewProjectModal} from "@/app/components/NewProjectModal";
 import { ProjectFinishModal } from '@/app/components/ProjectFinishModal';
+// import Image from '@mantine/image';
 
 const supabase = createClient();
 
@@ -167,9 +168,11 @@ const [currentSection, setCurrentSection] = useState<Section | null>(null);
                         onClick={() => setImageUpdateId(project.id)}
                       >
                         {project.image ? (
-                          <img
+                          <Image
                             src={project.image}
                             alt={project.name}
+                            width={100}
+                            height={100}
                             style={{
                               width: "100%",
                               height: "100%",
