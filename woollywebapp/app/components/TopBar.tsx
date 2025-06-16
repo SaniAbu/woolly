@@ -2,6 +2,8 @@
 import { ReactNode } from 'react';
 import { Box, Image, Flex, Button, Title, HoverCard } from "@mantine/core";
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/utils/supabase/client';
+import { useEffect, useState } from "react";
 
 export const TopBar= () => {
   const router = useRouter();
@@ -14,6 +16,37 @@ export const TopBar= () => {
 				{children}
 			</Button>)
 	}
+  const supabase = createClient();
+
+
+const [userImage, setUser] = useState<string | null>(null);
+
+useEffect(() => {
+	const fetchProfilePic = async () => {
+		const {
+			data: { user: sessionUser },
+		} = await supabase.auth.getUser();
+
+		if (!sessionUser) {
+			setUser(null);
+			return;
+		}
+
+		const { data, error } = await supabase
+			.from("profiles")
+			.select("avatar_url")
+			.eq("id", sessionUser.id)
+			.single();
+
+		if (!error && data) {
+			setUser(data.avatar_url);
+		} else {
+			setUser(null);
+		}
+	};
+
+	fetchProfilePic();
+}, [supabase]);
 
   return (
 
@@ -89,13 +122,24 @@ export const TopBar= () => {
 									style={{ borderRadius: '50%', width: 48, height: 48, minWidth: 40, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
 									onClick={() => router.push('/profile')}
 								>
-									<Box style={{ width: 48, height: 48 }}>
-										<Image
-											src="/profile.svg"
-											alt="Profile"
-											style={{ objectFit: 'contain', borderRadius: '50%' }}
-										/>
-									</Box>
+									{
+									userImage ? (
+										<Box style={{ width: 48, height: 48 }}>
+											<Image
+												src={userImage}
+												alt="Profile"
+												style={{ objectFit: 'cover', borderRadius: '50%' }}
+											/>
+										</Box>
+									) : (
+										<Box style={{ width: 48, height: 48 }}>
+											<Image
+												src="/profile.svg"
+												alt="Profile"
+												style={{ objectFit: 'contain', borderRadius: '50%' }}
+											/>
+										</Box>
+									)}
 								</Button>
 							</div>
 						</HoverCard.Target>
