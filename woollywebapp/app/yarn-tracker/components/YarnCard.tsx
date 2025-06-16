@@ -1,6 +1,6 @@
 'use client';
 import { Dispatch, SetStateAction } from "react";
-import { Box, Text } from '@mantine/core';
+import { Box, Group, Text, Title } from '@mantine/core';
 import { Yarn } from '@/app/types/types';
 import { Delete } from '@/app/components/Delete';
 import { YarnIcon } from "./YarnIcon";
@@ -34,23 +34,76 @@ export const YarnCard = ({
       <YarnIcon yarn={yarn} />
       </Box>
     
-      <Text fw={600} mt="sm">{yarn.name}</Text>
-      <Text fw={600} mt="sm">Weight: {yarn.weight}</Text>
-      <Text fw={600} mt="sm">Colour: {yarn.colour}</Text>
-      <Text fw={600} mt="sm">Material: {yarn.material}</Text>
+      <Title size="h3" ta="center" style={{ fontFamily: '"Melancholy Serif", serif' }}>{yarn.name}</Title>
+      <Box
+        component="table"
+        style={{
+          width: '100%',
+          marginTop: 12,
+          marginBottom: 12,
+          borderCollapse: 'collapse',
+        }}
+      >
+        <tbody>
+          <tr>
+        <td
+          style={{
+            fontWeight: 600,
+            paddingRight: 8,
+            verticalAlign: 'top',
+            border: '1px solid #ccc',
+            padding: 6,
+          }}
+        >
+          Weight
+        </td>
+        <td style={{ border: '1px solid #ccc', padding: 6 }}>{yarn.weight}</td>
+          </tr>
+          <tr>
+        <td
+          style={{
+            fontWeight: 600,
+            paddingRight: 8,
+            verticalAlign: 'top',
+            border: '1px solid #ccc',
+            padding: 6,
+          }}
+        >
+          Colour
+        </td>
+        <td style={{ border: '1px solid #ccc', padding: 6 }}>{yarn.colour}</td>
+          </tr>
+          <tr>
+        <td
+          style={{
+            fontWeight: 600,
+            paddingRight: 8,
+            verticalAlign: 'top',
+            border: '1px solid #ccc',
+            padding: 6,
+          }}
+        >
+          Material
+        </td>
+        <td style={{ border: '1px solid #ccc', padding: 6 }}>{yarn.material}</td>
+          </tr>
+        </tbody>
+      </Box>
 
-      <Text color="dimmed" mt="xs" size="sm" my ="sm">
-      Recommended hook size: {weightHookMap[yarn.weight] || "Unknown"}
+      <Text mt="xs" size="sm" my ="sm" style = {{ textAlign: 'center', textDecoration: 'underline' }}>
+        Recommended hook size: {weightHookMap[yarn.weight] || "Unknown"}
       </Text>
 
-      <EditButton key={yarn.id} yarn={yarn} setYarns={setYarns}/>
+      <Group justify="space-between">
+        <EditButton key={yarn.id} yarn={yarn} setYarns={setYarns}/>
+        <Delete
+          deleteLog={null}
+          deleteProject={null}
+          deleteSection={null}
+          deleteYarn={{yarn, yarns, setYarns}}
+          />
+      </Group>
 
-      <Delete
-      deleteLog={null}
-      deleteProject={null}
-      deleteSection={null}
-      deleteYarn={{yarn, yarns, setYarns}}
-      />
     </Box>
   )
 }
