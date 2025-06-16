@@ -11,7 +11,6 @@ import {
   Grid,
   Select,
   Stack,
-  Textarea,
   TextInput,
   Text,
   rem,
@@ -452,6 +451,9 @@ export default function Profile() {
         {/* Friend List card */}
         <Grid.Col span={8}>
           <Card shadow="sm" padding="lg" radius="md" withBorder>
+            <Title size="h2" style={{ fontFamily: '"Melancholy Serif", serif' }}>
+              Friends
+            </Title>
             <Stack py="md">
               <Autocomplete
                 label="Find Friends:"
@@ -465,7 +467,7 @@ export default function Profile() {
               />
               <Text
                 fw={500}
-                style={{ fontFamily: "sans-serif" }}>
+                style={{ fontFamily: '"Melancholy Serif", serif', textDecoration: "underline" }}>
                 My Friends:
               </Text>
               {friends
@@ -477,59 +479,96 @@ export default function Profile() {
                     radius="md"
                     withBorder>
                     <Group>
-                      <Box
-                        w={100}
-                        h={100}
-                        bg="#ef5d7e"
-                        style={{
-                          borderRadius: "5%",
-                          overflow: "hidden",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}>
-                        {friend.avatar_url ? (
-                          <Image
-                            src={friend.avatar_url}
-                            alt={friend.username || 'Profile Picture'}
-                            width={50}
-                            height={50}
+                      <Group align="center" style={{ width: "100%", flexWrap: "nowrap" }}>
+                        {/* Profile picture */}
+                        <Box
+                          w={140}
+                          h={140}
+                          bg="#ef5d7e"
+                          style={{
+                            borderRadius: "5%",
+                            overflow: "hidden",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            marginRight: rem(24),
+                            flexShrink: 0,
+                          }}
+                        >
+                          {friend.avatar_url ? (
+                            <Image
+                              src={friend.avatar_url}
+                              alt={friend.username || 'Profile Picture'}
+                              width={130}
+                              height={130}
+                              style={{
+                                objectFit: "cover",
+                                width: 130,
+                                height: 130,
+                              }}
+                            />
+                          ) : (
+                            <IconUpload size={60} style={{ opacity: 0.5 }} />
+                          )}
+                        </Box>
+                        <Stack
+                          gap={4}
+                          style={{
+                            flex: 1,
+                            minWidth: 0,
+                            maxHeight: 140,
+                            justifyContent: "center",
+                            overflow: "hidden",
+                          }}
+                        >
+                          <Group align="center" gap={8} style={{ minWidth: 0, flexWrap: "nowrap" }}>
+                            <Text
+                              fw={500}
+                              style={{
+                                fontFamily: "Melancholy Serif, serif",
+                                whiteSpace: "nowrap",
+                                marginRight: rem(8),
+                                flexShrink: 0,
+                                textOverflow: "ellipsis",
+                                overflow: "hidden",
+                                minWidth: 0,
+                                maxWidth: 200,
+                              }}
+                              title={friend.username}
+                            >
+                              {friend.username}
+                            </Text>
+                            {friend.knitter ? (friend.crocheter ? (
+                              <Badge color="grape" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+                                Knitter + Crocheter
+                              </Badge>
+                            ) : (
+                              <Badge color="indigo" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+                                Knitter
+                              </Badge>
+                            )) : (
+                              <Badge color="red" style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+                                Crocheter
+                              </Badge>
+                            )}
+                          </Group>
+                          <Text
+                            fw={500}
                             style={{
-                              objectFit: "cover",
+                              fontFamily: "sans-serif",
+                              maxWidth: 500,
+                              overflow: "hidden",
+                              textOverflow: "ellipsis",
+                              whiteSpace: "nowrap",
+                              flexShrink: 1,
+                              minWidth: 0,
                             }}
-                          />
-                        ) : (
-                          <IconUpload size={20} style={{ opacity: 0.5 }} />
-                        )}
-                      </Box>
-                      <Text
-                        fw={500}
-                        style={{ fontFamily: "sans-serif" }}
-                      >
-                        {friend.username}
-                      </Text>
-                      <Text
-                        fw={500}
-                        style={{ fontFamily: "sans-serif" }}
-                      >
-                        {friend.bio}
-                      </Text>
-                      {friend.knitter ? (friend.crocheter ? (
-                        <Badge
-                          color={"grape"}>
-                          Knitter + Crocheter
-                        </Badge>
-                      ) : (
-                        <Badge
-                          color={"indigo"}>
-                          Knitter
-                        </Badge>
-                      )) : (
-                        <Badge
-                          color={"red"}>
-                          Crocheter
-                        </Badge>
-                      )}
+                            title={friend.bio}
+                          >
+                            {friend.bio}
+                          </Text>
+                        </Stack>
+                      </Group>
                       <Stack>
                         {/* Yarn stash */}
                         <Group>
