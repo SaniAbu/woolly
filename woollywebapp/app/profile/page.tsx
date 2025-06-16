@@ -680,40 +680,73 @@ function FriendGalleryModal({
           {yarns.filter((y) => y.uid == friend.id).length === 0 && (
             <Text size="sm" c="dimmed">No yarns found.</Text>
           )}
-          {yarns.filter((y) => y.uid == friend.id).map((yarn) => (
-            <Card
-              key={yarn.id}
-              shadow="sm"
-              padding="lg"
-              radius="md"
-              withBorder
-              style={{
+              {yarns.filter((y) => y.uid == friend.id).map((yarn) => (
+              <Card
+                key={yarn.id}
+                shadow="sm"
+                padding={0}
+                radius="md"
+                withBorder
+                style={{
+                width: 160,
+                minHeight: 260,
                 borderRadius: rem(12),
                 backgroundColor: '#fff',
-              }}>
-              <Group>
-                <Stack>
-                  <Text>{yarn.name}</Text>
-                  <Text>{yarn.weight}</Text>
-                  <Text>{yarn.colour}</Text>
-                  <Text>{yarn.material}</Text>
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
+                position: "relative",
+                }}
+              >
+                <Box
+                style={{
+                  width: 160,
+                  height: 120,
+                  background: "#f8f8f8",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderBottom: "1px solid #eee",
+                }}
+                >
+                <Image
+                  src={yarn.image || "/blank yarn.png"}
+                  alt={yarn.name}
+                  width={160}
+                  height={120}
+                  style={{
+                    objectFit: "cover",
+                    width: "100%",
+                    height: "100%",
+                  }}
+                />
+                </Box>
+                <Stack gap={2} px="sm" py="xs" style={{ width: "100%", flex: 1 }}>
+                <Text fw={600} size="sm" truncate="end" title={yarn.name} mt={2}>
+                  {yarn.name}
+                </Text>
+                <Group gap={4} wrap="wrap" mt={2}>
+                  {yarn.weight && (
+                  <Badge color="grape" size="xs" variant="light">
+                    {yarn.weight}
+                  </Badge>
+                  )}
+                  {yarn.colour && (
+                  <Badge color="yellow" size="xs" variant="light">
+                    {yarn.colour}
+                  </Badge>
+                  )}
+                  {yarn.material && (
+                  <Badge color="teal" size="xs" variant="light">
+                    {yarn.material}
+                  </Badge>
+                  )}
+                </Group>
                 </Stack>
-                {yarn.image && (
-                  <Image
-                    src={yarn.image}
-                    alt={yarn.name}
-                    radius="md"
-                    width={150}
-                    height={150}
-                    style={{
-                      objectFit: "cover",
-                      maxWidth: "150px",
-                      maxHeight: "150px"
-                    }} />
-                )}
-              </Group>
-            </Card>
-          ))}
+              </Card>
+              ))}
         </Group>
         {/* Gallery */}
         <Text fw={600} mt="md" mb="xs">Gallery:</Text>
@@ -748,21 +781,18 @@ function FriendGalleryModal({
                   overflow: 'hidden',
                 }}
               >
-                {project.image ? (
-                  <Image
-                    src={project.image}
-                    alt={project.name}
-                    radius="md"
-                    width={150}
-                    height={150}
-                    style={{
-                      objectFit: "cover",
-                      maxWidth: "150px",
-                      maxHeight: "150px"
-                    }} />
-                ) : (
-                  <IconUpload size={48} style={{ opacity: 0.5 }} />
-                )}
+                <Image
+                  src={project.image || "/blank project.png"}
+                  alt={project.name}
+                  radius="md"
+                  width={150}
+                  height={150}
+                  style={{
+                    objectFit: "cover",
+                    maxWidth: "150px",
+                    maxHeight: "150px"
+                  }}
+                />
               </Box>
             </Card>
           ))}
