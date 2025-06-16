@@ -1,6 +1,6 @@
 'use client';
 import { Dispatch, SetStateAction } from "react";
-import { Box, Group, Text, Title } from '@mantine/core';
+import { Box, Group, HoverCard, Text, Title } from '@mantine/core';
 import { Yarn } from '@/app/types/types';
 import { Delete } from '@/app/components/Delete';
 import { YarnIcon } from "./YarnIcon";
@@ -52,12 +52,57 @@ export const YarnCard = ({
             paddingRight: 8,
             verticalAlign: 'top',
             border: '1px solid #ccc',
+            borderWidth: '1px',
             padding: 6,
+            whiteSpace: 'nowrap',
           }}
         >
-          Weight
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            Weight
+            <Box ml={4} component="span">
+          <HoverCard width={260} shadow="md">
+            <HoverCard.Target>
+              <button
+            style={{
+              background: 'transparent',
+              border: '1px solid #ccc',
+              borderWidth: '1px',
+              borderRadius: '50%',
+              width: 15,
+              height: 15,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+              color: '#888',
+              fontWeight: 700,
+              fontSize: 10,
+              padding: 0,
+            }}
+            tabIndex={0}
+            aria-label="Yarn weight information"
+            type="button"
+              >
+            i
+              </button>
+            </HoverCard.Target>
+            <HoverCard.Dropdown>
+              <Text size="sm">
+            Yarn weight describes the thickness of the yarn.<br />
+            <b>1:</b> Lace (very fine)<br />
+            <b>2:</b> Super Fine (sock, fingering)<br />
+            <b>3:</b> Fine (sport, baby)<br />
+            <b>4:</b> Medium (worsted, aran)<br />
+            <b>5:</b> Bulky (chunky)<br />
+            <b>6:</b> Super Bulky<br />
+            <b>7:</b> Jumbo (very thick)
+              </Text>
+            </HoverCard.Dropdown>
+          </HoverCard>
+            </Box>
+          </span>
         </td>
-        <td style={{ border: '1px solid #ccc', padding: 6 }}>{yarn.weight}</td>
+        <td style={{ border: '1px solid #ccc', borderWidth: '1px', padding: 6 }}>{yarn.weight}</td>
           </tr>
           <tr>
         <td
@@ -66,12 +111,13 @@ export const YarnCard = ({
             paddingRight: 8,
             verticalAlign: 'top',
             border: '1px solid #ccc',
+            borderWidth: '1px',
             padding: 6,
           }}
         >
           Colour
         </td>
-        <td style={{ border: '1px solid #ccc', padding: 6 }}>{yarn.colour}</td>
+        <td style={{ border: '1px solid #ccc', borderWidth: '1px', padding: 6 }}>{yarn.colour}</td>
           </tr>
           <tr>
         <td
@@ -80,12 +126,13 @@ export const YarnCard = ({
             paddingRight: 8,
             verticalAlign: 'top',
             border: '1px solid #ccc',
+            borderWidth: '1px',
             padding: 6,
           }}
         >
           Material
         </td>
-        <td style={{ border: '1px solid #ccc', padding: 6 }}>{yarn.material}</td>
+        <td style={{ border: '1px solid #ccc', borderWidth: '1px', padding: 6 }}>{yarn.material}</td>
           </tr>
         </tbody>
       </Box>

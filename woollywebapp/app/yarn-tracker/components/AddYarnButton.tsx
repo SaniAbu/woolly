@@ -1,7 +1,7 @@
 'use client';
 import { useState, Dispatch, SetStateAction} from "react";
 import { createClient } from '@/utils/supabase/client';
-import { Box, Button, Modal, Stack, Group, TextInput, FileInput, Select, NumberInput, Popover, Text } from '@mantine/core';
+import { Box, Button, Modal, Stack, Group, TextInput, FileInput, Select, NumberInput, Popover, Text, HoverCard } from '@mantine/core';
 import { IconUpload } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { uploadImage } from '@/utils/images/upload';
@@ -227,14 +227,51 @@ export const AddYarnButton = ({
         </Popover.Dropdown>
       </Popover>
 
-      <NumberInput
-        label="Weight"
-        placeholder="Enter yarn weight"
-        min={0}
-        max={7}
-        value={newWeight ?? undefined}
-        onChange={(weight)=>setNewWeight(typeof weight === 'number' ? weight : null)}
-      />
+      
+      <Group align="end" gap={4} style={{ width: '100%' }}>
+        <NumberInput
+          label="Weight"
+          placeholder="Enter yarn weight"
+          min={0}
+          max={7}
+          value={newWeight ?? undefined}
+          onChange={(weight) => setNewWeight(typeof weight === 'number' ? weight : null)}
+          style={{ flex: 1 }}
+        />
+        <HoverCard width={260} shadow="md">
+          <HoverCard.Target>
+        <Button
+          variant="subtle"
+          color="gray"
+          size="xs"
+          style={{
+            padding: 0,
+            minWidth: 24,
+            width: 24,
+            height: 24,
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontWeight: 700,
+            fontSize: 16,
+            background: 'transparent',
+            border: '1px solid #ccc',
+            marginBottom: 6, // aligns with NumberInput label
+          }}
+          tabIndex={-1}
+        >
+          i
+        </Button>
+          </HoverCard.Target>
+          <HoverCard.Dropdown>
+        <Text size="sm">
+          Yarn weight is a number (0-7) that describes the thickness of the yarn.<br />
+          <b>0</b>: Lace, <b>1</b>: Super Fine, <b>2</b>: Fine, <b>3</b>: Light, <b>4</b>: Medium, <b>5</b>: Bulky, <b>6</b>: Super Bulky, <b>7</b>: Jumbo.
+        </Text>
+          </HoverCard.Dropdown>
+        </HoverCard>
+      </Group>
 
       <Select
         label="Colour"
