@@ -46,6 +46,14 @@ useEffect(() => {
 	};
 
 	fetchProfilePic();
+
+	const { data: authListener } = supabase.auth.onAuthStateChange(() => {
+		fetchProfilePic();
+	});
+
+	return () => {
+		authListener?.subscription.unsubscribe();
+	};
 }, [supabase]);
 
   return (
