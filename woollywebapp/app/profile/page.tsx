@@ -220,7 +220,7 @@ export default function Profile() {
           <Group justify="space-between" align="center" px="md" py="xl">
             {/* Header Content */}
             <Box px="md" py="xl">
-              <Title fw={700} size="h2" style={{ fontFamily: '"Melancholy Serif", serif' }}>
+              <Title fw={700} size="h2" style={{ fontFamily: 'Bree Serif, serif' }}>
                 My Profile
               </Title>
             </Box>
@@ -293,7 +293,7 @@ export default function Profile() {
                   <Title
                   size="h2"
                   ta="center"
-                  style={{ width: "100%", fontFamily: '"Melancholy Serif", serif' }}
+                  style={{ width: "100%", fontFamily: 'Bree Serif, serif' }}
                   >
                   @{profile?.username || ''}
                   </Title>
@@ -457,7 +457,7 @@ export default function Profile() {
         {/* Friend List card */}
         <Grid.Col span={8}>
           <Card shadow="sm" padding="lg" radius="md" withBorder>
-            <Title size="h2" style={{ fontFamily: '"Melancholy Serif", serif' }}>
+            <Title size="h2" style={{ fontFamily: 'Bree Serif, serif' }}>
               Friends
             </Title>
             <Stack py="md">
@@ -473,7 +473,7 @@ export default function Profile() {
               />
               <Text
                 fw={500}
-                style={{ fontFamily: '"Melancholy Serif", serif', textDecoration: "underline" }}>
+                style={{ fontFamily: 'Bree Serif, serif', textDecoration: "underline" }}>
                 My Friends:
               </Text>
               {friends
@@ -670,7 +670,7 @@ function FriendGalleryModal({
       title={`${friend.username}'s Profile`}
       size="lg"
       centered
-      style={{ fontFamily: '"Melancholy Serif", serif' }}
+      style={{ fontFamily: 'Bree Serif, serif' }}
     >
       <Stack>
         {/* Yarn stash */}

@@ -34,7 +34,7 @@ export const YarnCard = ({
       <YarnIcon yarn={yarn} />
       </Box>
     
-      <Title size="h3" ta="center" style={{ fontFamily: '"Melancholy Serif", serif' }}>{yarn.name}</Title>
+      <Title size="h3" ta="center" style={{ fontFamily: 'Bree Serif, serif' }}>{yarn.name}</Title>
       <Box
         component="table"
         style={{

@@ -62,7 +62,7 @@ export const TopBar= () => {
 				<Box 
 					style={{ flex: 1, textAlign: 'center', cursor: 'pointer' }}
 					onClick={() => router.push('/')} >
-					<Title size="h1" fw={700} style={{ fontFamily: '"Melancholy Serif", serif' }}>
+					<Title size="h1" fw={700} style={{ fontFamily: 'Bree Serif, serif' }}>
 						woolly
 					</Title>
 				

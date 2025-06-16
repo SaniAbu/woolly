@@ -117,7 +117,7 @@ export default function DiaryPage() {
           <Group justify="space-between" align="center" px="md" py="xl">
             {/* Header Content */}
             <Box px="md" py="xl">
-              <Title fw={700} size="h2" style={{ fontFamily: '"Melancholy Serif", serif' }}>
+              <Title fw={700} size="h2" style={{ fontFamily: 'Bree Serif, serif' }}>
                 Project &#34;{getProjectName(Number(proj_id))}&#34; Diary
               </Title>
             </Box>
