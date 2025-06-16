@@ -71,3 +71,11 @@ export interface Profile {
   knitter: boolean;
   crocheter: boolean;
 }
+
+export interface Notification {
+  id: string;
+  receiver_id: string;
+  sender_id: string;
+  noti_type: string;
+  yarn_id: number;
+}

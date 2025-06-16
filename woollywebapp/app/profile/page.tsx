@@ -17,7 +17,7 @@ import {
   Autocomplete,
   Image,
   Badge, ActionIcon,
-  Tabs
+  Tabs, Button
 } from "@mantine/core";
 import { notifications } from '@mantine/notifications';
 import { IconTrash, IconUpload } from "@tabler/icons-react";
@@ -213,6 +213,7 @@ export default function Profile() {
       console.error("Error updating username:", error);
     }
   }
+
   return (
     <>
     {/* Pink Header with Scalloped Bottom */}
@@ -682,6 +683,35 @@ function FriendYarnStash({
   yarns: Yarn[];
   friend: Profile;
 }) {
+
+  async function sendNotification(yarn_id, friend_id) {
+    const supabase = await createClient();
+
+    const {
+      data: { user: sessionUser },
+    } = await supabase.auth.getUser();
+
+    if (!sessionUser) {
+      setUser(null);
+      return;
+    }
+
+    console.log('sending notification');
+
+    try {
+      await supabase
+        .from('notifications')
+        .insert({
+          receiver_id: friend_id,
+          sender_id: sessionUser.id,
+          noti_type: "yarn",
+          yarn_id: yarn_id,
+        });
+    } catch (error) {
+      console.error("Error sending yarn request:", error);
+    }
+  }
+
   return (
     <>
       {/* Yarn stash */}
@@ -733,7 +763,7 @@ function FriendYarnStash({
                   }}
                 />
                 </Box>
-                <Stack gap={2} px="sm" py="xs" style={{ width: "100%", flex: 1 }}>
+                <Stack gap={5} px="sm" py="xs" style={{ width: "100%", flex: 1 }}>
                 <Text fw={600} size="sm" truncate="end" title={yarn.name} mt={2}>
                   {yarn.name}
                 </Text>
@@ -754,6 +784,30 @@ function FriendYarnStash({
                   </Badge>
                   )}
                 </Group>
+                  <Box
+                    style={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      padding: '16px',
+                      background: 'white',
+                    }}
+                  >
+                    <Button
+                      style={{
+                        backgroundColor: "#ef5d7e",
+                        border: "1px solid black",
+                        width: "100%"
+                      }}
+                      radius="md"
+                      onClick={() => { sendNotification(yarn.id, friend.id) }}
+                    >
+                      <Text>
+                        Request!
+                      </Text>
+                    </Button>
+                  </Box>
                 </Stack>
               </Card>
               ))}

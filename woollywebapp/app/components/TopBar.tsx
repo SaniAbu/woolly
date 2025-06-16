@@ -1,10 +1,11 @@
 "use client";
-import { ReactNode } from 'react';
-import {Box, Image, Flex, Button, Title, HoverCard, Drawer, Text, Group} from "@mantine/core";
+import {Box, Image, Flex, Button, Title, HoverCard, Drawer, Text, Group, Card, ActionIcon} from "@mantine/core";
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client';
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import {useDisclosure} from "@mantine/hooks";
+import {Notification, type Yarn} from "@/app/types/types";
+import {IconCircleCheck, IconCircleX} from "@tabler/icons-react";
 
 export const TopBar= () => {
   const router = useRouter();
@@ -21,6 +22,9 @@ export const TopBar= () => {
 
 	const [userImage, setUser] = useState<string | null>(null);
 	const [openedDrawer, { open, close }] = useDisclosure(false);
+	const [notifications, setNotifications] = useState<Notification[]>([]);
+	const [yarns, setYarns] = useState<Yarn[]>([]);
+	const [friends, setFriends] = useState<Profile[]>([]);
 
 	useEffect(() => {
 		const fetchProfilePic = async () => {
@@ -50,6 +54,76 @@ export const TopBar= () => {
 
 		const { data: authListener } = supabase.auth.onAuthStateChange(() => {
 			fetchProfilePic();
+		});
+
+		return () => {
+			authListener?.subscription.unsubscribe();
+		};
+	}, [supabase]);
+
+	useEffect(() => {
+		async function fetchYarn() {
+			const supabase = await createClient();
+			const {data, error} = await supabase
+				.from('yarn')
+				.select('id, created_at, name, image, uid, weight, colour, material')
+
+			if (error) {
+				console.error('Error fetching yarn:', error);
+			} else {
+				setYarns(data);
+			}
+		}
+
+		async function fetchFriends() {
+			const supabase = await createClient();
+
+			const {
+				data: { user: sessionUser },
+			} = await supabase.auth.getUser();
+			if (!sessionUser) {
+				setUser(null);
+				return;
+
+			}
+			const {data, error} = await supabase.rpc(
+				'get_friends', {input_id: sessionUser.id});
+
+			if (error) {
+				console.error('Error fetching friends:', error);
+			} else {
+				setFriends(data);
+			}
+		}
+
+		const fetchNotifications = async () => {
+			const supabase = await createClient();
+
+			const {
+				data: { user: sessionUser },
+			} = await supabase.auth.getUser();
+
+			if (!sessionUser) {
+				setUser(null);
+				return;
+			}
+
+			const {data, error} = await supabase
+				.from('notifications')
+				.select('id, receiver_id, sender_id, noti_type, yarn_id')
+				.eq('receiver_id', sessionUser.id);
+
+			if (error) {
+				console.error("error retreiving notifications: ", error);
+			} else {
+				setNotifications(data);
+			}
+		}
+
+		const { data: authListener } = supabase.auth.onAuthStateChange(() => {
+			fetchFriends();
+			fetchYarn();
+			fetchNotifications();
 		});
 
 		return () => {
@@ -193,9 +267,37 @@ export const TopBar= () => {
 					radius="sm"
 					position="right"
 				>
-					<Text>
-						Hi!
-					</Text>
+					{ notifications.map((noti) => {
+						const yarn = yarns.find((y) => y.uid == noti.receiver_id);
+						const friend = friends.find((f) => f.id == noti.sender_id);
+						return (
+							<Box
+								key={noti.id}>
+								<Card shadow="sm" padding="lg" radius="md" withBorder>
+									<Text>
+										{friend?.username} is requesting yarn: {yarn?.name}
+									</Text>
+									<Box
+									style={{
+										position: 'absolute',
+										right: '12px',
+									}}>
+										<Group>
+											<ActionIcon
+												variant="subtle"
+												color="green">
+												<IconCircleCheck></IconCircleCheck>
+											</ActionIcon>
+											<ActionIcon
+												variant="subtle"
+												color="red">
+												<IconCircleX></IconCircleX>
+											</ActionIcon>
+										</Group>
+									</Box>
+								</Card>
+							</Box>
+					)})}
 				</Drawer>
 			</Box>
 		);
