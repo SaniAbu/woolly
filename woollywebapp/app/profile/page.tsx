@@ -209,21 +209,21 @@ export default function Profile() {
           <Card shadow="sm" padding="lg" radius="md" withBorder>
             <Stack py="md">
 
-              <Group justify="space-between">
-                <Title order={4}>Profile</Title>
-
-                {/* Profile Icon */}
                 <Box
-                  w={100}
-                  h={100}
-                  bg="#ef5d7e"
+                  w={200}
+                  h={200}
+                  mx="auto"
+                  mb="md"
+                  bg="#f5f5f5" // Light grey background
                   style={{
-                    borderRadius: "5%",
+                    borderRadius: rem(16), // Rounded square
                     overflow: "hidden",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    cursor: "pointer"
+                    cursor: "pointer",
+                    boxShadow: "0 0 0 2px rgba(0,0,0,0.03)", // Faint outline
+                    border: "1px solid rgba(0,0,0,0.07)", // Extra faint border
                   }}
                   onClick={() => {
                     setImageUpdateId(profile?.id ?? null)
@@ -233,22 +233,19 @@ export default function Profile() {
                     <Image
                       src={profile.avatar_url}
                       alt={profile.username || 'Profile Picture'}
-                      width={100}
-                      height={100}
+                      width={150}
+                      height={150}
                       style={{
                         width: "100%",
                         height: "100%",
-                        objectFit: "cover"
+                        objectFit: "cover",
+                        borderRadius: rem(16), // Ensure image corners match container
                       }}
                     />
                   ) : (
-                    <IconUpload size={20} style={{ opacity: 0.5 }} />
+                    <IconUpload size={40} style={{ opacity: 0.5 }} />
                   )}
-
-
-
                 </Box>
-              </Group>
 
               {/* Username Inline Edit */}
               <Box>
