@@ -1,5 +1,18 @@
 "use client";
-import {Box, Image, Flex, Button, Title, HoverCard, Drawer, Text, Group, Card, ActionIcon} from "@mantine/core";
+import {
+	Box,
+	Image,
+	Flex,
+	Button,
+	Title,
+	HoverCard,
+	Drawer,
+	Text,
+	Group,
+	Card,
+	ActionIcon,
+	Indicator
+} from "@mantine/core";
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client';
 import {useState, useEffect, ReactNode} from "react";
@@ -26,6 +39,7 @@ export const TopBar= () => {
 	const [notifications, setNotifications] = useState<Notification[]>([]);
 	const [yarns, setYarns] = useState<Yarn[]>([]);
 	const [friends, setFriends] = useState<Profile[]>([]);
+	const [newNoti, setNewNoti] = useState<boolean>(false);
 
 	useEffect(() => {
 		const fetchProfilePic = async () => {
@@ -168,11 +182,14 @@ export const TopBar= () => {
 			.on(
 				'postgres_changes',
 				{
-					event: '*',
+					event: 'INSERT',
 					schema: 'public',
 					table: 'notifications',
 				},
-				() => fetchNotifications()
+				() => {
+					fetchNotifications();
+					setNewNoti(true);
+				}
 			)
 			.subscribe();
 
@@ -275,19 +292,21 @@ export const TopBar= () => {
 								<HoverCard width={260} shadow="md">
 									<HoverCard.Target>
 										<div>
-											<Button
-												variant="subtle"
-												color="dark"
-												p={0}
-												style={{ borderRadius: '50%', width: 48, height: 48, minWidth: 40, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-												onClick={open}
-											>
-												<Image
-													src="../notification.svg"
-													alt="Notifications"
-													style={{ objectFit: 'contain', borderRadius: '50%' }}
-												/>
-											</Button>
+											<Indicator inline processing disabled={!newNoti} size={16} color="red">
+												<Button
+													variant="subtle"
+													color="dark"
+													p={0}
+													style={{ borderRadius: '50%', width: 48, height: 48, minWidth: 40, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+													onClick={() => {open(); setNewNoti(false); }}
+												>
+													<Image
+														src="../notification.svg"
+														alt="Notifications"
+														style={{ objectFit: 'contain', borderRadius: '50%' }}
+													/>
+												</Button>
+											</Indicator>
 										</div>
 									</HoverCard.Target>
 									<HoverCard.Dropdown>
