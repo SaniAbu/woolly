@@ -696,19 +696,29 @@ function FriendYarnStash({
       return;
     }
 
-    console.log('sending notification');
+    const { data: existing } = await supabase
+      .from('notifications')
+      .select('id')
+      .eq('sender_id', sessionUser.id)
+      .eq('receiver_id', friend_id)
+      .eq('yarn_id', yarn_id)
+      .maybeSingle();
 
-    try {
-      await supabase
-        .from('notifications')
-        .insert({
-          receiver_id: friend_id,
-          sender_id: sessionUser.id,
-          noti_type: "yarn",
-          yarn_id: yarn_id,
-        });
-    } catch (error) {
-      console.error("Error sending yarn request:", error);
+    if (existing) {
+      notifications.show("Error: trying to make more than one request for the same yarn")
+    } else {
+      try {
+        await supabase
+          .from('notifications')
+          .insert({
+            receiver_id: friend_id,
+            sender_id: sessionUser.id,
+            noti_type: "yarn",
+            yarn_id: yarn_id,
+          });
+      } catch (error) {
+        console.error("Error sending yarn request:", error);
+      }
     }
   }
 

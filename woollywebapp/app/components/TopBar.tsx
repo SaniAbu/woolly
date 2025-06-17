@@ -26,6 +26,28 @@ export const TopBar= () => {
 	const [yarns, setYarns] = useState<Yarn[]>([]);
 	const [friends, setFriends] = useState<Profile[]>([]);
 
+	const fetchNotifications = async () => {
+		const {
+			data: { user: sessionUser },
+		} = await supabase.auth.getUser();
+
+		if (!sessionUser) {
+			setUser(null);
+			return;
+		}
+
+		const {data, error} = await supabase
+			.from('notifications')
+			.select('id, receiver_id, sender_id, noti_type, yarn_id')
+			.eq('receiver_id', sessionUser.id);
+
+		if (error) {
+			console.error("error retrieving notifications: ", error);
+		} else {
+			setNotifications(data);
+		}
+	}
+
 	useEffect(() => {
 		const fetchProfilePic = async () => {
 			const {
@@ -63,7 +85,6 @@ export const TopBar= () => {
 
 	useEffect(() => {
 		async function fetchYarn() {
-			const supabase = await createClient();
 			const {data, error} = await supabase
 				.from('yarn')
 				.select('id, created_at, name, image, uid, weight, colour, material')
@@ -76,15 +97,12 @@ export const TopBar= () => {
 		}
 
 		async function fetchFriends() {
-			const supabase = await createClient();
-
 			const {
 				data: { user: sessionUser },
 			} = await supabase.auth.getUser();
 			if (!sessionUser) {
 				setUser(null);
 				return;
-
 			}
 			const {data, error} = await supabase.rpc(
 				'get_friends', {input_id: sessionUser.id});
@@ -93,30 +111,6 @@ export const TopBar= () => {
 				console.error('Error fetching friends:', error);
 			} else {
 				setFriends(data);
-			}
-		}
-
-		const fetchNotifications = async () => {
-			const supabase = await createClient();
-
-			const {
-				data: { user: sessionUser },
-			} = await supabase.auth.getUser();
-
-			if (!sessionUser) {
-				setUser(null);
-				return;
-			}
-
-			const {data, error} = await supabase
-				.from('notifications')
-				.select('id, receiver_id, sender_id, noti_type, yarn_id')
-				.eq('receiver_id', sessionUser.id);
-
-			if (error) {
-				console.error("error retreiving notifications: ", error);
-			} else {
-				setNotifications(data);
 			}
 		}
 
@@ -131,8 +125,32 @@ export const TopBar= () => {
 		};
 	}, [supabase]);
 
-		return (
+	async function handleYarnNotification(sender_id: string, yarn_id: number, noti_id: number, accept: boolean) {
+		if (accept) {
+			try {
+				await supabase
+					.from('yarn')
+					.update({ uid: sender_id })
+					.eq('id', yarn_id);
+			} catch (error) {
+				console.error("error swapping yarn: ", error);
+			}
+		}
 
+		try {
+			await supabase
+				.from('notifications')
+				.delete()
+				.eq('id', noti_id);
+
+			await fetchNotifications();
+
+		} catch (error) {
+			console.error("error deleting notification: ", error);
+		}
+	}
+
+		return (
 			<Box
 			component="header"
 			style={{
@@ -268,7 +286,7 @@ export const TopBar= () => {
 					position="right"
 				>
 					{ notifications.map((noti) => {
-						const yarn = yarns.find((y) => y.uid == noti.receiver_id);
+						const yarn = yarns.find((y) => y.id == noti.yarn_id);
 						const friend = friends.find((f) => f.id == noti.sender_id);
 						return (
 							<Box
@@ -285,12 +303,14 @@ export const TopBar= () => {
 										<Group>
 											<ActionIcon
 												variant="subtle"
-												color="green">
+												color="green"
+												onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, true)}>
 												<IconCircleCheck></IconCircleCheck>
 											</ActionIcon>
 											<ActionIcon
 												variant="subtle"
-												color="red">
+												color="red"
+												onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
 												<IconCircleX></IconCircleX>
 											</ActionIcon>
 										</Group>

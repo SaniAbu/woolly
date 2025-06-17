@@ -73,7 +73,7 @@ export interface Profile {
 }
 
 export interface Notification {
-  id: string;
+  id: number;
   receiver_id: string;
   sender_id: string;
   noti_type: string;

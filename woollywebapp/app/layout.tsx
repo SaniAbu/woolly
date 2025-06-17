@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Bree_Serif } from "next/font/google";
 import "./globals.css";
 import '@mantine/core/styles.css';
-import { Notifications } from '@mantine/notifications';
 import { TopBar } from "./components/TopBar";
   
 import {
@@ -60,7 +59,6 @@ export default function RootLayout({
             }
           }}
         >
-          <Notifications position="top-right" />
           <TopBar/>
           {children}
         </MantineProvider>
