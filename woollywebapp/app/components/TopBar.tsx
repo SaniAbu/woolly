@@ -206,7 +206,7 @@ export const TopBar= () => {
 			try {
 				await supabase
 					.from('yarn')
-					.update({ uid: src_id })
+					.update({ uid: dst_id })
 					.eq('id', yarn_id);
 			} catch (error) {
 				console.error("error swapping yarn: ", error);
@@ -502,7 +502,7 @@ export const TopBar= () => {
 													<ActionIcon
 														variant="subtle"
 														color="green"
-														onClick={() => {}}>
+														onClick={() => { handleNotification(noti.yarn_id, noti.id, true, noti.sender_id, noti.receiver_id); }}>
 														<IconCircleCheck></IconCircleCheck>
 													</ActionIcon>
 												</Group>
