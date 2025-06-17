@@ -105,7 +105,7 @@ export const RowCounter = ({
 										value={tempRows}
 										onChange={(e) => {
 											const val = parseInt(e.currentTarget.value) || 0;
-											setTempRows(Math.min(Math.max(0, val), section.total_rows));
+											setTempRows(val);
 										}}
 										onBlur={async () => {
 											await changeCurrRow(section, tempRows, sections, setSections, projects, setProjects, setFinishModalOpen, setCurrentSection);

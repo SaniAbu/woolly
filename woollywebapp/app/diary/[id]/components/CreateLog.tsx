@@ -103,16 +103,18 @@ export const CreateLog = ({
               placeholder="Enter rows done for this section"
               value={sectionRows[idx]}
               onChange={(val) => {
-                const newValue = typeof val === 'number' ? val : section.curr_rows;
-                setSectionRows(prevRows => {
-                  const newRows = [...prevRows];
-                  newRows[idx] = newValue;
-                  return newRows;
-                });
-                setNewLogRows(newLogRows.map((logRow) =>
-                  logRow[0] === section.name ? [section.name, newValue] : logRow));
+                const newValue = (typeof val === 'number') ? val : null;
+                if (newValue) {
+                  setSectionRows(prevRows => {
+                    const newRows = [...prevRows];
+                    newRows[idx] = newValue;
+                    return newRows;
+                  });
+                  setNewLogRows(newLogRows.map((logRow) =>
+                    logRow[0] === section.name ? [section.name, newValue] : logRow));
+                }
               }}
-              min={section.curr_rows}
+              min={0}
               max={section.total_rows}
               clampBehavior="strict"
               allowDecimal={false}
