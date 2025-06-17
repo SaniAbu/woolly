@@ -17,7 +17,7 @@ import {
   Autocomplete,
   Image,
   Badge, ActionIcon,
-  Tabs
+  Tabs, Button
 } from "@mantine/core";
 import { notifications } from '@mantine/notifications';
 import { IconTrash, IconUpload } from "@tabler/icons-react";
@@ -29,7 +29,6 @@ import { useDisclosure } from "@mantine/hooks";
 
 
 export default function Profile() {
-
   const supabase = createClient();
 
   const [user, setUser] = useState<User | null>(null);
@@ -100,18 +99,10 @@ export default function Profile() {
   async function newFriend(friend_username: string) {
     if (!user?.id) return
 
-    console.log(user?.id);
-    console.log(await getIDFromUsername(friend_username));
     const dst_id = await getIDFromUsername(friend_username);
     if (!dst_id) return
 
-    const supabase = createClient();
-    const {} = await supabase
-      .from('friends')
-      .insert({
-        src_id: user?.id,
-        dst_id: dst_id.id,
-      });
+    sendNotification(null, dst_id.id, true);
 
     await fetchUsernames();
     await fetchFriends();
@@ -176,6 +167,56 @@ export default function Profile() {
     fetchFriends();
   }, [user?.id]);
 
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const friendsChannel = supabase
+      .channel(`friends:${user?.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'friends',
+        },
+        () => fetchFriends()
+      )
+      .subscribe();
+
+    const yarnChannel = supabase
+      .channel(`yarn:${user?.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'yarn',
+        },
+        () => fetchYarn()
+      )
+      .subscribe();
+
+    const projectsChannel = supabase
+      .channel(`projects:${user?.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'projects',
+        },
+        () => fetchProjects()
+      )
+      .subscribe();
+
+    /*  cleanup when component unmounts or user signs out  */
+    return () => {
+      supabase.removeChannel(friendsChannel);
+      supabase.removeChannel(yarnChannel);
+      supabase.removeChannel(projectsChannel);
+    };
+  }, [fetchFriends, supabase, user?.id]);
+
   async function handleUsernameSubmit() {
     if (!user || !profile) return;
     const newUsername = profile.username?.trim();
@@ -213,6 +254,7 @@ export default function Profile() {
       console.error("Error updating username:", error);
     }
   }
+
   return (
     <>
     {/* Pink Header with Scalloped Bottom */}
@@ -482,10 +524,10 @@ export default function Profile() {
             </Title>
             <Stack py="md">
               <Autocomplete
-                label="Find Friends:"
+                label="Send a Friend Request:"
                 placeholder="Select to view a profile"
                 data={usernames}
-                limit={5}
+                limit={1}
                 clearable
                 onOptionSubmit={
                 (friend) => { newFriend(friend); }
@@ -675,6 +717,58 @@ export default function Profile() {
   )
 }
 
+async function sendNotification(yarn_id: number | null, friend_id: string, friendReq: boolean = false) {
+  const supabase = await createClient();
+
+  const {
+    data: { user: sessionUser },
+  } = await supabase.auth.getUser();
+
+  if (yarn_id) {
+    const { data: existing } = await supabase
+      .from('notifications')
+      .select('id')
+      .eq('sender_id', sessionUser?.id)
+      .eq('receiver_id', friend_id)
+      .eq('yarn_id', yarn_id)
+      .maybeSingle();
+
+    if (existing) {
+      notifications.show({
+        title: "Error",
+        message: "Trying to make more than one request for the same yarn.",
+        color: "red",
+      });
+    } else {
+      try {
+        await supabase
+          .from('notifications')
+          .insert({
+            receiver_id: friend_id,
+            sender_id: sessionUser?.id,
+            noti_type: "yarn",
+            yarn_id: yarn_id,
+          });
+      } catch (error) {
+        console.error("Error sending yarn request:", error);
+      }
+    }
+  } else if (friendReq) {
+    try {
+      await supabase
+        .from('notifications')
+        .insert({
+          receiver_id: friend_id,
+          sender_id: sessionUser?.id,
+          noti_type: "friend",
+          yarn_id: yarn_id,
+        });
+    } catch (error) {
+      console.error("Error sending friend request:", error);
+    }
+  }
+}
+
 function FriendYarnStash({
   yarns,
   friend,
@@ -682,6 +776,7 @@ function FriendYarnStash({
   yarns: Yarn[];
   friend: Profile;
 }) {
+
   return (
     <>
       {/* Yarn stash */}
@@ -733,7 +828,7 @@ function FriendYarnStash({
                   }}
                 />
                 </Box>
-                <Stack gap={2} px="sm" py="xs" style={{ width: "100%", flex: 1 }}>
+                <Stack gap={5} px="sm" py="xs" style={{ width: "100%", flex: 1 }}>
                 <Text fw={600} size="sm" truncate="end" title={yarn.name} mt={2}>
                   {yarn.name}
                 </Text>
@@ -754,6 +849,30 @@ function FriendYarnStash({
                   </Badge>
                   )}
                 </Group>
+                  <Box
+                    style={{
+                      position: 'absolute',
+                      bottom: 0,
+                      left: 0,
+                      right: 0,
+                      padding: '16px',
+                      background: 'white',
+                    }}
+                  >
+                    <Button
+                      style={{
+                        backgroundColor: "#ef5d7e",
+                        border: "1px solid black",
+                        width: "100%"
+                      }}
+                      radius="md"
+                      onClick={() => { sendNotification(yarn.id, friend.id) }}
+                    >
+                      <Text>
+                        Request!
+                      </Text>
+                    </Button>
+                  </Box>
                 </Stack>
               </Card>
               ))}
