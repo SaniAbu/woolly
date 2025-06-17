@@ -185,6 +185,7 @@ export const TopBar= () => {
 					event: 'INSERT',
 					schema: 'public',
 					table: 'notifications',
+					filter: `receiver_id=eq.${user?.id}`,
 				},
 				() => {
 					fetchNotifications();
@@ -367,34 +368,54 @@ export const TopBar= () => {
 						const yarn = yarns.find((y) => y.id == noti.yarn_id);
 						const friend = friends.find((f) => f.id == noti.sender_id);
 						return (
-							<Box
-								key={noti.id}>
-								<Card shadow="sm" padding="lg" radius="md" withBorder>
-									<Text>
-										{friend?.username} is requesting yarn: {yarn?.name}
-									</Text>
-									<Box
-									style={{
-										position: 'absolute',
-										right: '12px',
-									}}>
-										<Group>
-											<ActionIcon
-												variant="subtle"
-												color="green"
-												onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, true)}>
-												<IconCircleCheck></IconCircleCheck>
-											</ActionIcon>
-											<ActionIcon
-												variant="subtle"
-												color="red"
-												onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
-												<IconCircleX></IconCircleX>
-											</ActionIcon>
-										</Group>
-									</Box>
+								<Card key={noti.id} shadow="sm" padding="lg" radius="md" withBorder mb="md">
+									{ noti.noti_type == "yarn" ? (
+										<Box>
+											<Text>
+												{friend?.username} is requesting yarn: {yarn?.name}
+											</Text>
+											<Box
+												style={{
+													position: 'absolute',
+													right: '12px',
+													bottom: '18px',
+												}}>
+												<Group>
+													<ActionIcon
+														variant="subtle"
+														color="green"
+														onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, true)}>
+														<IconCircleCheck></IconCircleCheck>
+													</ActionIcon>
+													<ActionIcon
+														variant="subtle"
+														color="red"
+														onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
+														<IconCircleX></IconCircleX>
+													</ActionIcon>
+												</Group>
+											</Box>
+										</Box>
+									) : (
+										<Box>
+											<Text>
+												{friend?.username} has nudged you!
+											</Text>
+											<Box
+												style={{
+													position: 'absolute',
+													right: '12px',
+												}}>
+													<ActionIcon
+														variant="subtle"
+														color="red"
+														onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
+														<IconCircleX></IconCircleX>
+													</ActionIcon>
+											</Box>
+										</Box>
+									)}
 								</Card>
-							</Box>
 					)})}
 				</Drawer>
 			</Box>

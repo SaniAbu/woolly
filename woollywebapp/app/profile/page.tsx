@@ -725,21 +725,14 @@ export default function Profile() {
   )
 }
 
-function FriendYarnStash({
-  yarns,
-  friend,
-}: {
-  yarns: Yarn[];
-  friend: Profile;
-}) {
+async function sendNotification(yarn_id: number | null, friend_id: string) {
+  const supabase = await createClient();
 
-  async function sendNotification(yarn_id: number, friend_id: string) {
-    const supabase = await createClient();
+  const {
+    data: { user: sessionUser },
+  } = await supabase.auth.getUser();
 
-    const {
-      data: { user: sessionUser },
-    } = await supabase.auth.getUser();
-
+  if (yarn_id) {
     const { data: existing } = await supabase
       .from('notifications')
       .select('id')
@@ -768,7 +761,29 @@ function FriendYarnStash({
         console.error("Error sending yarn request:", error);
       }
     }
+  } else {
+    try {
+      await supabase
+        .from('notifications')
+        .insert({
+          receiver_id: friend_id,
+          sender_id: sessionUser?.id,
+          noti_type: "nudge",
+          yarn_id: yarn_id,
+        });
+    } catch (error) {
+      console.error("Error sending yarn request:", error);
+    }
   }
+}
+
+function FriendYarnStash({
+  yarns,
+  friend,
+}: {
+  yarns: Yarn[];
+  friend: Profile;
+}) {
 
   return (
     <>
@@ -995,6 +1010,22 @@ function FriendGalleryModal({
           >
             {friend.bio || 'No biography provided.'}
           </Text>
+        </Box>
+
+        <Box>
+          <Button
+            style={{
+              backgroundColor: "#ef5d7e",
+              border: "1px solid black",
+              width: "100%"
+            }}
+            radius="md"
+            onClick={() => {sendNotification(null, friend?.id)}}
+          >
+            <Text>
+              Nudge {friend.username}!
+            </Text>
+          </Button>
         </Box>
 
         <Tabs defaultValue="yarn">
