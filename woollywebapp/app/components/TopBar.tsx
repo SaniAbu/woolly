@@ -38,7 +38,7 @@ export const TopBar= () => {
 	const [openedDrawer, { open, close }] = useDisclosure(false);
 	const [notifications, setNotifications] = useState<Notification[]>([]);
 	const [yarns, setYarns] = useState<Yarn[]>([]);
-	const [friends, setFriends] = useState<Profile[]>([]);
+	const [profiles, setProfiles] = useState<Profile[]>([]);
 	const [newNoti, setNewNoti] = useState<boolean>(false);
 
 	useEffect(() => {
@@ -109,26 +109,27 @@ export const TopBar= () => {
 		}
 	}
 
-	async function fetchFriends() {
+	async function fetchProfiles() {
 		const {
 			data: { user: sessionUser },
 		} = await supabase.auth.getUser();
 		if (!sessionUser) {
 			return;
 		}
-		const {data, error} = await supabase.rpc(
-			'get_friends', {input_id: sessionUser.id});
+		const {data, error} = await supabase
+			.from('profiles')
+			.select('id, username, bio, avatar_url, updated_at, knitter, crocheter');
 
 		if (error) {
-			console.error('Error fetching friends:', error);
+			console.error('Error fetching profiles:', error);
 		} else {
-			setFriends(data);
+			setProfiles(data);
 		}
 	}
 
 	useEffect(() => {
 		const { data: authListener } = supabase.auth.onAuthStateChange(() => {
-			fetchFriends();
+			fetchProfiles();
 			fetchYarn();
 			fetchNotifications();
 		});
@@ -149,18 +150,16 @@ export const TopBar= () => {
 	useEffect(() => {
 		if (!user?.id) return;
 
-		// friends, yarn, notifications
-
-		const friendsChannel = supabase
-			.channel(`friends:${user?.id}`)
+		const profilesChannel = supabase
+			.channel(`profiles:${user?.id}`)
 			.on(
 				'postgres_changes',
 				{
 					event: '*',
 					schema: 'public',
-					table: 'friends',
+					table: 'profiles',
 				},
-				() => fetchFriends()
+				() => fetchProfiles()
 			)
 			.subscribe();
 
@@ -196,14 +195,14 @@ export const TopBar= () => {
 
 		/*  cleanup when component unmounts or user signs out  */
 		return () => {
-			supabase.removeChannel(friendsChannel);
+			supabase.removeChannel(profilesChannel);
 			supabase.removeChannel(yarnChannel);
 			supabase.removeChannel(notificationsChannel);
 		};
-	}, [fetchFriends, fetchNotifications, fetchYarn, supabase, user?.id]);
+	}, [fetchProfiles, fetchNotifications, fetchYarn, supabase, user?.id]);
 
-	async function handleYarnNotification(sender_id: string, yarn_id: number, noti_id: number, accept: boolean) {
-		if (accept) {
+	async function handleNotification(sender_id: string, yarn_id: number, noti_id: number, accept: boolean, src_id: string | null = null, dst_id: string | null = null) {
+		if (accept && yarn_id) {
 			try {
 				await supabase
 					.from('yarn')
@@ -212,6 +211,13 @@ export const TopBar= () => {
 			} catch (error) {
 				console.error("error swapping yarn: ", error);
 			}
+		} else if (accept && !yarn_id) {
+			const {} = await supabase
+				.from('friends')
+				.insert({
+					src_id: src_id,
+					dst_id: dst_id,
+				});
 		}
 
 		try {
@@ -366,7 +372,7 @@ export const TopBar= () => {
 				>
 					{ notifications.map((noti) => {
 						const yarn = yarns.find((y) => y.id == noti.yarn_id);
-						const friend = friends.find((f) => f.id == noti.sender_id);
+						const friend = profiles.find((f) => f.id == noti.sender_id);
 						return (
 								<Card key={noti.id} shadow="sm" padding="lg" radius="md" withBorder mb="md">
 									{ noti.noti_type == "yarn" ? (
@@ -384,19 +390,19 @@ export const TopBar= () => {
 													<ActionIcon
 														variant="subtle"
 														color="green"
-														onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, true)}>
+														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, true)}>
 														<IconCircleCheck></IconCircleCheck>
 													</ActionIcon>
 													<ActionIcon
 														variant="subtle"
 														color="red"
-														onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
+														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
 														<IconCircleX></IconCircleX>
 													</ActionIcon>
 												</Group>
 											</Box>
 										</Box>
-									) : (
+									) : noti.noti_type == "nudge" ? (
 										<Box>
 											<Text>
 												{friend?.username} has nudged you!
@@ -410,9 +416,36 @@ export const TopBar= () => {
 													<ActionIcon
 														variant="subtle"
 														color="red"
-														onClick={() => handleYarnNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
+														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
 														<IconCircleX></IconCircleX>
 													</ActionIcon>
+											</Box>
+										</Box>
+									) : (
+										<Box>
+											<Text>
+												{friend?.username} is requesting to follow you
+											</Text>
+											<Box
+												style={{
+													position: 'absolute',
+													right: '12px',
+													bottom: '18px',
+												}}>
+												<Group>
+													<ActionIcon
+														variant="subtle"
+														color="green"
+														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, true, noti.sender_id, noti.receiver_id)}>
+														<IconCircleCheck></IconCircleCheck>
+													</ActionIcon>
+													<ActionIcon
+														variant="subtle"
+														color="red"
+														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
+														<IconCircleX></IconCircleX>
+													</ActionIcon>
+												</Group>
 											</Box>
 										</Box>
 									)}

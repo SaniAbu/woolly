@@ -99,18 +99,10 @@ export default function Profile() {
   async function newFriend(friend_username: string) {
     if (!user?.id) return
 
-    console.log(user?.id);
-    console.log(await getIDFromUsername(friend_username));
     const dst_id = await getIDFromUsername(friend_username);
     if (!dst_id) return
 
-    const supabase = createClient();
-    const {} = await supabase
-      .from('friends')
-      .insert({
-        src_id: user?.id,
-        dst_id: dst_id.id,
-      });
+    sendNotification(null, dst_id.id, true);
 
     await fetchUsernames();
     await fetchFriends();
@@ -532,10 +524,10 @@ export default function Profile() {
             </Title>
             <Stack py="md">
               <Autocomplete
-                label="Find Friends:"
+                label="Send a Friend Request:"
                 placeholder="Select to view a profile"
                 data={usernames}
-                limit={5}
+                limit={1}
                 clearable
                 onOptionSubmit={
                 (friend) => { newFriend(friend); }
@@ -725,7 +717,7 @@ export default function Profile() {
   )
 }
 
-async function sendNotification(yarn_id: number | null, friend_id: string) {
+async function sendNotification(yarn_id: number | null, friend_id: string, friendReq: boolean = false) {
   const supabase = await createClient();
 
   const {
@@ -761,6 +753,19 @@ async function sendNotification(yarn_id: number | null, friend_id: string) {
         console.error("Error sending yarn request:", error);
       }
     }
+  } else if (friendReq) {
+    try {
+      await supabase
+        .from('notifications')
+        .insert({
+          receiver_id: friend_id,
+          sender_id: sessionUser?.id,
+          noti_type: "friend",
+          yarn_id: yarn_id,
+        });
+    } catch (error) {
+      console.error("Error sending friend request:", error);
+    }
   } else {
     try {
       await supabase
@@ -772,7 +777,7 @@ async function sendNotification(yarn_id: number | null, friend_id: string) {
           yarn_id: yarn_id,
         });
     } catch (error) {
-      console.error("Error sending yarn request:", error);
+      console.error("Error sending nudge:", error);
     }
   }
 }
