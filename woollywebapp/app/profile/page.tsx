@@ -29,7 +29,6 @@ import { useDisclosure } from "@mantine/hooks";
 
 
 export default function Profile() {
-
   const supabase = createClient();
 
   const [user, setUser] = useState<User | null>(null);
@@ -175,6 +174,56 @@ export default function Profile() {
   useEffect(() => {
     fetchFriends();
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const friendsChannel = supabase
+      .channel(`friends:${user?.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'friends',
+        },
+        () => fetchFriends()
+      )
+      .subscribe();
+
+    const yarnChannel = supabase
+      .channel(`yarn:${user?.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'yarn',
+        },
+        () => fetchYarn()
+      )
+      .subscribe();
+
+    const projectsChannel = supabase
+      .channel(`projects:${user?.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'projects',
+        },
+        () => fetchProjects()
+      )
+      .subscribe();
+
+    /*  cleanup when component unmounts or user signs out  */
+    return () => {
+      supabase.removeChannel(friendsChannel);
+      supabase.removeChannel(yarnChannel);
+      supabase.removeChannel(projectsChannel);
+    };
+  }, [fetchFriends, supabase, user?.id]);
 
   async function handleUsernameSubmit() {
     if (!user || !profile) return;

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client';
 import {useState, useEffect, ReactNode} from "react";
 import {useDisclosure} from "@mantine/hooks";
-import {Notification, Profile, type Yarn} from "@/app/types/types";
+import {Notification, Profile, type User, type Yarn} from "@/app/types/types";
 import {IconCircleCheck, IconCircleX} from "@tabler/icons-react";
 
 export const TopBar= () => {
@@ -20,11 +20,47 @@ export const TopBar= () => {
 	}
   const supabase = createClient();
 
-	const [userImage, setUser] = useState<string | null>(null);
+	const [user, setUser] = useState<User | null>(null);
+	const [userImage, setUserImage] = useState<string | null>(null);
 	const [openedDrawer, { open, close }] = useDisclosure(false);
 	const [notifications, setNotifications] = useState<Notification[]>([]);
 	const [yarns, setYarns] = useState<Yarn[]>([]);
 	const [friends, setFriends] = useState<Profile[]>([]);
+
+	useEffect(() => {
+		const fetchProfilePic = async () => {
+			const {
+				data: { user: sessionUser },
+			} = await supabase.auth.getUser();
+
+			if (!sessionUser) {
+				setUserImage(null);
+				return;
+			}
+
+			const { data, error } = await supabase
+				.from("profiles")
+				.select("avatar_url")
+				.eq("id", sessionUser.id)
+				.single();
+
+			if (!error && data) {
+				setUserImage(data.avatar_url);
+			} else {
+				setUserImage(null);
+			}
+		};
+
+		fetchProfilePic();
+
+		const { data: authListener } = supabase.auth.onAuthStateChange(() => {
+			fetchProfilePic();
+		});
+
+		return () => {
+			authListener?.subscription.unsubscribe();
+		};
+	}, [supabase]);
 
 	const fetchNotifications = async () => {
 		const {
@@ -32,7 +68,6 @@ export const TopBar= () => {
 		} = await supabase.auth.getUser();
 
 		if (!sessionUser) {
-			setUser(null);
 			return;
 		}
 
@@ -48,72 +83,36 @@ export const TopBar= () => {
 		}
 	}
 
-	useEffect(() => {
-		const fetchProfilePic = async () => {
-			const {
-				data: { user: sessionUser },
-			} = await supabase.auth.getUser();
+	async function fetchYarn() {
+		const {data, error} = await supabase
+			.from('yarn')
+			.select('id, created_at, name, image, uid, weight, colour, material')
 
-			if (!sessionUser) {
-				setUser(null);
-				return;
-			}
+		if (error) {
+			console.error('Error fetching yarn:', error);
+		} else {
+			setYarns(data);
+		}
+	}
 
-			const { data, error } = await supabase
-				.from("profiles")
-				.select("avatar_url")
-				.eq("id", sessionUser.id)
-				.single();
+	async function fetchFriends() {
+		const {
+			data: { user: sessionUser },
+		} = await supabase.auth.getUser();
+		if (!sessionUser) {
+			return;
+		}
+		const {data, error} = await supabase.rpc(
+			'get_friends', {input_id: sessionUser.id});
 
-			if (!error && data) {
-				setUser(data.avatar_url);
-			} else {
-				setUser(null);
-			}
-		};
-
-		fetchProfilePic();
-
-		const { data: authListener } = supabase.auth.onAuthStateChange(() => {
-			fetchProfilePic();
-		});
-
-		return () => {
-			authListener?.subscription.unsubscribe();
-		};
-	}, [supabase]);
+		if (error) {
+			console.error('Error fetching friends:', error);
+		} else {
+			setFriends(data);
+		}
+	}
 
 	useEffect(() => {
-		async function fetchYarn() {
-			const {data, error} = await supabase
-				.from('yarn')
-				.select('id, created_at, name, image, uid, weight, colour, material')
-
-			if (error) {
-				console.error('Error fetching yarn:', error);
-			} else {
-				setYarns(data);
-			}
-		}
-
-		async function fetchFriends() {
-			const {
-				data: { user: sessionUser },
-			} = await supabase.auth.getUser();
-			if (!sessionUser) {
-				setUser(null);
-				return;
-			}
-			const {data, error} = await supabase.rpc(
-				'get_friends', {input_id: sessionUser.id});
-
-			if (error) {
-				console.error('Error fetching friends:', error);
-			} else {
-				setFriends(data);
-			}
-		}
-
 		const { data: authListener } = supabase.auth.onAuthStateChange(() => {
 			fetchFriends();
 			fetchYarn();
@@ -124,6 +123,66 @@ export const TopBar= () => {
 			authListener?.subscription.unsubscribe();
 		};
 	}, [supabase]);
+
+	useEffect(() => {
+		const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+			setUser(session?.user ?? null);
+		});
+
+		return () => subscription.unsubscribe();
+	}, [supabase.auth, user?.id]);
+
+	useEffect(() => {
+		if (!user?.id) return;
+
+		// friends, yarn, notifications
+
+		const friendsChannel = supabase
+			.channel(`friends:${user?.id}`)
+			.on(
+				'postgres_changes',
+				{
+					event: '*',
+					schema: 'public',
+					table: 'friends',
+				},
+				() => fetchFriends()
+			)
+			.subscribe();
+
+		const yarnChannel = supabase
+			.channel(`yarn:${user?.id}`)
+			.on(
+				'postgres_changes',
+				{
+					event: '*',
+					schema: 'public',
+					table: 'yarn',
+				},
+				() => fetchYarn()
+			)
+			.subscribe();
+
+		const notificationsChannel = supabase
+			.channel(`notifications:${user?.id}`)
+			.on(
+				'postgres_changes',
+				{
+					event: '*',
+					schema: 'public',
+					table: 'notifications',
+				},
+				() => fetchNotifications()
+			)
+			.subscribe();
+
+		/*  cleanup when component unmounts or user signs out  */
+		return () => {
+			supabase.removeChannel(friendsChannel);
+			supabase.removeChannel(yarnChannel);
+			supabase.removeChannel(notificationsChannel);
+		};
+	}, [fetchFriends, fetchNotifications, fetchYarn, supabase, user?.id]);
 
 	async function handleYarnNotification(sender_id: string, yarn_id: number, noti_id: number, accept: boolean) {
 		if (accept) {
