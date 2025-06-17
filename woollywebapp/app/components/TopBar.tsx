@@ -201,12 +201,23 @@ export const TopBar= () => {
 		};
 	}, [fetchProfiles, fetchNotifications, fetchYarn, supabase, user?.id]);
 
-	async function handleNotification(yarn_id: number, noti_id: number, accept: boolean, src_id: string, dst_id: string) {
+	async function handleNotification(yarn_id: number, noti_id: number, accept: boolean, src_id: string, dst_id: string, yarn: Yarn | null = null) {
 		if (accept && yarn_id) {
 			try {
 				await supabase
 					.from('yarn')
-					.update({ uid: dst_id })
+					.insert({
+						name: yarn?.name,
+						image: yarn?.image,
+						uid: dst_id,
+						weight: yarn?.weight,
+						colour: yarn?.colour,
+						material: yarn?.material,
+						created_at: yarn?.created_at,
+					});
+				await supabase
+					.from('yarn')
+					.delete()
 					.eq('id', yarn_id);
 			} catch (error) {
 				console.error("error swapping yarn: ", error);
@@ -515,7 +526,7 @@ export const TopBar= () => {
 													<ActionIcon
 														variant="subtle"
 														color="green"
-														onClick={() => { handleNotification(noti.yarn_id, noti.id, true, noti.sender_id, noti.receiver_id); }}>
+														onClick={() => { handleNotification(noti.yarn_id, noti.id, true, noti.sender_id, noti.receiver_id, yarn); }}>
 														<IconCircleCheck></IconCircleCheck>
 													</ActionIcon>
 												</Group>

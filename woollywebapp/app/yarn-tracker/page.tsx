@@ -49,14 +49,13 @@ export default function YarnPage() {
     if (!userId) return;
 
     const channel = supabase
-      .channel(`yarn:${userId}`)
+      .channel(`yarn`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
           table: 'yarn',
-          filter: `uid=eq.${userId}`,
         },
         payload => {
           console.log('realtime payload', payload);
