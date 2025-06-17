@@ -13,35 +13,55 @@ const supabase = createClient();
 export default function YarnPage() {
   const router = useRouter();
   const [yarns, setYarns] = useState<Yarn[]>([]);
-  // const [filteredYarns, setFilteredYarns] = useState<Yarn[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const fetchUserAndYarn = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const uid = session?.user?.id ?? null;
+
+    // Redirect to login if not logged in
+    if (uid === null) {router.push('/login')}
+
+    setUserId(uid);
+
+    const { data, error } = await supabase
+      .from('yarn')
+      .select('*')
+      .eq('uid', uid!)
+      .order('created_at', { ascending: false });
+
+    if (error) console.error('Fetch error:', error);
+    else {
+      setYarns(data ?? [])
+    }
+  };
+
   useEffect(() => {
-    const fetchUserAndYarn = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      const uid = session?.user?.id ?? null;
-
-      // Redirect to login if not logged in
-      if (uid === null) {router.push('/login')}
-
-      setUserId(uid);
-
-      const { data, error } = await supabase
-        .from('yarn')
-        .select('*')
-        .eq('uid', uid!)
-        .order('created_at', { ascending: false });
-
-      if (error) console.error('Fetch error:', error);
-      else {
-        setYarns(data ?? [])
-        // setFilteredYarns(data ?? [])
-      };
-    };
-
     fetchUserAndYarn();
   }, []);
+
+  useEffect(() => {
+
+    if (!userId) return;
+
+    const yarnChannel = supabase
+      .channel(`yarn:${userId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'yarn',
+        },
+        () => fetchUserAndYarn()
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(yarnChannel);
+    };
+  }, [fetchUserAndYarn, userId]);
 
   return (
     <Box
