@@ -405,6 +405,7 @@ export const TopBar= () => {
 												style={{
 													position: 'absolute',
 													right: '12px',
+													bottom: '18px',
 												}}>
 													<ActionIcon
 														variant="subtle"
