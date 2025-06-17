@@ -684,35 +684,34 @@ function FriendYarnStash({
   friend: Profile;
 }) {
 
-  async function sendNotification(yarn_id, friend_id) {
+  async function sendNotification(yarn_id: number, friend_id: string) {
     const supabase = await createClient();
 
     const {
       data: { user: sessionUser },
     } = await supabase.auth.getUser();
 
-    if (!sessionUser) {
-      setUser(null);
-      return;
-    }
-
     const { data: existing } = await supabase
       .from('notifications')
       .select('id')
-      .eq('sender_id', sessionUser.id)
+      .eq('sender_id', sessionUser?.id)
       .eq('receiver_id', friend_id)
       .eq('yarn_id', yarn_id)
       .maybeSingle();
 
     if (existing) {
-      notifications.show("Error: trying to make more than one request for the same yarn")
+      notifications.show({
+        title: "Error",
+        message: "Trying to make more than one request for the same yarn.",
+        color: "red",
+      });
     } else {
       try {
         await supabase
           .from('notifications')
           .insert({
             receiver_id: friend_id,
-            sender_id: sessionUser.id,
+            sender_id: sessionUser?.id,
             noti_type: "yarn",
             yarn_id: yarn_id,
           });

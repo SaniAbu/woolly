@@ -2,9 +2,9 @@
 import {Box, Image, Flex, Button, Title, HoverCard, Drawer, Text, Group, Card, ActionIcon} from "@mantine/core";
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client';
-import { useState, useEffect } from "react";
+import {useState, useEffect, ReactNode} from "react";
 import {useDisclosure} from "@mantine/hooks";
-import {Notification, type Yarn} from "@/app/types/types";
+import {Notification, Profile, type Yarn} from "@/app/types/types";
 import {IconCircleCheck, IconCircleX} from "@tabler/icons-react";
 
 export const TopBar= () => {
