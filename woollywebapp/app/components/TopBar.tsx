@@ -219,7 +219,8 @@ export const TopBar= () => {
 					dst_id: dst_id,
 				});
 
-			sendResponse(null, dst_id, src_id);
+			sendResponse(null, dst_id, src_id, noti_id);
+			return;
 		}
 
 		try {
@@ -235,7 +236,7 @@ export const TopBar= () => {
 		}
 	}
 
-	async function sendResponse(yarn_id: number | null, src_id: string, dst_id: string) {
+	async function sendResponse(yarn_id: number | null, src_id: string, dst_id: string, noti_id: number) {
 		const supabase = await createClient();
 
 		if (yarn_id) {
@@ -264,6 +265,18 @@ export const TopBar= () => {
 			} catch (error) {
 				console.error("Error sending yarn request:", error);
 			}
+		}
+
+		try {
+			await supabase
+				.from('notifications')
+				.delete()
+				.eq('id', noti_id);
+
+			await fetchNotifications();
+
+		} catch (error) {
+			console.error("error deleting notification: ", error);
 		}
 	}
 
@@ -424,7 +437,7 @@ export const TopBar= () => {
 													<ActionIcon
 														variant="subtle"
 														color="green"
-														onClick={() => sendResponse(noti.yarn_id, noti.receiver_id, noti.sender_id)}>
+														onClick={() => sendResponse(noti.yarn_id, noti.receiver_id, noti.sender_id, noti.id)}>
 														<IconCircleCheck></IconCircleCheck>
 													</ActionIcon>
 													<ActionIcon

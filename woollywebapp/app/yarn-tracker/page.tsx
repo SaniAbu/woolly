@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, useRef } from 'react';
+import {useEffect, useState, useRef, useCallback} from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { Box, SimpleGrid } from '@mantine/core';
 import { AddYarnButton } from '@/app/yarn-tracker/components/AddYarnButton';
@@ -12,40 +12,43 @@ const supabase = createClient();
 
 export default function YarnPage() {
   const router = useRouter();
-  const [yarns, setYarns] = useState<Yarn[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [yarns, setYarns] = useState<Yarn[]>([]);
 
-  const fetchUserAndYarn = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    const uid = session?.user?.id ?? null;
-
-    // Redirect to login if not logged in
-    if (uid === null) {router.push('/login')}
-
-    setUserId(uid);
-
-    const { data, error } = await supabase
+  const fetchYarn = useCallback(async (uid: string) => {
+    const {data, error} = await supabase
       .from('yarn')
       .select('*')
-      .eq('uid', uid!)
-      .order('created_at', { ascending: false });
+      .eq('uid', uid)
+      .order('created_at', {ascending: false});
 
-    if (error) console.error('Fetch error:', error);
-    else {
-      setYarns(data ?? [])
-    }
-  };
-
-  useEffect(() => {
-    fetchUserAndYarn();
+    if (!error) setYarns(data ?? []);
   }, []);
 
+  // Initial fetch and user setup
   useEffect(() => {
+    const initializeUser = async () => {
+      const {data: {session}} = await supabase.auth.getSession();
+      const uid = session?.user?.id ?? null;
 
+      if (!uid) {
+        router.push('/login');
+        return;
+      }
+
+      setUserId(uid);
+      fetchYarn(uid);
+    };
+
+    initializeUser();
+  }, [router, fetchYarn]);
+
+  // Realtime subscription
+  useEffect(() => {
     if (!userId) return;
 
-    const yarnChannel = supabase
+    const channel = supabase
       .channel(`yarn:${userId}`)
       .on(
         'postgres_changes',
@@ -53,15 +56,24 @@ export default function YarnPage() {
           event: '*',
           schema: 'public',
           table: 'yarn',
+          filter: `uid=eq.${userId}`,
         },
-        () => fetchUserAndYarn()
+        payload => {
+          console.log('realtime payload', payload);
+          fetchYarn(userId);
+        }
       )
-      .subscribe();
+      .subscribe(status => {
+        if (status === 'SUBSCRIBED') {
+          console.log('Realtime ready for yarn table');
+        }
+      });
 
     return () => {
-      supabase.removeChannel(yarnChannel);
+      supabase.removeChannel(channel);
     };
-  }, [fetchUserAndYarn, userId]);
+  }, [userId, fetchYarn]);
+
 
   return (
     <Box
