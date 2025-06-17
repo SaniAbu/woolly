@@ -354,8 +354,6 @@ export const TopBar= () => {
 					<Box style={{ flex: 1 }}>
 						<Flex justify="flex-end">
 							<Group>
-								<HoverCard width={260} shadow="md">
-									<HoverCard.Target>
 										<div>
 											<Indicator inline processing disabled={!newNoti} size={16} color="red">
 												<Button
@@ -373,11 +371,6 @@ export const TopBar= () => {
 												</Button>
 											</Indicator>
 										</div>
-									</HoverCard.Target>
-									<HoverCard.Dropdown>
-										Notifications will appear here.
-									</HoverCard.Dropdown>
-								</HoverCard>
 
 								{/* Use ActionIcon for icon-only button */}
 								<HoverCard width={260} shadow="md">
