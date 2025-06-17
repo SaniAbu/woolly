@@ -219,7 +219,7 @@ export const TopBar= () => {
 					dst_id: dst_id,
 				});
 
-			sendResponse(null, src_id, dst_id);
+			sendResponse(null, dst_id, src_id);
 		}
 
 		try {
