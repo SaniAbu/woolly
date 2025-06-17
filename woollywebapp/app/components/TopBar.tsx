@@ -201,12 +201,12 @@ export const TopBar= () => {
 		};
 	}, [fetchProfiles, fetchNotifications, fetchYarn, supabase, user?.id]);
 
-	async function handleNotification(sender_id: string, yarn_id: number, noti_id: number, accept: boolean, src_id: string | null = null, dst_id: string | null = null) {
+	async function handleNotification(yarn_id: number, noti_id: number, accept: boolean, src_id: string, dst_id: string) {
 		if (accept && yarn_id) {
 			try {
 				await supabase
 					.from('yarn')
-					.update({ uid: sender_id })
+					.update({ uid: src_id })
 					.eq('id', yarn_id);
 			} catch (error) {
 				console.error("error swapping yarn: ", error);
@@ -218,6 +218,8 @@ export const TopBar= () => {
 					src_id: src_id,
 					dst_id: dst_id,
 				});
+
+			sendResponse(null, src_id, dst_id);
 		}
 
 		try {
@@ -230,6 +232,38 @@ export const TopBar= () => {
 
 		} catch (error) {
 			console.error("error deleting notification: ", error);
+		}
+	}
+
+	async function sendResponse(yarn_id: number | null, src_id: string, dst_id: string) {
+		const supabase = await createClient();
+
+		if (yarn_id) {
+			try {
+				await supabase
+					.from('notifications')
+					.insert({
+						receiver_id: dst_id,
+						sender_id: src_id,
+						noti_type: "yarn_response",
+						yarn_id: yarn_id,
+					});
+			} catch (error) {
+				console.error("Error sending yarn request:", error);
+			}
+		} else {
+			try {
+				await supabase
+					.from('notifications')
+					.insert({
+						receiver_id: dst_id,
+						sender_id: src_id,
+						noti_type: "friend_response",
+						yarn_id: yarn_id,
+					});
+			} catch (error) {
+				console.error("Error sending yarn request:", error);
+			}
 		}
 	}
 
@@ -390,38 +424,19 @@ export const TopBar= () => {
 													<ActionIcon
 														variant="subtle"
 														color="green"
-														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, true)}>
+														onClick={() => sendResponse(noti.yarn_id, noti.receiver_id, noti.sender_id)}>
 														<IconCircleCheck></IconCircleCheck>
 													</ActionIcon>
 													<ActionIcon
 														variant="subtle"
 														color="red"
-														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
+														onClick={() => handleNotification(noti.yarn_id, noti.id, false, noti.sender_id, noti.receiver_id)}>
 														<IconCircleX></IconCircleX>
 													</ActionIcon>
 												</Group>
 											</Box>
 										</Box>
-									) : noti.noti_type == "nudge" ? (
-										<Box>
-											<Text>
-												{friend?.username} has nudged you!
-											</Text>
-											<Box
-												style={{
-													position: 'absolute',
-													right: '12px',
-													bottom: '18px',
-												}}>
-													<ActionIcon
-														variant="subtle"
-														color="red"
-														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
-														<IconCircleX></IconCircleX>
-													</ActionIcon>
-											</Box>
-										</Box>
-									) : (
+									) : noti.noti_type == 'friend' ? (
 										<Box>
 											<Text>
 												{friend?.username} is requesting to follow you
@@ -436,14 +451,44 @@ export const TopBar= () => {
 													<ActionIcon
 														variant="subtle"
 														color="green"
-														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, true, noti.sender_id, noti.receiver_id)}>
+														onClick={() => handleNotification(noti.yarn_id, noti.id, true, noti.sender_id, noti.receiver_id)}>
 														<IconCircleCheck></IconCircleCheck>
 													</ActionIcon>
 													<ActionIcon
 														variant="subtle"
 														color="red"
-														onClick={() => handleNotification(noti.sender_id, noti.yarn_id, noti.id, false)}>
+														onClick={() => handleNotification(noti.yarn_id, noti.id, false, noti.sender_id, noti.receiver_id)}>
 														<IconCircleX></IconCircleX>
+													</ActionIcon>
+												</Group>
+											</Box>
+										</Box>
+									) : noti.noti_type == 'friend_response' ? (
+										<Box>
+											<Text>
+												you are now following {friend?.username}!
+											</Text>
+										</Box>
+									) : (
+										<Box>
+											<Text>
+												{friend?.username} has accepted your request for yarn: {yarn?.name}.
+											</Text>
+											<Text>
+												Have you received the yarn?
+											</Text>
+											<Box
+												style={{
+													position: 'absolute',
+													right: '12px',
+													bottom: '18px',
+												}}>
+												<Group>
+													<ActionIcon
+														variant="subtle"
+														color="green"
+														onClick={() => {}}>
+														<IconCircleCheck></IconCircleCheck>
 													</ActionIcon>
 												</Group>
 											</Box>

@@ -766,19 +766,6 @@ async function sendNotification(yarn_id: number | null, friend_id: string, frien
     } catch (error) {
       console.error("Error sending friend request:", error);
     }
-  } else {
-    try {
-      await supabase
-        .from('notifications')
-        .insert({
-          receiver_id: friend_id,
-          sender_id: sessionUser?.id,
-          noti_type: "nudge",
-          yarn_id: yarn_id,
-        });
-    } catch (error) {
-      console.error("Error sending nudge:", error);
-    }
   }
 }
 
@@ -1015,22 +1002,6 @@ function FriendGalleryModal({
           >
             {friend.bio || 'No biography provided.'}
           </Text>
-        </Box>
-
-        <Box>
-          <Button
-            style={{
-              backgroundColor: "#ef5d7e",
-              border: "1px solid black",
-              width: "100%"
-            }}
-            radius="md"
-            onClick={() => {sendNotification(null, friend?.id)}}
-          >
-            <Text>
-              Nudge {friend.username}!
-            </Text>
-          </Button>
         </Box>
 
         <Tabs defaultValue="yarn">
