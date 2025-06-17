@@ -468,6 +468,12 @@ export const TopBar= () => {
 											<Text>
 												you are now following {friend?.username}!
 											</Text>
+											<ActionIcon
+												variant="subtle"
+												color="red"
+												onClick={() => handleNotification(noti.yarn_id, noti.id, false, noti.sender_id, noti.receiver_id)}>
+												<IconCircleX></IconCircleX>
+											</ActionIcon>
 										</Box>
 									) : (
 										<Box>
