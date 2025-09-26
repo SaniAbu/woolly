@@ -1,8 +1,8 @@
-# woollydrp
+# Woolly
 
 ## Description
-Our woolly drp project!
+A web application to help knitters and crocheters with project management and yarn sharing!
 
 > [!IMPORTANT]
-> Group 15: Helen Huang, Anna Votin, Kai Khondaker, Sani Abubakar
+> For Imperial College London - Designing for Real People Project - Group 15: Helen Huang, Anna Votin, Kai Khondaker, Sani Abubakar
 
